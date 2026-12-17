@@ -89,10 +89,27 @@ html.big .uprow .t span{font-size:14.5px}
 html.big .strips{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
 html.big .strip b{font-size:18px}
 html.big .title{font-size:48px}
-.dexe{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:12px;background:rgba(42,28,18,.06);margin:6px 0}
+.dexe{display:block;padding:8px;border-radius:12px;background:rgba(42,28,18,.06);margin:6px 0}
 .dexe .pic{width:48px;height:52px;border-radius:10px;background:#3A3346;flex:none;display:flex;align-items:center;justify-content:center;color:#CFC6BA;font-size:22px;font-weight:900;overflow:hidden}
 .dexe .pic img{width:48px;height:52px;display:block}
 .dexe b{color:var(--red);font-size:15px}.dexe p{margin:2px 0;font-size:13px;line-height:1.35}.dexe .lk{color:var(--muted)}
+.tabs{position:sticky;top:-18px;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px -18px 8px;padding:8px 10px;background:var(--strip);border-bottom:1px solid rgba(42,28,18,.14)}
+.tab{position:relative;font:800 14px var(--font);min-height:40px;padding:4px 2px;border:1px solid rgba(42,28,18,.16);border-radius:10px;background:#FFFDF6;color:var(--ink);cursor:pointer}
+.tab[aria-selected="true"]{background:linear-gradient(180deg,#E0483C,#B8241C);color:#FFF6E4;border-color:rgba(0,0,0,.2)}
+.tab.dot::after{content:"";position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:#E8B23A;box-shadow:0 0 0 2px #FFF6E4}
+.tab:focus-visible{outline:3px solid var(--green);outline-offset:1px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.card{display:flex;flex-direction:column;gap:2px;padding:8px;border:1px solid rgba(42,28,18,.14);border-radius:12px;background:linear-gradient(180deg,#FFFDF6,var(--strip));min-width:0}
+.card.wide{grid-column:1/-1}
+.card b{color:var(--red);font-weight:900;font-size:15px;line-height:1.25}.card span{font-size:12px;color:var(--muted);line-height:1.35}.card .why{color:#9A3A1C;font-weight:700}
+.card .btn{margin-top:auto;min-height:40px;padding:4px 8px;font-size:14px}.card span+.btn,.card b+.btn{margin-top:6px}
+#panel .have{margin:4px 0 6px;padding:6px 10px;border-radius:10px;background:linear-gradient(180deg,#2C7A52,#1F6B44);color:#F3F0DC;font-size:13px;line-height:1.45}
+#panel .lock{font-size:13px;color:var(--muted);margin:6px 0}
+.btn.sm{font-size:14px;min-height:40px;padding:4px 8px}
+#panel details.recipe summary,#panel details.dexe summary{cursor:pointer;list-style:none}#panel details summary::-webkit-details-marker{display:none}
+#panel details.recipe summary{font-weight:800;font-size:16px;padding:6px 0}
+.dexe summary,.dexe .sumr{display:flex;gap:10px;align-items:center}.dexe.lockd{opacity:.7}
+html.big .tabs{top:-22px;margin:10px -22px 8px}
 .copy{margin:12px 0 0;font-size:11px;color:var(--muted);text-align:center}
 .evt{margin:8px 0;padding:8px 10px;border-radius:10px;background:#3A2E5A;color:#F3F0DC;font-weight:700;font-size:14px}.evt b{color:#FFE27A}
 @media (prefers-reduced-motion: reduce){ .btn:active:not(:disabled){transform:none} }
@@ -143,7 +160,7 @@ const STR = {
     hSeat: '点排头的客人带位', qNoTable: '还没有空台，等有台空出来再带位', qNoBig: '这围人要等横街的大圆台', qCoins: '台上的钱还没收，收了才能带位', qFull: '门口排满了，有客人见到就走了',
     howIntro: '不用先看说明，游戏自带指引：开档之后，画面上的提示气泡会告诉你下一步点哪里、往哪边扫，跟着做就会。暂停里可以开关教学提示。',
     howMore: '看详细说明 ▾',
-    how: ['<b>左右扫</b>：后厨 ⇄ 前厅 ⇄ 横街（换了大店才有横街）。<b>上下扫</b>：后厨下面是糖水厨房，前厅下面是斩料档（开了才有）。', '<b>斩料档</b>：点客人或堂食单开斩，菜刀到记号就点；烧味饭淋卤水汁，烧鹅配酸梅酱、白切鸡配姜蓉、烧肉配芥辣，再点出餐。堂食那份放出餐位，拿上去给客人。', '<b>排队</b>：坐满了，新客人会在门口排队，头顶有耐心条。有台空出来就点排头带位，请了企堂会自动带位。等太久会走。', '<b>外国游客、讲普通话的客人</b>：戴草帽的是外国游客，看不懂菜牌。点他落单时，他会举起想吃的菜的相片，点对菜名才落到单；企堂帮他们落单会慢一点。在「升级兴记」的语言一栏可以买图片菜牌，让企堂学英文、学普通话。', '<b>老板亲手菜</b>：请了厨师或者换了大档之后，每晚会来几位食评家、老街坊、大老板，点名要老板亲手炒。点「接」，单据变金色，厨师唔会做，要你自己炒；炒得好赏钱翻倍、名气大涨，炒砸了掉名声。唔想做就点「唔接」，不扣分。', '<b>大圆台</b>：一围人一次点几个菜，每个菜都上齐了先埋单。', '<b>请人</b>：企堂帮手落单、送菜、收钱；帮厨每人只管一样：阿聪管面锅，芬姐管蒸笼，陈伯管瓦煲；甜姐管糖水厨房。', '<b>前厅</b>：点客人落单，拿着菜点他的桌子上菜，点桌上的钱收钱。点红色雪柜拿饮品。', '<b>后厨</b>：点单据或者发光的炉具开始煮。拉左边的燃气掣调火。点发光的料碗落料。', '<b>兜镬</b>：在镬上向上一扫。火越猛越要快兜，不兜会燶。', '<b>蒸笼、瓦煲、面锅</b>：看小格子，指针到绿色时点它。', '<b>出菜台</b>：点碟拿起来，一次最多拿两样。点垃圾桶可以丢掉手上的东西，空手点就倒掉镬里的。', '<b>升级兴记</b>：做出三星菜得 3 个厨艺点、两星得 1 个，用来学新菜、精进菜谱。赚的钱用来加台、开蒸笼和瓦煲、加糖水、换店面。台越多，客人越多。', '<b>熟客和客人簿</b>：陈师奶、的士佬华哥这些熟客会戴绿色名牌，各有钟意的菜。来满 3、6、10 次会送你心意，第 4 晚九叔会把他的客人簿交给你。有些晚上会有特别事件，例如打风、中秋、球赛。名声到 4 星起，每半颗星菜价高一点、客人更肯等；4.5 星电视台会来拍，4.9 星上街头美食推介。', '电脑：拖鼠标和手指一样；空格兜镬，0–3 调火，←→↑↓ 换场景，P 暂停。'],
+    how: ['<b>左右扫</b>：后厨 ⇄ 前厅 ⇄ 横街（换了大店才有横街）。<b>上下扫</b>：后厨下面是糖水厨房，前厅下面是斩料档（开了才有）。', '<b>斩料档</b>：点客人或堂食单开斩，菜刀到记号就点；烧味饭淋卤水汁，烧鹅配酸梅酱、白切鸡配姜蓉、烧肉配芥辣，再点出餐。堂食那份放出餐位，拿上去给客人。', '<b>排队</b>：坐满了，新客人会在门口排队，头顶有耐心条。有台空出来就点排头带位，请了企堂会自动带位。等太久会走。', '<b>外国游客、讲普通话的客人</b>：戴草帽的是外国游客，看不懂菜牌。点他落单时，他会举起想吃的菜的相片，点对菜名才落到单；企堂帮他们落单会慢一点。在「开档前」的请人培训一页，可以让企堂学英文（连相片菜牌）、学普通话。', '<b>老板亲手菜</b>：请了厨师或者换了大档之后，每晚会来几位食评家、老街坊、大老板，点名要老板亲手炒。点「接」，单据变金色，厨师唔会做，要你自己炒；炒得好赏钱翻倍、名气大涨，炒砸了掉名声。唔想做就点「唔接」，不扣分。', '<b>大圆台</b>：一围人一次点几个菜，每个菜都上齐了先埋单。', '<b>请人</b>：企堂帮手落单、送菜、收钱；帮厨每人只管一样：阿聪管面锅，芬姐管蒸笼，陈伯管瓦煲；甜姐管糖水厨房。', '<b>前厅</b>：点客人落单，拿着菜点他的桌子上菜，点桌上的钱收钱。点红色雪柜拿饮品。', '<b>后厨</b>：点单据或者发光的炉具开始煮。拉左边的燃气掣调火。点发光的料碗落料。', '<b>兜镬</b>：在镬上向上一扫。火越猛越要快兜，不兜会燶。', '<b>蒸笼、瓦煲、面锅</b>：看小格子，指针到绿色时点它。', '<b>出菜台</b>：点碟拿起来，一次最多拿两样。点垃圾桶可以丢掉手上的东西，空手点就倒掉镬里的。', '<b>开档前</b>：做出三星菜得 3 个厨艺点、两星得 1 个，用来学新菜、精进菜谱。赚的钱用来加台、开蒸笼和瓦煲、加糖水、换店面。台越多，客人越多。', '<b>熟客和客人簿</b>：陈师奶、的士佬华哥这些熟客会戴绿色名牌，各有钟意的菜。来满 3、6、10 次会送你心意，第 4 晚九叔会把他的客人簿交给你。有些晚上会有特别事件，例如打风、中秋、球赛。名声到 4 星起，每半颗星菜价高一点、客人更肯等；4.5 星电视台会来拍，4.9 星上街头美食推介。', '电脑：拖鼠标和手指一样；空格兜镬，0–3 调火，←→↑↓ 换场景，P 暂停。'],
     week: (w, n) => `第${w}周 第${n}晚`, kitchen: '后厨', front: '前厅',
     ledgerTitle: n => `第${n}晚收档`, income: '收入', costs: '材料成本', waste: '其中浪费', net: '今晚净赚', served: '上了几多碟', walked: '走了的客人', stars: '平均评分',
     rentLine: (r, ok, w) => ok ? `今晚交租 ${money(r)}${w ? `、人工 ${money(w)}` : ''}，交完还有 ${money(S.cash)}` : `今晚要交租 ${money(r)}${w ? `加人工 ${money(w)}` : ''}，钱不够…`, regulars: '熟客簿', comments: '客人说', nextNight: '下一晚', weekDone: w => `第${w}周做完了。${S.endless ? '' : w >= WEEKS ? '租约做满了！' : `还剩 ${WEEKS - w} 个星期。`}`, lose: '交不起今晚的租，业主收回了档口。再试一次？',
@@ -164,7 +181,7 @@ const STR = {
     tea: '冻柠茶', beer: '啤酒', drink: '饮品', table: n => `${n}号台`,
     sourcesTitle: '来源',
     mango: '杨枝甘露', redbean: '红豆沙', sesame: '芝麻糊', shuangpi: '双皮奶', ginger: '姜撞奶',
-    upBtn: '升级兴记', upTitle: '升级兴记', upSub: (c, r, rent) => `现金 ${money(c)} · 厨艺点 ${S.skill || 0} · 口碑 ★${r.toFixed(1)}`, upWarn: '钱用来买设备：加台、开炉具、换店面。厨艺点用来学新菜、精进菜谱：三星菜得 3 点，两星得 1 点。每晚收档自动交租，请了人还要出人工，留一点钱比较稳。',
+    upBtn: '开档前', upTitle: '开档前', upSub: (c, r, rent) => `现金 ${money(c)} · 厨艺点 ${S.skill || 0} · 口碑 ★${r.toFixed(1)}`, upWarn: '钱用来买设备：加台、开炉具、换店面。厨艺点用来学新菜、精进菜谱：三星菜得 3 点，两星得 1 点。每晚收档自动交租，请了人还要出人工，留一点钱比较稳。',
     secShop: '店面', secType: '新食物类型（用钱）', secDish: '学新菜（用厨艺点）', fatTag: '大只佬', fatOrder: n => `${n} 个菜，全部要！`, fatCame: n => `大只佬来了，一个人点 ${n} 个菜！`, fatDone: '食饱晒！好嘢！', fatTip: n => `贴士 +$${n}`,
     back: '横街', hGoB: '去横街 →', hGoFront: '← 回前厅', party: n => `${n}位`, waiterTag: '阿强', helperTag: '芬姐', kitchen2: '后厨·二', hGoK2: '← 去第二间厨房', k2Sign: '第二间厨房', cookIdle: '请炒镬师傅后开火', cookWait: '等出菜位', cookBusy: n => `${n}在炒`,
     names: { waiter: ['阿强', '阿明', '阿伟', '阿杰'], cook: ['炳哥', '辉哥'] }, aideName: { cung: '阿聪', fan: '芬姐', chan: '陈伯', tim: '甜姐', kwong: '光叔' }, aideRole: { cung: '帮厨', fan: '帮厨', chan: '帮厨', tim: '糖水师傅', kwong: '斩料师傅' },
@@ -186,9 +203,9 @@ const STR = {
     needRep: r => `口碑要 ★${r}`, needCash: '钱不够', needSkill: '厨艺点不够', needShop: '要先装海鲜鱼缸', needSteam: '要先开蒸菜', needType: t => `要先开${t}`,
     nowShop: '现在的店面', rentIs: r => `每晚租 ${money(r)}`, priceUp: m => m > 1 ? `菜价 +${Math.round((m - 1) * 100)}%` : '菜价照旧',
     bought: n => `学会了${n}！`, gotTable: n => `加到 ${n} 张台了！客人会来得更密。`, gotLv: (n, l) => `${n} 精进到 ${l} 级，卖得贵一点了！`, addTable: '加台', tableRow: n => `加第 ${n} 张台`, tableDesc: n => `现在 ${n} 张台。台多了，客人来得更密。`, tableFull: n => `已经 ${n} 张台，坐满了。`, lvRow: (n, l) => `${n}（${l}级）`, lvDesc: l => `精进后菜价 +15%，现在 ${l} 级`, lvBtn: '精进', pts: n => `${n} 点`, skillGain: n => `+${n} 厨艺`, skillShort: '厨艺点', skillNight: '今晚厨艺点', goUp: '去升级', gotType: n => `开了${n}！`, gotShop: n => `兴记变成了${n}！`, allDone: '全部都学会了。',
-    lockedSt: n => `${n}还没开，开档前在「升级兴记」里开`, lockTag: '未开',
+    lockedSt: n => `${n}还没开，开档前在「开档前」里开`, lockTag: '未开',
     contBtn: (w, n) => `继续：第${w}周 第${n}晚`, newGameBtn: '新开一档', keepGoing: '继续开档', winMore: '之后可以继续开档，加满六张台、学齐所有菜、搬去庙街。',
-    menuLocked: n => n ? `还有 ${n} 道菜没学，点「升级兴记」用厨艺点学。` : '', nosweet: '我碗糖水呢？',
+    menuLocked: n => n ? `还有 ${n} 道菜没学，在「学菜」一页用厨艺点学。` : '', nosweet: '我碗糖水呢？',
     stSweet: '糖水', newStuff: '有新东西可以学', repShort: r => `★${r.toFixed(1)}`,
   },
   en: {
@@ -208,7 +225,7 @@ const STR = {
     hSeat: 'Tap the first in line to seat them', qNoTable: 'No free table yet: seat them when one clears', qNoBig: 'This group needs a big table on the side street', qCoins: 'Collect the money on the table first, then seat them', qFull: 'The line is full: people saw it and walked on',
     howIntro: 'No need to read first: the game guides you. Once you open, hint bubbles show what to tap next and which way to swipe. Turn tutorial hints on or off from pause.',
     howMore: 'Show the full guide ▾',
-    how: ['<b>Swipe left or right</b>: kitchen ⇄ street tables ⇄ side street (the side street comes with a bigger stall). <b>Swipe up or down</b>: the dessert kitchen is below the kitchen and the roast stall below the tables, once you open them.', '<b>Roast stall</b>: tap a customer or a table ticket to start, and tap each time the cleaver reaches a mark. Rice boxes get the soy glaze; goose takes plum sauce, white-cut chicken ginger oil, roast pork mustard. Then tap Send. Diners\' plates wait on the shelf for you to carry up.', '<b>The line</b>: when every table is full, new customers wait at the door with a patience bar. Tap the first in line when a table frees up; waiters seat them by themselves. They walk off if they wait too long.', '<b>Visitors</b>: guests in straw hats are tourists who can\'t read the board. When you take their order they hold up a photo of the dish: tap its right name. Waiters are slower with them. Under Languages in Grow the stall you can buy a picture menu and English or Mandarin lessons for your waiters.', '<b>Boss\'s dishes</b>: once you hire a cook or move to a bigger stall, a few critics, old regulars and big spenders come each night asking for the boss to cook. Tap Take and their ticket turns gold: your cooks won\'t touch it, so you cook it yourself. A great plate pays double or more and lifts your name; a bad one costs reputation. Tap Pass if you\'d rather not, at no cost.', '<b>Big round tables</b>: a group orders several dishes and pays once every dish has arrived.', '<b>Staff</b>: waiters take orders, carry dishes and collect money. Each kitchen hand minds one station: Chung the noodle pot, Fan the steamer, Uncle Chan the claypots; Auntie Tim runs the dessert kitchen.', '<b>Street tables</b>: tap a customer to take the order, tap their table while holding the dish to serve, tap the money to collect it. Tap the red fridge for drinks.', '<b>Kitchen</b>: tap a ticket or a glowing station to start cooking. Slide the gas lever on the left for heat. Tap the glowing bowl to add the next ingredient.', '<b>Toss the wok</b>: flick up on the wok. The bigger the fire, the more you must toss, or it burns.', '<b>Steamer, claypots, noodle pot</b>: watch the small gauge and tap when the needle is in the green.', '<b>Pass</b>: tap a plate to pick it up; you can hold two things. Tap the bin to throw away what you hold, or with empty hands to empty the wok.', '<b>Grow the stall</b>: a 3-star dish earns 3 skill points and a 2-star dish earns 1; spend them to learn and improve recipes. Spend cash on more tables, the steamer and claypots, desserts and a bigger stall. More tables bring more customers.', '<b>Regulars and the guest book</b>: regulars such as Mrs Chan and Wah the cabbie wear green name tags and have favourite dishes. At 3, 6 and 10 visits they give you a gift, and on the 4th night Uncle Kau hands you his guest book. Some nights bring a special event, like a typhoon, Mid-Autumn or a big match. From 4 stars, every half star raises prices a little and makes guests wait longer; at 4.5 stars a TV crew comes, and at 4.9 you make the street food guide.', 'Computer: drag with the mouse like a finger; Space tosses, 0–3 set the fire, ← → ↑ ↓ switch scenes, P pauses.'],
+    how: ['<b>Swipe left or right</b>: kitchen ⇄ street tables ⇄ side street (the side street comes with a bigger stall). <b>Swipe up or down</b>: the dessert kitchen is below the kitchen and the roast stall below the tables, once you open them.', '<b>Roast stall</b>: tap a customer or a table ticket to start, and tap each time the cleaver reaches a mark. Rice boxes get the soy glaze; goose takes plum sauce, white-cut chicken ginger oil, roast pork mustard. Then tap Send. Diners\' plates wait on the shelf for you to carry up.', '<b>The line</b>: when every table is full, new customers wait at the door with a patience bar. Tap the first in line when a table frees up; waiters seat them by themselves. They walk off if they wait too long.', '<b>Visitors</b>: guests in straw hats are tourists who can\'t read the board. When you take their order they hold up a photo of the dish: tap its right name. Waiters are slower with them. On the Staff page before opening you can send waiters to English lessons (with a picture menu) or Mandarin lessons.', '<b>Boss\'s dishes</b>: once you hire a cook or move to a bigger stall, a few critics, old regulars and big spenders come each night asking for the boss to cook. Tap Take and their ticket turns gold: your cooks won\'t touch it, so you cook it yourself. A great plate pays double or more and lifts your name; a bad one costs reputation. Tap Pass if you\'d rather not, at no cost.', '<b>Big round tables</b>: a group orders several dishes and pays once every dish has arrived.', '<b>Staff</b>: waiters take orders, carry dishes and collect money. Each kitchen hand minds one station: Chung the noodle pot, Fan the steamer, Uncle Chan the claypots; Auntie Tim runs the dessert kitchen.', '<b>Street tables</b>: tap a customer to take the order, tap their table while holding the dish to serve, tap the money to collect it. Tap the red fridge for drinks.', '<b>Kitchen</b>: tap a ticket or a glowing station to start cooking. Slide the gas lever on the left for heat. Tap the glowing bowl to add the next ingredient.', '<b>Toss the wok</b>: flick up on the wok. The bigger the fire, the more you must toss, or it burns.', '<b>Steamer, claypots, noodle pot</b>: watch the small gauge and tap when the needle is in the green.', '<b>Pass</b>: tap a plate to pick it up; you can hold two things. Tap the bin to throw away what you hold, or with empty hands to empty the wok.', '<b>Before opening</b>: a 3-star dish earns 3 skill points and a 2-star dish earns 1; spend them to learn and improve recipes. Spend cash on more tables, the steamer and claypots, desserts and a bigger stall. More tables bring more customers.', '<b>Regulars and the guest book</b>: regulars such as Mrs Chan and Wah the cabbie wear green name tags and have favourite dishes. At 3, 6 and 10 visits they give you a gift, and on the 4th night Uncle Kau hands you his guest book. Some nights bring a special event, like a typhoon, Mid-Autumn or a big match. From 4 stars, every half star raises prices a little and makes guests wait longer; at 4.5 stars a TV crew comes, and at 4.9 you make the street food guide.', 'Computer: drag with the mouse like a finger; Space tosses, 0–3 set the fire, ← → ↑ ↓ switch scenes, P pauses.'],
     week: (w, n) => `Wk ${w} · Night ${n}`, kitchen: 'Kitchen', front: 'Tables',
     ledgerTitle: n => `Night ${n} closed`, income: 'Takings', costs: 'Ingredients', waste: 'of which wasted', net: 'Profit tonight', served: 'Plates served', walked: 'Customers who left', stars: 'Average rating',
     rentLine: (r, ok, w) => ok ? `Paid tonight's ${money(r)} rent${w ? ` and ${money(w)} wages` : ''}; ${money(S.cash)} left` : `Tonight's rent is ${money(r)}${w ? ` plus ${money(w)} wages` : ''}, and the cash is short…`, regulars: 'Regulars', comments: 'Customers said', nextNight: 'Next night', weekDone: w => `Week ${w} is done. ${S.endless ? '' : w >= WEEKS ? 'The lease is complete!' : `${WEEKS - w} weeks to go.`}`, lose: "You couldn't pay tonight's rent, and the landlord took the stall back. Try again?",
@@ -227,7 +244,7 @@ const STR = {
     tea: 'Iced lemon tea', beer: 'Beer', drink: 'drink', table: n => `Table ${n}`,
     sourcesTitle: 'Sources',
     mango: 'Mango pomelo sago', redbean: 'Red bean soup', sesame: 'Sesame soup', shuangpi: 'Double-skin milk', ginger: 'Ginger milk curd',
-    upBtn: 'Grow the stall', upTitle: 'Grow the stall', upSub: (c, r, rent) => `Cash ${money(c)} · Skill ${S.skill || 0} · Rating ★${r.toFixed(1)}`, upWarn: 'Cash buys equipment: tables, stations, a new stall. Skill points learn and improve recipes: a 3-star dish earns 3, a 2-star dish earns 1. Rent, and wages for any staff, are paid each night at closing, so keep a little cash.',
+    upBtn: 'Before opening', upTitle: 'Before opening', upSub: (c, r, rent) => `Cash ${money(c)} · Skill ${S.skill || 0} · Rating ★${r.toFixed(1)}`, upWarn: 'Cash buys equipment: tables, stations, a new stall. Skill points learn and improve recipes: a 3-star dish earns 3, a 2-star dish earns 1. Rent, and wages for any staff, are paid each night at closing, so keep a little cash.',
     secShop: 'Stall', secType: 'New kinds of food (cash)', secDish: 'Learn a dish (skill)', fatTag: 'Big guy', fatOrder: n => `${n} dishes, all of them!`, fatCame: n => `A big guy sat down alone and ordered ${n} dishes!`, fatDone: 'So full! Great food!', fatTip: n => `Tip +$${n}`,
     back: 'Side street', hGoB: 'Side street →', hGoFront: '← Street tables', party: n => `${n} ppl`, waiterTag: 'Keung', helperTag: 'Fan', kitchen2: 'Back kitchen', hGoK2: '← Back kitchen', k2Sign: 'Back kitchen', cookIdle: 'Hire a wok cook to fire this up', cookWait: 'Waiting for pass space', cookBusy: n => `${n} is cooking`,
     names: { waiter: ['Keung', 'Ming', 'Wai', 'Kit'], cook: ['Bing', 'Fai'] }, aideName: { cung: 'Chung', fan: 'Fan', chan: 'Chan', tim: 'Tim', kwong: 'Kwong' }, aideRole: { cung: 'Kitchen hand', fan: 'Kitchen hand', chan: 'Kitchen hand', tim: 'Dessert cook', kwong: 'Roast man' },
@@ -249,9 +266,9 @@ const STR = {
     needRep: r => `Needs ★${r}`, needCash: 'Not enough cash', needSkill: 'Not enough skill', needShop: 'Needs the seafood tank', needSteam: 'Needs the steamer', needType: t => `Needs ${t}`,
     nowShop: 'Your stall now', rentIs: r => `Rent ${money(r)} a night`, priceUp: m => m > 1 ? `Prices +${Math.round((m - 1) * 100)}%` : 'Prices as before',
     bought: n => `Learned ${n}!`, gotTable: n => `Now ${n} tables! Customers will come more often.`, gotLv: (n, l) => `${n} is now level ${l} and sells for more!`, addTable: 'Add', tableRow: n => `Table ${n}`, tableDesc: n => `You have ${n} tables. More tables, more customers.`, tableFull: n => `All ${n} tables are out.`, lvRow: (n, l) => `${n} (level ${l})`, lvDesc: l => `Price +15% per level, now level ${l}`, lvBtn: 'Improve', pts: n => `${n} pts`, skillGain: n => `+${n} skill`, skillShort: 'Skill', skillNight: 'Skill earned tonight', goUp: 'Upgrade', gotType: n => `${n} is open!`, gotShop: n => `Hing Kee is now a ${n}!`, allDone: 'You know every dish.',
-    lockedSt: n => `The ${n} isn't open yet. Open it in "Grow the stall" before service`, lockTag: 'Closed',
+    lockedSt: n => `The ${n} isn't open yet. Open it in "Before opening" before service`, lockTag: 'Closed',
     contBtn: (w, n) => `Continue: week ${w}, night ${n}`, newGameBtn: 'New game', keepGoing: 'Keep going', winMore: 'You can keep going to fill six tables, learn every dish and move to Temple Street.',
-    menuLocked: n => n ? `${n} more dishes to learn with skill points in "Grow the stall".` : '', nosweet: "Where's my dessert?",
+    menuLocked: n => n ? `${n} more dishes to learn with skill points on the Recipes page.` : '', nosweet: "Where's my dessert?",
     stSweet: 'Desserts', newStuff: 'Something new to learn', repShort: r => `★${r.toFixed(1)}`,
   },
 };
@@ -613,49 +630,49 @@ const REGS = {
     story: { 3: ['陈师奶说，她丈夫以前每晚都来吃九叔的炒蚬。现在丈夫上夜班，她自己来，还会打包一份带回去。', 'Mrs Chan says her husband came for Kau’s clams every night. He works nights now, so she comes alone and takes a box home for him.'],
       6: ['她教了你一招：蚬买回来先用盐水泡半小时，让它吐干净沙再炒。', 'She taught you a trick: soak clams in salt water for half an hour so they spit out the sand.'],
       10: ['她在街坊群组里帮你说了很多好话，整条街都知道兴记又好吃了。', 'She told the whole neighbourhood chat that Hing Kee is good again.'] } },
-  wai: { zh: '的士佬华哥', en: 'Wah the cabbie', lang: 'yue', minN: 2, pat: 0.75, tip: 0.2, favs: ['soynoodle', 'friedrice'],
+  wai: { zh: '的士佬华哥', en: 'Wah the cabbie', lang: 'yue', minN: 3, pat: 0.75, tip: 0.2, favs: ['soynoodle', 'friedrice'],
     pal: { h: '#1C1A18', s: '#D9A57E', t: '#F0EDE4', p: '#34343C', k: '#1E1E22', st: 'cap', cap: '#C8322C' },
     hi: [d => `${d}，快手啲，部车喺出面！`, d => `${d}, quick, my cab’s outside!`],
     quirk: ['赶着开工，没什么耐性，但小费给得大方。', 'In a hurry to get back on shift, but tips well.'],
     story: { 3: ['华哥开了二十年的士，他说整条街只有你这里开到这么晚还这么好吃。', 'Wah has driven a cab for twenty years. He says nowhere else on the street is this good this late.'],
       6: ['他开始介绍乘客来，一下车就是档口门口。', 'He has started dropping passengers right at your door.'],
       10: ['他送了你一辆的士模型，摆在收银机旁边。', 'He gave you a little toy taxi to sit by the till.'] } },
-  man: { zh: '大学生小敏', en: 'Mandy the student', lang: 'yue', minN: 2, pat: 1, tip: 0, sweet: true, favs: ['wonton', 'friedrice'],
+  man: { zh: '大学生小敏', en: 'Mandy the student', lang: 'yue', minN: 4, pat: 1, tip: 0, sweet: true, favs: ['wonton', 'friedrice'],
     pal: { h: '#1E1612', s: '#F2C9A2', t: '#7FA6D6', p: '#2B3A5A', k: '#1E1E22', st: 'pony' },
     hi: [d => `${d}！温书温到饿死`, d => `${d}! Studying made me starving`],
     quirk: ['吃完一定要加碗糖水，没有糖水就要杯茶。', 'Always wants a dessert after, or tea if there is none.'],
     story: { 3: ['小敏在读大学，每晚在附近的自修室温书，温完才来吃宵夜。', 'Mandy studies at the library nearby every night and comes for a late bite after.'],
       6: ['她帮你画了几张新的菜牌插图。', 'She drew some new pictures for your menu board.'],
       10: ['她考试考得很好，请全班同学来庆祝。', 'She did great in her exams and brought her whole class to celebrate.'] } },
-  keung: { zh: '地盘佬强哥', en: 'Keung from the site', lang: 'yue', minN: 3, pat: 1, tip: 0.08, beer: true, favs: ['zhezhe', 'bzf', 'friedrice'],
+  keung: { zh: '地盘佬强哥', en: 'Keung from the site', lang: 'yue', minN: 4, pat: 1, tip: 0.08, beer: true, favs: ['zhezhe', 'bzf', 'friedrice'],
     pal: { h: '#1A1A1A', s: '#C98E66', t: '#E8772E', p: '#4A4A52', k: '#2A2420', st: 'cap', cap: '#F2C230' },
     hi: [d => `${d}，再开支啤酒！`, d => `${d}, and open me a beer!`],
     quirk: ['收工一定要喝啤酒，吃得满意会请你喝一杯。', 'Always has a beer after work, and shouts you one when he’s happy.'],
     story: { 3: ['强哥在对面盖大楼，一收工就满身灰尘地过来。', 'Keung is building the tower across the road and comes straight from the site, still dusty.'],
       6: ['他帮你修好了那张摇晃的桌子，没收钱。', 'He fixed your wobbly table and wouldn’t take any money.'],
       10: ['大楼盖好了，他请整队工友来吃饭庆祝。', 'The tower is finished, and he brought his whole crew to celebrate.'] } },
-  wong: { zh: '黄婆婆', en: 'Granny Wong', lang: 'yue', minN: 2, pat: 1.7, tip: 0, rep: 0.05, favs: ['congee', 'meatcake', 'fish'],
+  wong: { zh: '黄婆婆', en: 'Granny Wong', lang: 'yue', minN: 3, pat: 1.7, tip: 0, rep: 0.05, favs: ['congee', 'meatcake', 'fish'],
     pal: { h: '#D8D4CC', s: '#E6BE9C', t: '#6E8C6A', p: '#3E3A36', k: '#2A2420', st: 'grey' },
     hi: [d => `${d}，唔好咁咸呀`, d => `${d}, not too salty, dear`],
     quirk: ['很有耐性，喜欢清淡。吃得开心会帮你说好话。', 'Patient and likes it light. Talks you up when she’s pleased.'],
     story: { 3: ['黄婆婆在这条街住了五十年，看着九叔开档。', 'Granny Wong has lived on this street for fifty years and watched Kau open the stall.'],
       6: ['她说你炒菜越来越像九叔。', 'She says you cook more like Kau every week.'],
       10: ['她织了一个杯套送给你。', 'She knitted you a cup cosy.'] } },
-  kelly: { zh: '夜更护士Kelly', en: 'Kelly the night nurse', lang: 'yue', minN: 3, late: 45, pat: 0.9, tip: 0.1, favs: ['choysum', 'wonton', 'congee'],
+  kelly: { zh: '夜更护士Kelly', en: 'Kelly the night nurse', lang: 'yue', minN: 5, late: 45, pat: 0.9, tip: 0.1, favs: ['choysum', 'wonton', 'congee'],
     pal: { h: '#2A1C18', s: '#F0C8A4', t: '#8FCBC0', p: '#7DB8AE', k: '#F2F2F2', st: 'bun' },
     hi: [d => `${d}，做完十二个钟，饿到震`, d => `${d}. Twelve-hour shift, I’m starving`],
     quirk: ['下了夜班才来，要到晚上后半段才见得到她。', 'Comes after her shift, so you only see her late in the night.'],
     story: { 3: ['Kelly 在附近医院上夜班，下班已经很晚了。', 'Kelly works nights at the hospital nearby and finishes very late.'],
       6: ['她提醒你：烫伤要马上冲冷水，不要涂豉油。', 'She reminded you: run a burn under cold water, never put soy sauce on it.'],
       10: ['她整个病房的同事都知道下班去哪里吃宵夜了。', 'Her whole ward now knows where to eat after a shift.'] } },
-  li: { zh: '北方来的李先生', en: 'Mr Li from up north', lang: 'pu', minN: 3, pat: 1, tip: 0.08, favs: ['bzf', 'gulou', 'beefho'],
+  li: { zh: '北方来的李先生', en: 'Mr Li from up north', lang: 'pu', minN: 5, pat: 1, tip: 0.08, favs: ['bzf', 'gulou', 'beefho'],
     pal: { h: '#16161A', s: '#EFCDAE', t: '#5A6E8C', p: '#2E2E36', k: '#1E1E22', st: 'short', gl: true },
     hi: [d => `${d}，我们那边吃不到这个！`, d => `${d}! You can’t get this back home!`],
     quirk: ['讲普通话，什么都想试一试。', 'Speaks Mandarin and wants to try everything.'],
     story: { 3: ['李先生来香港做生意，一个人住酒店，每晚都下来吃饭。', 'Mr Li is in town on business, alone in a hotel, and comes down to eat every night.'],
       6: ['他学会了说“唔该”，说得很地道。', 'He learned to say “m goi”, and says it perfectly.'],
       10: ['他回去之前订了一大袋腊味，说要带回去给家人尝尝。', 'Before flying home he ordered a big bag of cured meats for his family to try.'] } },
-  tom: { zh: '老外Tom', en: 'Tom the expat', lang: 'en', minN: 4, pat: 1, tip: 0, favs: ['gulou', 'squid', 'beefho'],
+  tom: { zh: '老外Tom', en: 'Tom the expat', lang: 'en', minN: 6, pat: 1, tip: 0, favs: ['gulou', 'squid', 'beefho'],
     pal: { h: '#C9A15A', s: '#F3D3BC', t: '#4E7F5B', p: '#3A3D4A', k: '#1E1E22', st: 'short' },
     hi: [d => `${d}，唔该晒！`, d => `${d}, m goi saai!`],
     quirk: ['在香港住了十年，看得懂中文菜牌，不用对照片。', 'Has lived here ten years and reads the Chinese menu, so no photo game.'],
@@ -693,13 +710,12 @@ const EVENTS = {
   typhoon: { zh: '打风夜', en: 'Typhoon night', d: ['挂了三号风球。客人少一点，但都肯等，也肯多给点钱。', 'Typhoon signal 3 is up. Fewer guests, but they wait longer and pay a little more.'], flow: 1.45, pat: 1.3, pay: 1.15 },
   moon: { zh: '中秋夜', en: 'Mid-Autumn night', d: ['人人吃完饭都想加碗糖水，心情好，小费也多一点。', 'Everyone wants a dessert tonight, and happy guests tip more.'], sweet: 0.8, tip: 0.08, ok: () => Object.keys(SWEETS).some(k => S.learned.includes(k) && S.types.includes(SWEETS[k].type || 'sweet')) },
   match: { zh: '球赛夜', en: 'Football night', d: ['今晚有大球赛，人人点啤酒，下半场人更多。', 'Big match tonight: everyone wants beer, and it gets busier in the second half.'], beer: 0.6, late: 0.72 },
-  tour: { zh: '旅行团夜', en: 'Tour group night', d: ['来了旅行团，今晚外国游客特别多。', 'A tour group is in town: lots more tourists tonight.'], tour: 3, ok: () => (S.nightCount || 1) >= 3 },
+  tour: { zh: '旅行团夜', en: 'Tour group night', d: ['来了旅行团，今晚外国游客特别多。', 'A tour group is in town: lots more tourists tonight.'], tour: 3, ok: () => (S.nightCount || 1) >= 5 },
   tv: { zh: '电视台来拍', en: 'TV crew night', d: ['电视台来拍兴记，今晚人特别多，游客也多，人人心情好、小费多。', 'A TV crew is filming Hing Kee tonight: a big crowd, lots of tourists, and generous tips.'], flow: 0.7, tour: 2, tip: 0.06, ok: () => false },
-  payday: { zh: '出粮日', en: 'Payday', d: ['今天发工资，客人多一点，出手也大方一点。', 'Payday: more guests, and they spend a little more.'], flow: 0.82, tip: 0.05 },
 };
 const evv = (k, d) => (S.event && EVENTS[S.event] && EVENTS[S.event][k] != null) ? EVENTS[S.event][k] : d;
 function rollEvent() {
-  if ((S.nightCount || 1) < 3 || Math.random() > 0.35) return null;
+  if ((S.nightCount || 1) < 4 || Math.random() > 0.35) return null;
   const ks = Object.keys(EVENTS).filter(k => k !== S.lastEvent && (!EVENTS[k].ok || EVENTS[k].ok()));
   return ks.length ? ks[Math.floor(Math.random() * ks.length)] : null;
 }
@@ -1395,18 +1411,18 @@ function pickExtra(party) {
    to take a tourist's order you match the photo they show to the right dish name. More of both at the bigger stalls. */
 const LANG_MIX = [null, [0.08, 0.05], [0.12, 0.1], [0.14, 0.2]];   // [Mandarin, tourist] share at each stall
 const FAMOUS = ['beefho', 'gulou', 'bfscrab', 'crab', 'clams', 'fish'];
-const LANG_UP_ORDER = ['picmenu', 'waiterEn', 'waiterPu'];
+const LANG_UP_ORDER = ['waiterEn', 'waiterPu'];   // the picture menu now comes with English lessons
 const LANG_UPS = {
   picmenu: { zh: '图片菜牌', en: 'Picture menu', cost: 300, staff: false, desc: ['外国游客点菜只用从两个菜名里选，也更有耐心等。', 'Tourists choose from two dish names instead of three, and wait longer.'] },
-  waiterEn: { zh: '企堂学英文', en: 'English for waiters', cost: 600, staff: true, desc: ['企堂接外国游客的单跟平时一样快，游客小费多一点。', 'Waiters take tourist orders as fast as any other, and tourists tip more.'] },
+  waiterEn: { zh: '企堂学英文', en: 'English for waiters', cost: 800, staff: true, desc: ['企堂接外国游客的单跟平时一样快，还会挂相片菜牌：游客只用从两个菜名里选，更肯等，小费也多一点。', 'Waiters take tourist orders as fast as any other and put up a picture menu: tourists choose from two names, wait longer and tip more.'] },
   waiterPu: { zh: '企堂学普通话', en: 'Mandarin for waiters', cost: 400, staff: true, desc: ['讲普通话的客人更有耐心，吃得满意会给小费。', 'Mandarin-speaking guests wait longer and tip when happy.'] },
 };
-const hasUp = k => !!(S.ups && S.ups[k]);
+const hasUp = k => !!(S.ups && (S.ups[k] || (k === 'picmenu' && S.ups.waiterEn)));
 function pickLang() {
-  if ((S.week === 1 && S.night === 1) || (S.nightCount || 1) < 2) return 'yue';
+  if ((S.week === 1 && S.night === 1) || (S.nightCount || 1) < 3) return 'yue';
   const m = LANG_MIX[S.shop] || LANG_MIX[1], r = Math.random();
-  const tm = m[1] * evv('tour', 1);
-  if (r < tm && (S.nightCount || 1) >= 3) return 'en';
+  const tm = (S.nightCount || 1) >= 5 ? m[1] * evv('tour', 1) : 0;
+  if (r < tm) return 'en';
   return r < m[0] + tm ? 'pu' : 'yue';
 }
 const needPick = c => c && c.lang === 'en' && !c.multi && !c.hai && !c.reg;
@@ -1456,7 +1472,7 @@ function visitorTip(c, q) {
    passing costs nothing. A taken order is a gold ticket the cooks won't touch. A great plate pays double or more. */
 const VIP_KINDS = ['critic', 'regular', 'tycoon'];
 const vipMax = () => (S.shop >= 3 ? 3 : S.shop >= 2 ? 2 : 1) + (guideOn() ? 1 : 0);
-const vipOK = () => !(S.week === 1 && S.night === 1) && (staffN('cook') > 0 || S.shop >= 2);
+const vipOK = () => (S.nightCount || 1) >= 5 && (staffN('cook') > 0 || S.shop >= 2);
 function vipDish() {
   const wk = S.menu.filter(k => DISHES[k].st === 'wok').sort((a, b) => priceOf(b) - priceOf(a)).slice(0, 3);
   return wk.length ? wk[Math.floor(Math.random() * wk.length)] : null;
@@ -1540,7 +1556,7 @@ function spawn(hai, q) {
   { const rk = q ? q.reg : (!hai && !t.big ? pickReg() : null); if (rk && REGS[rk] && !t.big) regSetup(c, rk); }
   if (!hai && !t.big && !c.reg && vipOK() && (S.vipN || 0) < vipMax() && S.t > 8 + (S.vipN || 0) * 20 && S.t < 70 && Math.random() < 0.4) { const d = vipDish();
     if (d) { c.vip = VIP_KINDS[Math.floor(Math.random() * VIP_KINDS.length)]; c.dish = d; c.lang = 'yue'; S.vipN = (S.vipN || 0) + 1; } }
-  if (!t.big && !hai && !c.vip && !c.reg && !(S.week === 1 && S.night === 1) && S.menu.length >= 3 && (q ? q.fat : Math.random() < 0.13)) {
+  if (!t.big && !hai && !c.vip && !c.reg && (S.nightCount || 1) >= 3 && S.menu.length >= 3 && (q ? q.fat : Math.random() < 0.13)) {
     // the big eater: one man, a pile of dishes
     c.multi = true; c.fat = true; c.n = 1; const nd = 3 + Math.floor(Math.random() * 3);
     c.dishes = []; for (let k = 0; k < 14 && c.dishes.length < nd; k++) { const d = pickDish(); if (!c.dishes.includes(d) || k > 9) c.dishes.push(d); }
@@ -3435,48 +3451,90 @@ const unlearnedCount = () => toLearn().length;
 function upRow(name, lines, btnLabel, act, k, why) {
   return `<div class="uprow"><div class="t"><b>${name}</b>${lines.map(l => `<span>${l}</span>`).join('')}${why ? `<span class="why">${why}</span>` : ''}</div><button class="btn${why ? '' : ' go'}" data-act="${act}"${k ? ` data-k="${k}"` : ''} ${why ? 'disabled' : ''}>${btnLabel}</button></div>`;
 }
+/* the before-opening screen: tabs of small cards instead of one long list */
+let HUB_TAB = 'menu';
+const HUB_TABS = ['menu', 'shop', 'staff', 'learn'];
+const hubName = t => ({ menu: ZE('菜牌', 'Menu'), shop: ZE('加台装修', 'Stall'), staff: ZE('请人培训', 'Staff'), learn: ZE('学菜', 'Recipes') })[t];
+const cashOnly = w => w === '' || w === T('needCash');
+function cardH(name, lines, btnLabel, act, k, why, wide) {
+  return `<div class="card${wide ? ' wide' : ''}"><b>${name}</b>${lines.filter(Boolean).map(l => `<span>${l}</span>`).join('')}${why ? `<span class="why">${why}</span>` : ''}<button class="btn${why ? '' : ' go'}" data-act="${act}"${k ? ` data-k="${k}"` : ''} ${why ? 'disabled' : ''}>${btnLabel}</button></div>`;
+}
+const haveH = lines => { const l = lines.filter(Boolean); return l.length ? `<p class="have">${l.join(' · ')}</p>` : ''; };
+const lockH = list => list.length ? `<p class="lock">${ZE('还没解锁：', 'Locked for now: ')}${list.join(ZE('；', '; '))}</p>` : '';
+const cardsH = items => items.length ? `<div class="cards">${items.sort((a, b) => (a.w === '' ? 0 : 1) - (b.w === '' ? 0 : 1)).map(x => x.h).join('')}</div>` : '';
+function hubMenu() {
+  const nl = unlearnedCount();
+  return { dot: false, h: `<p class="sub">${T('menuSub', S.menu.length)} ${ZE('沿用昨晚的菜牌，想换才点。', 'Last night’s boards stay up; tap only to change.')}</p>
+    <div class="strips">${Object.keys(DISHES).filter(k => S.learned.includes(k)).map(k => `<button class="strip" data-act="toggleDish" data-k="${k}" aria-pressed="${S.menu.includes(k)}"><b>${dn(k)}</b><span class="p">$${priceOf(k)}</span><span class="st">${stIcon(DISHES[k].st)} · ${LANG === 'zh' ? '成本' : 'cost'} $${DISHES[k].cost}${k === 'beefho' ? (LANG === 'zh' ? ' · 海叔' : ' · Uncle Hoi') : ''}</span></button>`).join('')}</div>
+    ${S.types.includes('sweet') ? `<p class="sub">${T('stSweet')}${LANG === 'zh' ? '：' : ': '}${Object.keys(SWEETS).filter(k => S.learned.includes(k)).map(dn).join('、')}</p>` : ''}${hasRoast() ? `<p class="sub">${T('stRoast')}${LANG === 'zh' ? '：' : ': '}${roLearned().map(dn).join(LANG === 'zh' ? '、' : ', ')}</p>` : ''}${nl ? `<p class="sub">${T('menuLocked', nl)}</p>` : ''}` };
+}
+function hubShop() {
+  const i = LANG === 'zh' ? 0 : 1, items = [], locks = [], cur = SHOPS[S.shop], nx = SHOPS[S.shop + 1];
+  { const w = tableState(), n = S.tables + 1;
+    if (w === T('needBigger')) locks.push(ZE('换大店才能再加台', 'more tables need a bigger stall'));
+    else if (w !== 'have') { const big = n > FRONT_MAX; items.push({ w, h: cardH(big ? T('bigRow', n) : T('tableRow', n), [big ? T('bigDesc') : T('tableDesc', S.tables), T('tableCap', S.tables, SHOP_TABLES[S.shop])], `${T('addTable')} ${money(TABLE_COST[n])}`, 'buyTable', '', w) }); } }
+  ['steam', 'clay', 'sweet', 'sweetk', 'roast'].forEach(t => { const ty = TYPES[t], w = typeState(t); if (w === 'have') return;
+    if (!cashOnly(w)) { if (!ty.need || S.types.includes(ty.need)) locks.push(`${ty[LANG]}（${w}）`); return; }
+    items.push({ w, h: cardH(ty[LANG], [ty.desc[i]], `${T('open2')} ${money(ty.cost)}`, 'buyType', t, w, true) }); });
+  if (nx) { const w = shopState();
+    if (!cashOnly(w)) locks.push(`${nx[LANG]}（${w}）`);
+    else items.push({ w, h: cardH(nx[LANG], [nx.desc[i], `${T('rentIs', nx.rent)} · ${T('priceUp', nx.mult)}`], `${T('move')} ${money(nx.cost)}`, 'buyShop', '', w, true) }); }
+  const owned = S.types.filter(t => TYPES[t] && t !== 'sea').map(t => TYPES[t][LANG]);
+  return { dot: items.some(x => x.w === ''), h: haveH([cur[LANG], T('rentIs', cur.rent), ZE(`${S.tables} 张台`, `${S.tables} tables`), ...owned]) + ((S.nightCount || 1) <= 3 ? `<p class="sub">${T('upWarn')}</p>` : '') + cardsH(items) + lockH(locks) + (items.length || locks.length ? '' : `<p class="lock">${ZE('台、炉具、店面都齐了。', 'Tables, stations and stall are all done.')}</p>`) };
+}
+function hubStaff() {
+  const items = [], locks = [], have = [];
+  ['waiter', 'cook'].forEach(k => { const st = STAFF[k], n = staffN(k), nm = T('names')[k], role = T('role')[k], lv = slvOf(k);
+    if (n) { have.push(`${role} ${nm.slice(0, n).join(LANG === 'zh' ? '、' : ', ')} ${T('lvTag', lv)}`);
+      const tw = trainState(k); if (tw !== 'none' && tw !== 'have') { const c = TRAIN_COST[k][lv + 1]; items.push({ w: tw, h: cardH(T('trainRow', role, lv), [T('trainD')[k][lv - 1], T('trainWage', Math.round(st.wage * n * 0.25))], `${T('train')} ${money(c)}`, 'trainStaff', k, tw) }); } }
+    const w = staffState(k); if (w === 'have') return;
+    if (w === T('needBigger')) { locks.push(ZE(`再请${role}要换大店`, `another ${role.toLowerCase()} needs a bigger stall`)); return; }
+    items.push({ w, h: cardH(`${role} ${nm[n]}`, [T('roleD')[k], T('wage', st.wage)], `${T('hire')} ${money(st.cost)}`, 'hireStaff', k, w) }); });
+  AIDE_ORDER.forEach(a => { const ad = AIDES[a], lv = aideLv(a), nm = `${T('aideRole')[a]} ${T('aideName')[a]}`;
+    if (lv) { have.push(`${nm} ${T('lvTag', lv)}`);
+      const tw = aideTrainState(a); if (tw !== 'have') { const c = TRAIN_COST.aide[lv + 1]; items.push({ w: tw, h: cardH(`${T('train')} ${T('aideName')[a]}${LANG === 'zh' ? '：' : ': '}${T('lvTag', lv)} → ${T('lvTag', lv + 1)}`, [(a === 'tim' ? T('timTrain') : a === 'kwong' ? T('roTrain') : T('aideTrain'))[lv - 1]], `${T('train')} ${money(c)}`, 'trainAide', a, tw) }); }
+      return; }
+    const w = aideState(a); if (!cashOnly(w)) return;   // shows up once its station is open
+    items.push({ w, h: cardH(nm, [T('aideSpec')[a], T('wage', ad.wage)], `${T('hire')} ${money(ad.cost)}`, 'hireAide', a, w) }); });
+  LANG_UP_ORDER.forEach(k => { const u = LANG_UPS[k], d = u.desc[LANG === 'zh' ? 0 : 1];
+    if (hasUp(k)) { have.push(u[LANG]); return; }
+    if (!(S.seen || {})[k === 'waiterEn' ? 'en' : 'pu']) return;   // offered once that kind of guest has come
+    const w = langState(k); items.push({ w, h: cardH(u[LANG], [d], `${T('buyIt')} ${money(u.cost)}`, 'buyLang', k, w) }); });
+  const wage = staffWage();
+  return { dot: items.some(x => x.w === ''), h: haveH([...have, wage ? T('wage', wage) : '']) + (have.length ? '' : `<p class="sub">${T('canTrain')}</p>`) + cardsH(items) + lockH(locks) };
+}
+function hubLearn() {
+  const items = [], locks = {};
+  toLearn().forEach(k => { const st = learnState(k);
+    if (st.why && st.why !== T('needSkill')) { locks[st.why] = (locks[st.why] || 0) + 1; return; }
+    const price = DISHES[k] ? priceOf(k) : ROASTS[k] ? roPrice(k, 'plate') : Math.round(DRINKS[k].price * SHOPS[S.shop].mult);
+    const where = DISHES[k] ? stIcon(DISHES[k].st) : ROASTS[k] ? T('stRoast') : T('stSweet');
+    items.push({ w: st.why, h: cardH(dn(k), [`$${price} · ${where}`], st.cost ? `${T('learn')} ${T('pts', st.cost)}` : T('learn'), 'learnDish', k, st.why) }); });
+  const lv = [], off = Object.keys(DISHES).filter(k => S.learned.includes(k) && lvOf(k) < LV_MAX && !S.menu.includes(k)).length;
+  let lvLater = 0;
+  Object.keys(DISHES).filter(k => S.learned.includes(k) && lvOf(k) < LV_MAX && S.menu.includes(k)).forEach(k => { const l = lvOf(k), c = LV_COST[l + 1], w = lvState(k);
+    if (w) { lvLater++; return; }
+    lv.push({ w, h: cardH(T('lvRow', dn(k), l), [`$${priceOf(k)} → $${Math.round(DISHES[k].price * SHOPS[S.shop].mult * (1 + 0.15 * l))}`], `${T('lvBtn')} ${T('pts', c)}`, 'lvDish', k, w) }); });
+  const nLock = Object.values(locks).reduce((a, b) => a + b, 0), lockList = nLock ? [ZE(`${nLock} 道菜（要先开新炉具、换店或者口碑更高）`, `${nLock} dishes (need a new station, a bigger stall or a higher rating)`)] : [];
+  return { dot: items.some(x => x.w === '') || lv.some(x => x.w === ''), h: haveH([ZE(`厨艺点 ${S.skill || 0}`, `Skill ${S.skill || 0}`), ZE(`会 ${S.learned.filter(k => DISHES[k]).length} 道菜`, `${S.learned.filter(k => DISHES[k]).length} dishes known`)])
+    + (items.length ? `<h3>${T('secDish')}</h3>` + cardsH(items) : toLearn().length ? '' : `<p>${T('allDone')}</p>`) + lockH(lockList)
+    + (lv.length ? `<h3>${T('secLv')}</h3>` + cardsH(lv) : '') + (lvLater ? `<p class="lock">${ZE(`菜牌上还有 ${lvLater} 道菜，厨艺点够了就可以精进，卖得更贵。`, `${lvLater} dishes on the boards can be improved once you have the skill points.`)}</p>` : '') + (off ? `<p class="lock">${ZE(`菜牌外还有 ${off} 道可以精进，挂上菜牌才显示。`, `${off} more off the boards can be improved; put them on to see them.`)}</p>` : '') };
+}
+const HUB = { menu: hubMenu, shop: hubShop, staff: hubStaff, learn: hubLearn };
+function hubHtml() {
+  if (!HUB[HUB_TAB]) HUB_TAB = 'menu';
+  const res = {}; HUB_TABS.forEach(t => { res[t] = HUB[t](); });
+  const play = S.phase !== 'ledger';
+  return `<h2 id="pt">${T('upTitle')}</h2><p class="sub">${SHOPS[S.shop][LANG]} · ${T('repShort', S.rep)} · ${money(S.cash)} · ${T('skillShort')} ${S.skill || 0}</p>${evHtml()}
+    <div class="tabs" role="tablist">${HUB_TABS.map(t => `<button class="tab${res[t].dot ? ' dot' : ''}" role="tab" data-act="tab" data-k="${t}" aria-selected="${t === HUB_TAB}">${hubName(t)}</button>`).join('')}</div>
+    ${S.upMsg ? `<p class="upmsg" role="status">${S.upMsg}</p>` : ''}<div class="tabbody">${res[HUB_TAB].h}</div>
+    ${play && saveWhere() !== 'cloud' ? saveNote() : ''}
+    <div class="row">${play ? `<button class="btn go" data-act="openUp" ${S.menu.length < MENU_MIN ? 'disabled' : ''} data-focus>${T('open')}</button>` : `<button class="btn primary" data-act="upDone" data-focus>${ZE('返回', 'Back')}</button>`}</div>
+    <div class="row"><button class="btn sm" data-act="recipes">${T('recipes')}</button>${dexBtn().replace('class="btn"', 'class="btn sm"')}${play ? `<button class="btn sm" data-act="saveCode">${LANG === 'zh' ? '存档码' : 'Save code'}</button>` : ''}${langBtn().replace('class="btn"', 'class="btn sm"')}</div>`;
+}
 function showUpgrades() {
-  openPanel(function upgrades() {
-    const cur = SHOPS[S.shop], nx = SHOPS[S.shop + 1];
-    let h = `<div class="up"><h2 id="pt">${T('upTitle')}</h2><p class="sub">${T('upSub', S.cash, S.rep, rentNow())}</p>`;
-    if (S.upMsg) h += `<p class="upmsg" role="status">${S.upMsg}</p>`;
-    h += `<p class="sub">${T('upWarn')}</p><h3>${T('secTable')}</h3>`;
-    { const w = tableState(), n = S.tables + 1; if (w === 'have') h += `<p>${T('tableFull', S.tables)}</p>`; else { const big = n > FRONT_MAX; h += upRow(big ? T('bigRow', n) : T('tableRow', n), [big ? T('bigDesc') : T('tableDesc', S.tables), money(TABLE_COST[n]), T('tableCap', S.tables, SHOP_TABLES[S.shop])], `${T('addTable')} ${money(TABLE_COST[n])}`, 'buyTable', '', w); } }
-    h += `<h3>${T('secStaff')}</h3>`;
-    ['waiter', 'cook'].forEach(k => { const st = STAFF[k], n = staffN(k), nm = T('names')[k], role = T('role')[k], d = T('roleD')[k];
-      const lv = slvOf(k);
-      if (n) h += `<div class="uprow now"><div class="t"><b>${role} ${nm.slice(0, n).join(LANG === 'zh' ? '、' : ', ')} · ${T('lvTag', lv)}</b><span>${T('wage', Math.round(st.wage * n * TRAIN_WAGE[lv]))}</span></div></div>`;
-      { const tw0 = trainState(k); if (tw0 !== 'none' && tw0 !== 'have') { const c = TRAIN_COST[k][lv + 1]; h += upRow(T('trainRow', role, lv), [T('trainD')[k][lv - 1], `${T('trainCost', c)} · ${T('trainWage', Math.round(st.wage * n * 0.25))}`, T('trainAll', n)].filter(Boolean), `${T('train')} ${money(c)}`, 'trainStaff', k, tw0); } }
-      const w = staffState(k); if (w === 'have') return;
-      h += upRow(`${role} ${nm[n]}`, [d, `${T('hireCost', st.cost)} · ${T('wage', st.wage)}`, T('staffCap', n, STAFF_MAX[k][S.shop]), n ? '' : T('canTrain')].filter(Boolean), `${T('hire')} ${money(st.cost)}`, 'hireStaff', k, w); });
-    h += `<h3>${T('secAide')}</h3>`;
-    AIDE_ORDER.forEach(a => { const ad = AIDES[a], lv = aideLv(a), nm = `${T('aideRole')[a]} ${T('aideName')[a]}`, spec = T('aideSpec')[a];
-      if (lv) { h += `<div class="uprow now"><div class="t"><b>${nm} · ${T('lvTag', lv)}</b><span>${spec}</span><span>${T('wage', Math.round(ad.wage * TRAIN_WAGE[lv]))}</span></div></div>`;
-        const tw0 = aideTrainState(a); if (tw0 !== 'have') { const c = TRAIN_COST.aide[lv + 1]; h += upRow(`${T('train')} ${T('aideName')[a]}${LANG === 'zh' ? '：' : ': '}${T('lvTag', lv)} → ${T('lvTag', lv + 1)}`, [(a === 'tim' ? T('timTrain') : a === 'kwong' ? T('roTrain') : T('aideTrain'))[lv - 1], `${T('trainCost', c)} · ${T('trainWage', Math.round(ad.wage * 0.25))}`], `${T('train')} ${money(c)}`, 'trainAide', a, tw0); }
-        return; }
-      h += upRow(nm, [spec, T('aideD'), `${T('hireCost', ad.cost)} · ${T('wage', ad.wage)}`, T('canTrain')], `${T('hire')} ${money(ad.cost)}`, 'hireAide', a, aideState(a)); });
-    h += `<h3>${T('secLang')}</h3>`;
-    LANG_UP_ORDER.forEach(k => { const u = LANG_UPS[k], d = u.desc[LANG === 'zh' ? 0 : 1];
-      if (hasUp(k)) { h += `<div class="uprow now"><div class="t"><b>${u[LANG]}</b><span>${d}</span></div></div>`; return; }
-      h += upRow(u[LANG], [d, money(u.cost)], `${T('buyIt')} ${money(u.cost)}`, 'buyLang', k, langState(k)); });
-    h += `<h3>${T('secShop')}</h3>`;
-    h += `<div class="uprow now"><div class="t"><b>${T('nowShop')}${LANG === 'zh' ? '：' : ': '}${cur[LANG]}</b><span>${cur.desc[LANG === 'zh' ? 0 : 1]}</span><span>${T('rentIs', cur.rent)}</span></div></div>`;
-    if (nx) { const w = shopState(); h += upRow(nx[LANG], [nx.desc[LANG === 'zh' ? 0 : 1], `${money(nx.cost)} · ${T('rentIs', nx.rent)} · ${T('priceUp', nx.mult)}`, w === T('needRep', nx.rep) ? '' : T('needRep', nx.rep)].filter(Boolean), `${T('move')} ${money(nx.cost)}`, 'buyShop', '', w); }
-    h += `<h3>${T('secType')}</h3>`;
-    ['steam', 'clay', 'sweet', 'sweetk', 'roast', 'sea'].forEach(t => { const ty = TYPES[t], w = typeState(t); if (w === 'have') return; h += upRow(ty[LANG], [ty.desc[LANG === 'zh' ? 0 : 1], ty.shop ? '' : money(ty.cost) + (w === T('needRep', ty.rep) ? '' : ` · ${T('needRep', ty.rep)}`)].filter(Boolean), ty.shop ? T('open2') : `${T('open2')} ${money(ty.cost)}`, 'buyType', t, w); });
-    h += `<h3>${T('secDish')}</h3>`;
-    const todo = toLearn();
-    if (!todo.length) h += `<p>${T('allDone')}</p>`;
-    todo.sort((a, b) => (learnState(a).why ? 1 : 0) - (learnState(b).why ? 1 : 0) || itemDef(a).learn - itemDef(b).learn).forEach(k => {
-      const st = learnState(k), price = DISHES[k] ? priceOf(k) : ROASTS[k] ? roPrice(k, 'plate') : Math.round(DRINKS[k].price * SHOPS[S.shop].mult);
-      const where = DISHES[k] ? stIcon(DISHES[k].st) : ROASTS[k] ? T('stRoast') : T('stSweet');
-      h += upRow(dn(k), [`${LANG === 'zh' ? '卖' : 'Sells'} $${price} · ${where}${st.rep && st.why !== T('needRep', st.rep) ? ' · ' + T('needRep', st.rep) : ''}`], st.cost ? `${T('learn')} ${T('pts', st.cost)}` : T('learn'), 'learnDish', k, st.why);
-    });
-    const lvl = Object.keys(DISHES).filter(k => S.learned.includes(k) && lvOf(k) < LV_MAX);
-    if (lvl.length) { h += `<h3>${T('secLv')}</h3>`; lvl.sort((a, b) => (S.menu.includes(a) ? 0 : 1) - (S.menu.includes(b) ? 0 : 1)).forEach(k => { const l = lvOf(k), c = LV_COST[l + 1]; h += upRow(T('lvRow', dn(k), l), [`$${priceOf(k)} → $${Math.round(DISHES[k].price * SHOPS[S.shop].mult * (1 + 0.15 * l))} · ${T('lvDesc', l)}`], `${T('lvBtn')} ${T('pts', c)}`, 'lvDish', k, lvState(k)); }); }
-    h += `</div><div class="row"><button class="btn primary" data-act="upDone" data-focus>${LANG === 'zh' ? '返回' : 'Back'}</button>${langBtn()}</div>`;
-    setPanel(h);
-  });
+  if (HUB_TAB === 'menu') HUB_TAB = 'shop';
+  openPanel(function upgrades() { setPanel(hubHtml()); });
 }
 function showTitle() {
   const sv = loadSave();
@@ -3563,15 +3621,7 @@ function showMenuPick() {
   S.menu = S.menu.filter(k => S.learned.includes(k));
   if (!S.dex && (S.nightCount || 1) >= DEX_UNLOCK) { S.dex = true; saveGame(); return showDexGift(); }
   saveGame();
-  openPanel(function menu() {
-    const nl = unlearnedCount();
-    setPanel(`<h2 id="pt">${T('menuTitle')}</h2><p class="sub">${T('menuSub', S.menu.length)} ${SHOPS[S.shop][LANG]} · ${T('repShort', S.rep)} · ${money(S.cash)} · ${T('skillShort')} ${S.skill || 0}</p>${evHtml()}
-      <div class="strips">${Object.keys(DISHES).filter(k => S.learned.includes(k)).map(k => `<button class="strip" data-act="toggleDish" data-k="${k}" aria-pressed="${S.menu.includes(k)}"><b>${dn(k)}</b><span class="p">$${priceOf(k)}</span><span class="st">${stIcon(DISHES[k].st)} · ${LANG === 'zh' ? '成本' : 'cost'} $${DISHES[k].cost}${k === 'beefho' ? (LANG === 'zh' ? ' · 海叔' : ' · Uncle Hoi') : ''}</span></button>`).join('')}</div>
-      ${S.types.includes('sweet') ? `<p class="sub">${T('stSweet')}${LANG === 'zh' ? '：' : ': '}${Object.keys(SWEETS).filter(k => S.learned.includes(k)).map(dn).join('、')}</p>` : ''}${hasRoast() ? `<p class="sub">${T('stRoast')}${LANG === 'zh' ? '：' : ': '}${roLearned().map(dn).join(LANG === 'zh' ? '、' : ', ')}</p>` : ''}${nl ? `<p class="sub">${T('menuLocked', nl)}</p>` : ''}
-      <div class="row"><button class="btn go" data-act="openUp" ${S.menu.length < MENU_MIN ? 'disabled' : ''} data-focus>${T('open')}</button><button class="btn${somethingNew() ? ' dot' : ''}" data-act="upgrades" aria-label="${T('upBtn')}${somethingNew() ? '，' + T('newStuff') : ''}">${T('upBtn')}</button></div>
-      <div class="row"><button class="btn" data-act="recipes">${T('recipes')}</button>${dexBtn()}<button class="btn" data-act="saveCode">${LANG === 'zh' ? '存档码' : 'Save code'}</button>${langBtn()}</div>
-      ${saveWhere() === 'cloud' ? '' : saveNote()}`);
-  });
+  openPanel(function menu() { setPanel(hubHtml()); });
 }
 let backFn = null;
 
@@ -3599,7 +3649,8 @@ function portrait(key, p, kind) {
   portraitCache.set(ck, url); return url;
 }
 function dexEntry(name, pic, lines, seen) {
-  return `<div class="dexe"><div class="pic">${seen && pic ? `<img alt="" src="${pic}">` : seen ? '' : '？'}</div><div><b>${seen ? name : '？？？'}</b>${lines.map(l => `<p${l[1] ? ' class="lk"' : ''}>${l[0]}</p>`).join('')}</div></div>`;
+  const head = `<div class="pic">${seen && pic ? `<img alt="" src="${pic}">` : seen ? '' : '？'}</div><b>${seen ? name : '？？？'}</b>`;
+  return seen ? `<details class="dexe"><summary>${head}</summary>${lines.map(l => `<p${l[1] ? ' class="lk"' : ''}>${l[0]}</p>`).join('')}</details>` : `<div class="dexe lockd"><div class="sumr">${head}</div></div>`;
 }
 function showDex(back) {
   backFn = back || (() => panelHistory());
@@ -3638,13 +3689,16 @@ function fameLine() {
   return `${news}<p>${now}${next ? ' ' + ZE('下一个目标：', 'Next: ') + next : ''}</p>`;
 }
 function regsTonightLine() {
-  const m = [...new Set(S.regMet || [])]; if (!m.length) return '';
-  return `<p>${ZE('今晚来了：', 'Came tonight: ')}${m.map(k => `${regName(k)}${ZE(`（第${(S.regs || {})[k] || 1}次）`, ` (visit ${(S.regs || {})[k] || 1})`)}`).join(ZE('、', ', '))}</p>`;
+  const m = [...new Set(S.regMet || [])].map(k => `${regName(k)}${ZE(`（第${(S.regs || {})[k] || 1}次）`, ` (visit ${(S.regs || {})[k] || 1})`)}`);
+  if (S.haiCame) m.unshift(ZE('海叔', 'Uncle Hoi'));
+  const parts = []; if (m.length) parts.push(`${ZE('今晚来了：', 'Came tonight: ')}${m.join(ZE('、', ', '))}${ZE('。', '.')}`);
+  if (S.hai < 3 || !m.length) parts.push(regularLine());
+  return `<p>${parts.join(' ')}</p>`;
 }
 function showRecipes(back) {
   backFn = back || (() => panelHistory());
   openPanel(function recipes() {
-    const blocks = Object.keys(RECIPES).sort((a, b) => ITEM_ORDER().indexOf(a) - ITEM_ORDER().indexOf(b)).map(k => { const r = RECIPES[k]; return `<div class="recipe"><h3>${itemDef(k).zh}${LANG === 'en' ? ' · ' + itemDef(k).en : ''} <span class="sub">$${DISHES[k] ? DISHES[k].price : ROASTS[k] ? ROASTS[k].price : DRINKS[k].price}</span>${S.learned.includes(k) ? '' : ` <span class="sub">· ${T('lockTag')}</span>`}</h3><ol>${r[LANG].map(x => `<li>${x}</li>`).join('')}</ol>${r.note ? `<p class="sub">${r.note[LANG === 'zh' ? 0 : 1]}</p>` : ''}<p class="src">${T('sourcesTitle')}：${r.src.map(id => `<a href="${SRC[id][1]}" target="_blank" rel="noopener">${SRC[id][0]}</a>`).join('；')}</p></div>`; }).join('');
+    const blocks = Object.keys(RECIPES).sort((a, b) => ITEM_ORDER().indexOf(a) - ITEM_ORDER().indexOf(b)).map(k => { const r = RECIPES[k]; return `<details class="recipe"><summary>${itemDef(k).zh}${LANG === 'en' ? ' · ' + itemDef(k).en : ''} <span class="sub">$${DISHES[k] ? DISHES[k].price : ROASTS[k] ? ROASTS[k].price : DRINKS[k].price}</span>${S.learned.includes(k) ? '' : ` <span class="sub">· ${T('lockTag')}</span>`}</summary><ol>${r[LANG].map(x => `<li>${x}</li>`).join('')}</ol>${r.note ? `<p class="sub">${r.note[LANG === 'zh' ? 0 : 1]}</p>` : ''}<p class="src">${T('sourcesTitle')}：${r.src.map(id => `<a href="${SRC[id][1]}" target="_blank" rel="noopener">${SRC[id][0]}</a>`).join('；')}</p></details>`; }).join('');
     setPanel(`<h2 id="pt">${T('recipes')}</h2><p class="sub">${LANG === 'zh' ? '游戏里的步骤按这些做法简化，时间按比例缩短。' : 'In-game steps are simplified from these recipes, with times scaled down.'}</p>${blocks}<div class="row"><button class="btn primary" data-act="back" data-focus>${LANG === 'zh' ? '返回' : 'Back'}</button>${langBtn()}</div>`);
   });
 }
@@ -3688,9 +3742,9 @@ function showLedger() {
       <table class="ledger"><tr><td>${T('income')}</td><td>${money(st.income)}</td></tr><tr><td>${T('costs')}</td><td>−${money(st.cost)}</td></tr><tr><td>${T('waste')}</td><td>${money(st.waste)}</td></tr><tr><td><b>${T('net')}</b></td><td><b>${money(S.lastNet)}</b></td></tr><tr><td>${T('served')}</td><td>${st.served}</td></tr><tr><td>${T('walked')}</td><td>${st.walked}</td></tr><tr><td>${T('stars')}</td><td>${avg} ★</td></tr><tr><td><b>${T('skillNight')}</b></td><td><b>+${st.skill} · ${T('pts', S.skill || 0)}</b></td></tr></table>
       <h3>${T('rentLine', RENT, ok, S.wageNow || 0)}</h3>
       ${weekEnd && ok ? `<p><b>${T('weekDone', S.week)}</b></p>` : ''}
-      ${fameLine()}<h3>${T('regulars')}</h3><p>${regularLine()}</p>${regsTonightLine()}
+      ${fameLine()}<h3>${T('regulars')}</h3>${regsTonightLine()}
       <h3>${T('comments')}</h3><ul>${coms.length ? coms.map(c => `<li>${c}</li>`).join('') : `<li>${T('noComments')}</li>`}</ul>
-      <div class="row">${up ? `<button class="btn go dot" data-act="upgrades" data-focus>${T('goUp')}</button><button class="btn" data-act="nextNight">${T('nextNight')}</button>` : `<button class="btn go" data-act="nextNight" data-focus>${ok ? T('nextNight') : (LANG === 'zh' ? '看结果' : 'See what happens')}</button>${ok ? `<button class="btn" data-act="upgrades">${T('upBtn')}</button>` : ''}`}</div>
+      <div class="row"><button class="btn go${up ? ' dot' : ''}" data-act="nextNight" data-focus>${ok ? T('nextNight') : (LANG === 'zh' ? '看结果' : 'See what happens')}</button></div>
       <div class="row"><button class="btn" data-act="recipes">${T('recipes')}</button>${dexBtn()}${langBtn()}</div>`);
   });
 }
@@ -3729,7 +3783,8 @@ const actions = {
   cont() { const v = loadSave(); if (!v) return actions.newGame(); newGame(); Object.assign(S, v, { phase: 'menu', upMsg: '' }); setTables(S.tables); if (S.week > WEEKS) S.endless = true; bgK = bgF = bgB = null; lastPanel = 'menu'; showMenuPick(); },
   newGame() { clearSave(); newGame(); setTables(2); bgK = bgF = bgB = null; lastPanel = 'title'; showLetter(); },
   upgrades() { S.upMsg = ''; showUpgrades(); },
-  upDone() { S.upMsg = ''; panelHistory(); },
+  upDone() { S.upMsg = ''; HUB_TAB = 'menu'; panelHistory(); },
+  tab(el) { const t = el.dataset.k; if (!HUB[t]) return; HUB_TAB = t; S.upMsg = ''; if (panelFn) panelFn(); const p = $('#panel'); if (p) p.scrollTop = 0; const b = $(`#panel [data-act="tab"][data-k="${t}"]`); if (b) b.focus({ preventScroll: true }); },
   buyShop() { const nx = SHOPS[S.shop + 1]; if (!nx || S.cash < nx.cost || S.rep < nx.rep) return; S.cash -= nx.cost; S.shop++; if (S.shop >= 2 && !S.types.includes('sea')) { S.types.push('sea'); learnFree(TYPES.sea.first); } bgK = bgF = bgB = null; S.upMsg = T('gotShop', SHOPS[S.shop][LANG]); saveGame(); showUpgrades(); },
   buyLang(el) { const k = el.dataset.k, u = LANG_UPS[k]; if (!u || langState(k) !== '') return; S.cash -= u.cost; S.ups = Object.assign({ picmenu: false, waiterEn: false, waiterPu: false }, S.ups, { [k]: true }); S.upMsg = T('gotLang', u[LANG]); saveGame(); showUpgrades(); },
   buyType(el) { const t = el.dataset.k, ty = TYPES[t]; if (!ty || typeState(t) !== '') return; S.cash -= ty.cost; S.types.push(t); learnFree(ty.first); bgK = bgF = bgB = null; S.upMsg = T('gotType', ty[LANG]); saveGame(); showUpgrades(); },
@@ -3749,7 +3804,7 @@ const actions = {
     Object.assign(S, freshNight(), keep, { phase: 'menu', paused: false, scene: 'front', cam: W, camTo: W, camY: 0, camYTo: 0 });
     if (S.fame && S.fame.tv === 1) { S.fame.tv = 2; S.event = 'tv'; } else { S.event = rollEvent(); if (S.event) S.lastEvent = S.event; }
     if (S.week > WEEKS && !S.endless) { S.phase = 'won'; openPanel(() => setPanel(`<h2 id="pt">${T('win')}</h2><p>${T('winMore')}</p><div class="row"><button class="btn primary" data-act="keepGoing" data-focus>${T('keepGoing')}</button><button class="btn" data-act="restart">${T('restart')}</button>${langBtn()}</div>`)); return; }
-    lastPanel = 'menu'; showMenuPick();
+    lastPanel = 'menu'; HUB_TAB = 'menu'; showMenuPick();
   },
 };
 $('#panel').addEventListener('click', e => { audioResume(); const el = e.target.closest('[data-act]'); if (!el || el.disabled) return; const a = actions[el.dataset.act]; if (a) { sfx('tap'); a(el); } });
