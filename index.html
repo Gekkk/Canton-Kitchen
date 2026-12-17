@@ -76,6 +76,19 @@ canvas{position:absolute;inset:0;display:block;touch-action:none;outline:none}
 .recipe ol{margin:4px 0;padding-left:22px;font-size:14px;line-height:1.55}
 .recipe .src{font-size:12px;color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* big screens only (html.big is set by the game when both screen sides are >= 600px) */
+html.big #panel{width:min(520px,100%);padding:22px;border-radius:24px}
+html.big #panel .foot{bottom:-22px;margin:14px -22px -22px;padding:10px 22px 16px;border-radius:0 0 24px 24px}
+html.big #panel h2{font-size:28px}
+html.big #panel h3{font-size:18px}
+html.big #panel p,html.big .letter{font-size:17px}
+html.big #panel .sub,html.big #panel ul,html.big .recipe ol{font-size:16px}
+html.big .btn{min-height:54px;font-size:18px}
+html.big .uprow .btn{min-height:48px;font-size:16px;min-width:84px}
+html.big .uprow .t span{font-size:14.5px}
+html.big .strips{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+html.big .strip b{font-size:18px}
+html.big .title{font-size:48px}
 @media (prefers-reduced-motion: reduce){ .btn:active:not(:disabled){transform:none} }
 </style>
 </head>
@@ -3505,6 +3518,154 @@ function frame(now) {
   update(dt); audioTick(); draw(now / 1000);
   requestAnimationFrame(frame);
 }
+/* ================= big screen (iPad / tablet / desktop) layout =================
+   Phones never enter this mode: it needs both screen sides >= 600 CSS px.
+   On a big screen the rooms are drawn side by side as panels, each at phone size or bigger,
+   so the kitchen and the tables can be worked at the same time without swiping.
+   Each column shows its top room or the room below it (swipe up/down inside that panel).
+   Tapping a panel makes it the current room for the game logic (no camera move).
+   If more rooms exist than fit, the window of panels follows the current room. */
+const BIG = { on: false, want: false, fine: false, k: 0, cols: [], panels: [], start: 0, row: {}, key: '', ptrPanel: null, gap: 3, minPx: 1.95 };
+const _resize0 = resize, _draw0 = draw, _canvasPoint0 = canvasPoint, _goScene0 = goScene, _tap0 = tap;
+const bigCols = () => (hasK2() ? [-1] : []).concat([0, 1], hasBack() ? [2] : []);
+function bigSceneAt(c, r) { const have = SCENES(); for (const k in GRID) if (GRID[k][0] === c && GRID[k][1] === r && have.includes(k)) return k; return null; }
+function bigFitScale(n) { const gap = BIG.gap * dpr; return Math.min((cv.width - gap * (n - 1)) / (n * W), cv.height / H); }
+function bigLayout(force) {
+  const cols = bigCols(), key = [cv.width, cv.height, cols.join(','), BIG.want].join('|');
+  if (!force && key === BIG.key) return; BIG.key = key; BIG.cols = cols;
+  let k = 0;
+  // touch screens keep rooms at least phone size; with a mouse smaller rooms are fine
+  const minPx = BIG.fine ? 1.5 : BIG.minPx;
+  if (BIG.want) for (let n = Math.min(4, cols.length); n >= 2; n--) if (bigFitScale(n) / dpr >= minPx) { k = n; break; }
+  const wasOn = BIG.on; BIG.on = k >= 2; BIG.k = k;
+  if (!BIG.on) { if (wasOn) _resize0(); return; }
+  const ns = bigFitScale(k);
+  if (Math.abs(ns - s) > 1e-6 || !wasOn) { s = ns; bgK = bgF = bgB = null; spriteCache.clear(); }
+  bigPlace();
+}
+function bigEnsure() {
+  if (!BIG.on) return;
+  const c = GRID[S.scene] ? GRID[S.scene][0] : 1, i = BIG.cols.indexOf(c);
+  if (i >= 0) { if (i < BIG.start) BIG.start = i; if (i > BIG.start + BIG.k - 1) BIG.start = i - BIG.k + 1; }
+  BIG.start = clamp(BIG.start, 0, Math.max(0, BIG.cols.length - BIG.k));
+  bigPlace();
+}
+function bigPlace() {
+  const gap = BIG.gap * dpr, pw = W * s, tw0 = BIG.k * pw + (BIG.k - 1) * gap;
+  const x0 = Math.round((cv.width - tw0) / 2), y0 = Math.round((cv.height - H * s) / 2);
+  BIG.start = clamp(BIG.start, 0, Math.max(0, BIG.cols.length - BIG.k));
+  BIG.panels = [];
+  for (let i = 0; i < BIG.k; i++) {
+    const c = BIG.cols[BIG.start + i], sc = bigSceneAt(c, BIG.row[c] || 0) || bigSceneAt(c, 0);
+    BIG.panels.push({ c, sc, x: Math.round(x0 + i * (pw + gap)), y: y0 });
+  }
+}
+function bigSnap() { S.cam = S.camTo = camX(S.scene); S.camY = S.camYTo = camY(S.scene); }
+function bigActivate(sc) { if (!sc) return; S.scene = sc; bigSnap(); const [c, r] = GRID[sc]; BIG.row[c] = r; }
+resize = function () {
+  _resize0();
+  const vw = window.innerWidth || 360, vh = window.innerHeight || 640;
+  BIG.fine = !!(window.matchMedia && matchMedia('(pointer: fine)').matches);
+  // phones are touch screens under 600px on the short side, so they never get here
+  BIG.want = (BIG.fine ? Math.min(vw, vh) >= 420 : Math.min(vw, vh) >= 600) && !/[?&#]phone\b/.test(location.href);
+  document.documentElement.classList.toggle('big', BIG.want);
+  BIG.key = ''; bigLayout(true);
+};
+goScene = function (sc) { _goScene0(sc); if (BIG.on) { bigSnap(); const [c, r] = GRID[S.scene]; BIG.row[c] = r; bigEnsure(); } };
+tap = function (wp, sp) { if (BIG.on && BIG.ptrPanel > 0 && inBox(sp, L.pause)) return; return _tap0(wp, sp); };
+canvasPoint = function (e) {
+  if (!BIG.on || !BIG.panels.length) return _canvasPoint0(e);
+  const r = cv.getBoundingClientRect(), px = (e.clientX - r.left) * dpr, py = (e.clientY - r.top) * dpr;
+  let i = BIG.ptrPanel;
+  if (e.type === 'pointerdown' || i == null || !BIG.panels[i]) {
+    // a press in a side margin with an arrow brings the hidden rooms on that side into view
+    const p0 = BIG.panels[0], pe = BIG.panels[BIG.panels.length - 1], pw = W * s;
+    if (e.type === 'pointerdown' && (px < p0.x - 4 * dpr && BIG.start > 0 || px > pe.x + pw + 4 * dpr && BIG.start + BIG.k < BIG.cols.length)) {
+      const c = BIG.cols[px < p0.x ? BIG.start - 1 : BIG.start + BIG.k]; goScene(bigSceneAt(c, BIG.row[c] || 0) || bigSceneAt(c, 0)); BIG.ptrPanel = null; return { x: -999, y: -999 };
+    }
+    i = 0; BIG.panels.forEach((p, j) => { if (px >= p.x - BIG.gap * dpr) i = j; });
+    BIG.ptrPanel = i; bigActivate(BIG.panels[i].sc);
+  }
+  const p = BIG.panels[i]; return { x: (px - p.x) / s, y: (py - p.y) / s };
+};
+function bigRoom(now, sc) {
+  CY = 0;
+  if (sc === 'kitchen2') { view(0); drawKitchen2(now); }
+  else if (sc === 'kitchen') { view(0); drawKitchen(now); }
+  else if (sc === 'front') { view(W); drawFront(now); }
+  else if (sc === 'back') { view(W * 2); drawBack(now); }
+  else if (sc === 'sweetk') { view(0); drawSweetK(now); }
+  else if (sc === 'roast') { view(0); drawRoast(now); }
+}
+const bigName = sc => T(sc === 'roast' ? 'roastSc' : sc);
+function bigBar(sc) {
+  view(0); R(0, 0, W, 17, lin(0, 0, 0, 17, [[0, 'rgba(8,10,20,.95)'], [1, 'rgba(8,10,20,.78)']]));
+  otxt(bigName(sc), 90, 8.8, 6, '#FFF6E4', 'rgba(20,10,10,.6)', 1.4);
+}
+function bigMargins(now) {
+  const p0 = BIG.panels[0], top = p0.y, pw = W * s, right = BIG.panels[BIG.panels.length - 1].x + pw;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  if (top >= 70 * dpr) {
+    // shop sign above the rooms
+    const cx = cv.width / 2, sh = Math.min(top * 0.5, 64 * dpr), sw = Math.min(right - p0.x, sh * 7.5), sy = top - sh - Math.min(top * 0.22, 26 * dpr);
+    g.fillStyle = lin(0, sy, 0, sy + sh, [[0, '#2F7A54'], [1, '#1C4D36']]); rrect(cx - sw / 2, sy, sw, sh, sh * 0.18); g.fill();
+    g.strokeStyle = 'rgba(243,231,184,.55)'; g.lineWidth = 1.5 * dpr; rrect(cx - sw / 2 + 4 * dpr, sy + 4 * dpr, sw - 8 * dpr, sh - 8 * dpr, sh * 0.14); g.stroke();
+    g.font = `900 ${Math.round(sh * 0.56)}px ${FONT}`; g.fillStyle = '#F3E7B8'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(LANG === 'zh' ? '兴 记 大 排 档' : 'HING KEE  DAI PAI DONG', cx, sy + sh / 2 + 1);
+    // string of bulbs
+    const n = Math.max(8, Math.round((right - p0.x) / (34 * dpr))), y1 = top - 9 * dpr;
+    for (let i = 0; i <= n; i++) { const x = p0.x + (right - p0.x) * i / n, on = REDUCED ? 1 : 0.65 + 0.35 * Math.sin(now * 2.2 + i * 1.7);
+      g.fillStyle = `rgba(255,${200 + (i % 3) * 18},110,${on})`; g.shadowColor = 'rgba(255,190,90,.9)'; g.shadowBlur = 8 * dpr; g.beginPath(); g.arc(x, y1 + Math.sin(i / n * Math.PI) * 4 * dpr, 3.2 * dpr, 0, TAU); g.fill(); }
+    g.shadowBlur = 0;
+  }
+  const bot = cv.height - (p0.y + H * s);
+  if (bot >= 44 * dpr) {
+    g.font = `700 ${Math.round(Math.min(15, bot / dpr * 0.2) * dpr)}px ${FONT}`; g.fillStyle = 'rgba(216,228,240,.62)'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const more = BIG.cols.length > BIG.k;
+    const keys = BIG.fine ? (LANG === 'zh' ? '  ·  键盘：空格颠锅，0–3 调火，方向键换房间' : '  ·  Keys: Space toss, 0–3 fire, arrows change room') : '';
+    g.fillText((LANG === 'zh' ? (more ? '每间房都能直接点 · 上下滑换楼下 · 左右滑看更多房间' : '每间房都能直接点 · 在某一格上下滑，换成楼下那间')
+      : (more ? 'Tap any room directly · swipe up/down for downstairs · swipe sideways for more rooms' : 'Tap any room directly · swipe up/down in a panel for the room below')) + keys, cv.width / 2, p0.y + H * s + Math.min(bot * 0.4, 40 * dpr));
+  }
+  // arrows when rooms are hidden off to a side
+  const ar = (x, dir) => { g.save(); g.globalAlpha = 0.75; g.strokeStyle = '#FFE27A'; g.lineWidth = 3 * dpr; g.lineCap = 'round'; g.lineJoin = 'round'; const y = p0.y + H * s / 2, z = 10 * dpr;
+    g.beginPath(); g.moveTo(x - dir * z * 0.5, y - z); g.lineTo(x + dir * z * 0.5, y); g.lineTo(x - dir * z * 0.5, y + z); g.stroke(); g.restore(); };
+  if (BIG.start > 0 && p0.x > 22 * dpr) ar(p0.x / 2, -1);
+  if (BIG.start + BIG.k < BIG.cols.length && cv.width - right > 22 * dpr) ar(right + (cv.width - right) / 2, 1);
+}
+draw = function (now) {
+  if (!BIG.want) return _draw0(now);
+  bigLayout(); if (!BIG.on) return _draw0(now);
+  if (GRID[S.scene]) { const [c, r] = GRID[S.scene]; BIG.row[c] = r; }
+  bigEnsure();
+  g = ctx; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.shadowBlur = 0; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  g.fillStyle = '#0B0E1C'; g.fillRect(0, 0, cv.width, cv.height);
+  bigMargins(now);
+  const real = { scene: S.scene, cam: S.cam, camTo: S.camTo, camY: S.camY, camYTo: S.camYTo }, keep = [ox, oy];
+  const clipTo = p => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(p.x, p.y, W * s, H * s); g.clip(); };
+  const as = p => { S.scene = p.sc; S.cam = S.camTo = camX(p.sc); S.camY = S.camYTo = camY(p.sc); ox = p.x; oy = p.y; };
+  try {
+    BIG.panels.forEach((p, i) => {
+      as(p); clipTo(p);
+      bigRoom(now, p.sc);
+      // floating texts of this room; the toast bubbles only in the current room
+      const tq = S.toasts; if (p.sc !== real.scene) S.toasts = []; try { drawToasts(); } finally { S.toasts = tq; }
+      CY = 0; if (i === 0) drawHUD(now); else bigBar(p.sc);
+      g.restore();
+    });
+    Object.assign(S, real);
+    const ap = BIG.panels.find(p => p.sc === real.scene) || BIG.panels[0];
+    // hint: draw it in the room it points to if that room is on screen
+    const h = currentHint();
+    if (h) {
+      const hp = BIG.panels.find(p => p.sc === h.scene) || ap, ch = currentHint;
+      as(hp); clipTo(hp); currentHint = () => h; try { drawHint(now); } finally { currentHint = ch; } g.restore(); Object.assign(S, real);
+    }
+    // current room frame
+    if (S.phase === 'play') { g.setTransform(1, 0, 0, 1, 0, 0); g.strokeStyle = 'rgba(255,226,122,.9)'; g.lineWidth = 2 * dpr; rrect(ap.x + dpr, ap.y + dpr, W * s - 2 * dpr, H * s - 2 * dpr, 4 * dpr); g.stroke(); }
+  } finally { Object.assign(S, real); [ox, oy] = keep; CY = 0; view(S.cam); }
+};
+window.addEventListener('resize', resize);
+if (window.visualViewport) visualViewport.addEventListener('resize', resize);
 resize(); showTitle(); requestAnimationFrame(frame); cloudInit();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { bgK = bgF = bgB = null; });
 window.__game = { get S() { return S; }, L, W, H, DISHES, actions, toss, tap: (wx, wy) => tap({ x: wx, y: wy }, { x: wx - S.cam, y: wy }), goScene, setFire: f => { S.fire = f; }, update, snd: () => ({ pl, mus, BUF, BED, sfx }), sv: () => ({ saveGame, loadSave, cloud }) };
