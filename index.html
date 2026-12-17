@@ -503,9 +503,26 @@ function saveNote() {
 }
 function bestSave() { const ls = localSave(), v = progressOf(cloud.save) > progressOf(ls) ? cloud.save : ls; return v && !v.cleared ? v : null; }
 function saveCodeOf(v) { return 'SFBF1:' + btoa(unescape(encodeURIComponent(JSON.stringify(v)))); }
+/* Reads a save code. A code copied out of a chat app often picks up spaces, line breaks, quote marks,
+   a full-width colon or invisible characters, so everything that can't be part of the code is dropped.
+   Returns the save, or { err } saying what went wrong. The word LATE (or 后期) loads a late-game test save. */
+function lateTestSave() {
+  const skip = ['bfscrab', 'scallop', 'goose'], learned = ITEM_ORDER().filter(k => !skip.includes(k));
+  const menu = ['beefho', 'clams', 'crab', 'gulou', 'mantis', 'zhezhe', 'bzf', 'fish', 'ribs', 'choysum', 'wonton', 'soynoodle', 'friedrice', 'congee', 'meatcake', 'dace', 'squid', 'shrimp'].filter(k => learned.includes(k));
+  const lv = {}; ['beefho', 'clams', 'gulou', 'crab', 'ribs', 'zhezhe', 'soynoodle', 'wonton'].forEach(k => { lv[k] = 3; }); ['fish', 'bzf', 'friedrice', 'choysum', 'mantis'].forEach(k => { lv[k] = 2; });
+  return { ver: 2, week: 4, night: 1, cash: 8000, rep: 4.6, weekNet: 0, menu, hai: 3, hints: true, nightCount: 22, short: 0, shop: 3, learned, types: ['wok', 'noodle', 'steam', 'clay', 'sweet', 'sweetk', 'roast', 'sea'], endless: false, skill: 40, lv, tables: 10, staff: { waiter: 4, cook: 2 }, slv: { waiter: 3, cook: 2 }, aides: { cung: 3, fan: 3, chan: 2, tim: 2, kwong: 2 } };
+}
 function readSaveCode(t) {
-  try { const m = String(t || '').trim().match(/^SFBF1:([A-Za-z0-9+/=\s]+)$/); if (!m) return null;
-    const v = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/\s/g, ''))))); return v && typeof v.week === 'number' && Array.isArray(v.learned) && Array.isArray(v.types) ? v : null; } catch (e) { return null; }
+  const raw = String(t || '').normalize('NFKC').trim();
+  if (!raw) return { err: 'empty' };
+  if (/^(late|后期)$/i.test(raw)) return lateTestSave();
+  const at = raw.toUpperCase().indexOf('SFBF1');
+  if (at < 0) return { err: 'nohead' };
+  let b = raw.slice(at + 5).replace(/[^A-Za-z0-9+/=]/g, '').replace(/=+$/, '');
+  if (b.length % 4 === 1) return { err: 'cut' }; while (b.length % 4) b += '=';
+  try { const v = JSON.parse(decodeURIComponent(escape(atob(b))));
+    return v && typeof v.week === 'number' && Array.isArray(v.learned) && Array.isArray(v.types) ? v : { err: 'bad' };
+  } catch (e) { return { err: 'cut' }; }
 }
 function loadSave() {
   try {
@@ -3049,7 +3066,7 @@ function showSaveCode(msg) {
     setPanel(`<h2 id="pt">${zh ? '存档码' : 'Save code'}</h2>
       <p class="sub">${zh ? '把这段码复制下来存好（发给自己或记在备忘录）。以后在任何设备打开游戏，贴进下面的框就能接着玩。' : 'Copy this code somewhere safe. On any device, paste it below to carry on.'}</p>
       ${v ? `<textarea id="codeOut" class="code" readonly rows="4">${saveCodeOf(v)}</textarea><div class="row"><button class="btn primary" data-act="copyCode" data-focus>${zh ? '复制存档码' : 'Copy code'}</button></div><p class="sub">${zh ? `第${v.week}周 第${v.night}晚的进度` : `Week ${v.week}, night ${v.night}`}</p>` : `<p class="sub">${zh ? '还没有存档，玩完第一晚就有了。' : 'No save yet: finish a night first.'}</p>`}
-      <textarea id="codeIn" class="code" rows="3" placeholder="${zh ? '在这里贴上存档码' : 'Paste a save code here'}" aria-label="${zh ? '贴上存档码' : 'Paste a save code'}"></textarea>
+      <textarea id="codeIn" class="code" rows="3" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="${zh ? '在这里贴上存档码' : 'Paste a save code here'}" aria-label="${zh ? '贴上存档码' : 'Paste a save code'}"></textarea>
       <div class="row"><button class="btn" data-act="loadCode">${zh ? '读取存档码' : 'Load code'}</button><button class="btn" data-act="codeBack">${zh ? '返回' : 'Back'}</button></div>
       <p class="sub" id="codeMsg" role="status">${msg || ''}</p>`);
   });
@@ -3187,7 +3204,12 @@ const actions = {
     ta.focus(); ta.select();
     try { navigator.clipboard.writeText(ta.value).then(() => done(true), () => { let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} done(ok); }); } catch (e) { let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} done(ok); } },
   loadCode() { const zh = LANG === 'zh', v = readSaveCode(($('#codeIn') || {}).value);
-    if (!v) { $('#codeMsg').textContent = zh ? '这段码读不出来，请整段复制再贴一次。' : 'That code could not be read. Paste the whole code again.'; return; }
+    if (!v || v.err) { const e = (v && v.err) || 'bad', M = {
+        empty: ['框里还是空的，先把存档码贴进去。', 'The box is empty: paste a code first.'],
+        nohead: ['这段不像存档码：存档码要以 SFBF1 开头。', 'That does not look like a save code: it starts with SFBF1.'],
+        cut: ['存档码好像不完整，可能复制时被截断了。请整段复制再贴一次。', 'The code looks cut off. Copy the whole code and paste again.'],
+        bad: ['这段码读得出来，但里面不是兴记的存档。', 'That code is not a save from this game.'] };
+      $('#codeMsg').textContent = M[e][zh ? 0 : 1]; return; }
     v.ver = 2; v.savedAt = Date.now(); delete v.cleared; try { localStorage.setItem(SAVE_KEY, JSON.stringify(v)); } catch (e) {} cloudPut(v);
     actions.cont(); toast(zh ? `已读取：第${v.week}周 第${v.night}晚` : `Loaded: week ${v.week}, night ${v.night}`); },
   codeBack() { if (showSaveCode.back === 'menu') showMenuPick(); else showTitle(); },
