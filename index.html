@@ -93,6 +93,7 @@ html.big .title{font-size:48px}
 .dexe .pic{width:48px;height:52px;border-radius:10px;background:#3A3346;flex:none;display:flex;align-items:center;justify-content:center;color:#CFC6BA;font-size:22px;font-weight:900;overflow:hidden}
 .dexe .pic img{width:48px;height:52px;display:block}
 .dexe b{color:var(--red);font-size:15px}.dexe p{margin:2px 0;font-size:13px;line-height:1.35}.dexe .lk{color:var(--muted)}
+.copy{margin:12px 0 0;font-size:11px;color:var(--muted);text-align:center}
 .evt{margin:8px 0;padding:8px 10px;border-radius:10px;background:#3A2E5A;color:#F3F0DC;font-weight:700;font-size:14px}.evt b{color:#FFE27A}
 @media (prefers-reduced-motion: reduce){ .btn:active:not(:disabled){transform:none} }
 </style>
@@ -3473,7 +3474,7 @@ function showTitle() {
       ${sv ? `<div class="row"><button class="btn primary" data-act="cont" data-focus>${T('contBtn', sv.week, sv.night)}</button></div><div class="row"><button class="btn" data-act="newGame">${T('newGameBtn')}</button></div>` : `<div class="row"><button class="btn primary" data-act="toLetter" data-focus>${T('start')}</button></div>`}
       <div class="row"><button class="btn" data-act="how">${T('howBtn')}</button><button class="btn" data-act="recipes">${T('recipes')}</button>${langBtn()}</div>
       <div class="row"><button class="btn" data-act="sound" aria-pressed="${!MUTE}">${MUTE ? T('soundOff') : T('soundOn')}</button><button class="btn" data-act="music" aria-pressed="${MUSIC}">${MUSIC ? T('musicOn') : T('musicOff')}</button><button class="btn" data-act="saveCode">${LANG === 'zh' ? '存档码' : 'Save code'}</button></div>
-      ${saveNote()}`);
+      ${saveNote()}<p class="copy">© 2026 Gekkk · ${LANG === 'zh' ? '保留所有权利，未经许可不得复制或转载' : 'All rights reserved'}</p>`);
   });
 }
 function showSaveCode(msg) {

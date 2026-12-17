@@ -1,0 +1,40 @@
+Copyright (c) 2026 Gekkk. All rights reserved.
+
+兴记大排档 · Canton Kitchen (also titled "Small Fire, Big Fire" / 小火大火)
+
+This repository and everything in it, including the game's source code, art,
+writing, characters, music and sound effects, is the property of the copyright
+holder and is NOT open source.
+
+You may play the game through its official GitHub Pages site for personal,
+non-commercial use.
+
+Without prior written permission from the copyright holder, you may not copy,
+modify, redistribute, re-host, publish, sell, sublicense, or use any part of
+this repository (code, art, text, music or sound) in other works, including as
+material for training or building other games or software.
+
+Viewing the source on GitHub does not grant any of these rights.
+
+Third-party material: the background music was rendered with the FluidR3 GM
+soundfont, which is released under the MIT license. That license covers the
+soundfont only and is kept in FluidR3_LICENSE.txt.
+
+THE GAME IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+---
+
+版权所有 (c) 2026 Gekkk，保留所有权利。
+
+本仓库的全部内容，包括游戏代码、美术、文字、角色、音乐和音效，均归版权所有者所有，
+不是开源项目。
+
+你可以通过官方 GitHub Pages 网站免费游玩，仅限个人、非商业用途。
+
+未经版权所有者书面许可，不得复制、修改、转载、重新托管、发布、出售或转授权本仓库的
+任何部分，也不得把其中的代码、美术、文字、音乐或音效用于其他作品。
+
+在 GitHub 上可以看到源码，不代表你获得以上任何权利。
+
+第三方素材：背景音乐使用 FluidR3 GM 音色库渲染，该音色库以 MIT 许可发布，
+许可只适用于音色库本身，原文见 FluidR3_LICENSE.txt。
