@@ -116,9 +116,10 @@ const STR = {
     letterSign: '九叔', letterBtn: '去挂菜牌',
     menuTitle: '今晚挂哪几块菜牌？', menuSub: n => `选 ${MENU_MIN} 到 ${menuMax()} 道，已选 ${n} 道。菜牌上没有的，客人点不到。`, open: '开档！',
     howTitle: '怎么玩',
+    hSeat: '点排头的客人带位', qNoTable: '还没有空台，等有台空出来再带位', qNoBig: '这围人要等横街的大圆台', qCoins: '台上的钱还没收，收了才能带位', qFull: '门口排满了，有客人见到就走了',
     howIntro: '不用先看说明，游戏自带指引：开档之后，画面上的提示气泡会告诉你下一步点哪里、往哪边扫，跟着做就会。暂停里可以开关教学提示。',
     howMore: '看详细说明 ▾',
-    how: ['<b>左右扫</b>：后厨 ⇄ 前厅 ⇄ 横街（换了大店才有横街）。<b>上下扫</b>：后厨下面是糖水厨房，前厅下面是斩料档（开了才有）。', '<b>斩料档</b>：点客人或堂食单开斩，菜刀到记号就点；烧味饭淋卤水汁，烧鹅配酸梅酱、白切鸡配姜蓉、烧肉配芥辣，再点出餐。堂食那份放出餐位，拿上去给客人。', '<b>大圆台</b>：一围人一次点几个菜，每个菜都上齐了先埋单。', '<b>请人</b>：企堂帮手落单、送菜、收钱；帮厨每人只管一样：阿聪管面锅，芬姐管蒸笼，陈伯管瓦煲；甜姐管糖水厨房。', '<b>前厅</b>：点客人落单，拿着菜点他的桌子上菜，点桌上的钱收钱。点红色雪柜拿饮品。', '<b>后厨</b>：点单据或者发光的炉具开始煮。拉左边的燃气掣调火。点发光的料碗落料。', '<b>兜镬</b>：在镬上向上一扫。火越猛越要快兜，不兜会燶。', '<b>蒸笼、瓦煲、面锅</b>：看小格子，指针到绿色时点它。', '<b>出菜台</b>：点碟拿起来，一次最多拿两样。点垃圾桶可以丢掉手上的东西，空手点就倒掉镬里的。', '<b>升级兴记</b>：做出三星菜得 3 个厨艺点、两星得 1 个，用来学新菜、精进菜谱。赚的钱用来加台、开蒸笼和瓦煲、加糖水、换店面。台越多，客人越多。', '电脑：拖鼠标和手指一样；空格兜镬，0–3 调火，←→↑↓ 换场景，P 暂停。'],
+    how: ['<b>左右扫</b>：后厨 ⇄ 前厅 ⇄ 横街（换了大店才有横街）。<b>上下扫</b>：后厨下面是糖水厨房，前厅下面是斩料档（开了才有）。', '<b>斩料档</b>：点客人或堂食单开斩，菜刀到记号就点；烧味饭淋卤水汁，烧鹅配酸梅酱、白切鸡配姜蓉、烧肉配芥辣，再点出餐。堂食那份放出餐位，拿上去给客人。', '<b>排队</b>：坐满了，新客人会在门口排队，头顶有耐心条。有台空出来就点排头带位，请了企堂会自动带位。等太久会走。', '<b>大圆台</b>：一围人一次点几个菜，每个菜都上齐了先埋单。', '<b>请人</b>：企堂帮手落单、送菜、收钱；帮厨每人只管一样：阿聪管面锅，芬姐管蒸笼，陈伯管瓦煲；甜姐管糖水厨房。', '<b>前厅</b>：点客人落单，拿着菜点他的桌子上菜，点桌上的钱收钱。点红色雪柜拿饮品。', '<b>后厨</b>：点单据或者发光的炉具开始煮。拉左边的燃气掣调火。点发光的料碗落料。', '<b>兜镬</b>：在镬上向上一扫。火越猛越要快兜，不兜会燶。', '<b>蒸笼、瓦煲、面锅</b>：看小格子，指针到绿色时点它。', '<b>出菜台</b>：点碟拿起来，一次最多拿两样。点垃圾桶可以丢掉手上的东西，空手点就倒掉镬里的。', '<b>升级兴记</b>：做出三星菜得 3 个厨艺点、两星得 1 个，用来学新菜、精进菜谱。赚的钱用来加台、开蒸笼和瓦煲、加糖水、换店面。台越多，客人越多。', '电脑：拖鼠标和手指一样；空格兜镬，0–3 调火，←→↑↓ 换场景，P 暂停。'],
     week: (w, n) => `第${w}周 第${n}晚`, kitchen: '后厨', front: '前厅',
     ledgerTitle: n => `第${n}晚收档`, income: '收入', costs: '材料成本', waste: '其中浪费', net: '今晚净赚', served: '上了几多碟', walked: '走了的客人', stars: '平均评分',
     rentLine: (r, ok, w) => ok ? `今晚交租 ${money(r)}${w ? `、人工 ${money(w)}` : ''}，交完还有 ${money(S.cash)}` : `今晚要交租 ${money(r)}${w ? `加人工 ${money(w)}` : ''}，钱不够…`, regulars: '熟客簿', comments: '客人说', nextNight: '下一晚', weekDone: w => `第${w}周做完了。${S.endless ? '' : w >= WEEKS ? '租约做满了！' : `还剩 ${WEEKS - w} 个星期。`}`, lose: '交不起今晚的租，业主收回了档口。再试一次？',
@@ -175,6 +176,7 @@ const STR = {
     letterSign: 'Uncle Kau', letterBtn: 'Hang the menu',
     menuTitle: "Which menu boards go up tonight?", menuSub: n => `Pick ${MENU_MIN} to ${menuMax()}. ${n} picked. Customers can only order what is on the boards.`, open: 'Open up!',
     howTitle: 'How to play',
+    hSeat: 'Tap the first in line to seat them', qNoTable: 'No free table yet: seat them when one clears', qNoBig: 'This group needs a big table on the side street', qCoins: 'Collect the money on the table first, then seat them', qFull: 'The line is full: people saw it and walked on',
     howIntro: 'No need to read first: the game guides you. Once you open, hint bubbles show what to tap next and which way to swipe. Turn tutorial hints on or off from pause.',
     howMore: 'Show the full guide ▾',
     how: ['<b>Swipe left or right</b>: kitchen ⇄ street tables ⇄ side street (the side street comes with a bigger stall). <b>Swipe up or down</b>: the dessert kitchen is below the kitchen and the roast stall below the tables, once you open them.', '<b>Roast stall</b>: tap a customer or a table ticket to start, and tap each time the cleaver reaches a mark. Rice boxes get the soy glaze; goose takes plum sauce, white-cut chicken ginger oil, roast pork mustard. Then tap Send. Diners\' plates wait on the shelf for you to carry up.', '<b>Big round tables</b>: a group orders several dishes and pays once every dish has arrived.', '<b>Staff</b>: waiters take orders, carry dishes and collect money. Each kitchen hand minds one station: Chung the noodle pot, Fan the steamer, Uncle Chan the claypots; Auntie Tim runs the dessert kitchen.', '<b>Street tables</b>: tap a customer to take the order, tap their table while holding the dish to serve, tap the money to collect it. Tap the red fridge for drinks.', '<b>Kitchen</b>: tap a ticket or a glowing station to start cooking. Slide the gas lever on the left for heat. Tap the glowing bowl to add the next ingredient.', '<b>Toss the wok</b>: flick up on the wok. The bigger the fire, the more you must toss, or it burns.', '<b>Steamer, claypots, noodle pot</b>: watch the small gauge and tap when the needle is in the green.', '<b>Pass</b>: tap a plate to pick it up; you can hold two things. Tap the bin to throw away what you hold, or with empty hands to empty the wok.', '<b>Grow the stall</b>: a 3-star dish earns 3 skill points and a 2-star dish earns 1; spend them to learn and improve recipes. Spend cash on more tables, the steamer and claypots, desserts and a bigger stall. More tables bring more customers.', 'Computer: drag with the mouse like a finger; Space tosses, 0–3 set the fire, ← → ↑ ↓ switch scenes, P pauses.'],
@@ -370,7 +372,7 @@ const SAY = {
   perfect: ['啱啱好！', 'Just right!'], wokhei: ['好有镬气！', 'Real wok hei!'], good: ['几好食', 'Pretty tasty'],
   under: ['仲未熟透喎…', 'Not cooked through…'], over: ['过咗火喇…', 'Overdone…'], burnt: ['有啲燶味', 'A bit burnt'],
   bland: ['菜心冇乜味', 'The greens are bland'], nosweet: ['我碗糖水呢？', "Where's my dessert?"], cold: ['唔够镬气，似暖镬炒', 'Tastes like a cold wok'], sour: ['菠萝酸咗', 'The pineapple went sour'],
-  weak: ['火候唔够', 'Not enough fire'], walk: ['唔等喇！', 'Not waiting!'], order: ['唔该！', 'Thanks!'], nodrink: ['我杯嘢呢？', "Where's my drink?"],
+  weak: ['火候唔够', 'Not enough fire'], walk: ['唔等喇！', 'Not waiting!'], qWalk: ['排咁耐都冇位，走喇', 'Too long a line, I\'m off'], order: ['唔该！', 'Thanks!'], nodrink: ['我杯嘢呢？', "Where's my drink?"],
   hiUsual: ['老样，唔该', 'The usual, please'], hiGood: ['就系呢个味！九叔都系咁炒', "That's it! Just how Kau made it"], hiMeh: ['唔够干身…九叔炒嘅，碟底一滴油都冇', 'Not dry enough… Kau left no oil on the plate'],
   hiNoMenu: ['冇牛河？九叔日日都有…', 'No ho fun? Kau always had it…'], wrong: ['我叫嘅唔系呢个喎', "That's not what I ordered"],
 };
@@ -557,6 +559,7 @@ function freshNight() {
     selTicket: null, ended: false, wt: null, wts: [], ht: 1, hts: {}, cks: [],
     sk: { slots: [null, null, null], by: [null, null, null], stock: { sesame: 2, shuangpi: 2, ginger: 2 } },
     ro: { init: false, stock: {}, q: [], tk: [], out: [], cur: null, aide: null, bye: [], nextQ: 5, n: 0 },
+    queue: [], qFullT: 0,
   };
 }
 function newGame() {
@@ -1230,26 +1233,73 @@ function pickExtra() {
   if (sw.length && Math.random() < 0.3) return sw[Math.floor(Math.random() * sw.length)];
   return Math.random() < 0.38 ? (Math.random() < 0.55 ? 'tea' : 'beer') : null;
 }
-function spawn(hai) {
-  const table = freeTable(hai); if (table < 0) return false;
+function spawn(hai, q) {
+  const table = q ? q.table : freeTable(hai); if (table < 0) return false;
   const t = L.tables[table];
-  const c = { id: S.nextId++, table, x: entryX(), y: t.y - 4, state: 'walk', pal: Math.floor(Math.random() * PALS.length), hai: !!hai,
+  const c = { id: S.nextId++, table, x: q ? q.x : entryX(), y: q ? q.y : t.y - 4, state: 'walk', pal: q ? q.pal : Math.floor(Math.random() * PALS.length), hai: !!hai, fromQ: !!q,
     dish: hai ? 'beefho' : pickDish(), drink: hai ? 'beer' : pickExtra(),
     pat: 0, patMax: 1, served: false, drinkServed: false, sayMsg: '', sayT: 0, eatT: 0, pay: 0, ticket: null, walkT: 0 };
-  if (!t.big && !hai && !(S.week === 1 && S.night === 1) && S.menu.length >= 3 && Math.random() < 0.13) {
+  if (!t.big && !hai && !(S.week === 1 && S.night === 1) && S.menu.length >= 3 && (q ? q.fat : Math.random() < 0.13)) {
     // the big eater: one man, a pile of dishes
     c.multi = true; c.fat = true; c.n = 1; const nd = 3 + Math.floor(Math.random() * 3);
     c.dishes = []; for (let k = 0; k < 14 && c.dishes.length < nd; k++) { const d = pickDish(); if (!c.dishes.includes(d) || k > 9) c.dishes.push(d); }
     c.done = c.dishes.map(() => false); c.dish = c.dishes[0]; c.tks = []; c.drink = c.drink || 'beer';
   }
   if (t.big && !hai) {
-    c.big = true; c.multi = true; c.n = 4 + Math.floor(Math.random() * 5); const nd = c.n >= 7 ? 4 : c.n >= 5 ? 3 : 2;
+    c.big = true; c.multi = true; c.n = q && q.n ? q.n : 4 + Math.floor(Math.random() * 5); const nd = c.n >= 7 ? 4 : c.n >= 5 ? 3 : 2;
     c.dishes = []; for (let k = 0; k < 12 && c.dishes.length < nd; k++) { const d = pickDish(); if (!c.dishes.includes(d) || k > 8) c.dishes.push(d); }
     c.done = c.dishes.map(() => false); c.dish = c.dishes[0]; c.tks = []; c.drink = c.drink || 'beer';
-    c.pals = Array.from({ length: c.n }, (_, k) => (c.pal + k * 2 + (k > 2 ? 1 : 0)) % PALS.length);
+    c.pals = q && q.pals ? q.pals : Array.from({ length: c.n }, (_, k) => (c.pal + k * 2 + (k > 2 ? 1 : 0)) % PALS.length);
   }
   if (hasRoast() && !hai && !(S.week === 1 && S.night === 1)) { const ks = roLearned(); if (ks.length && Math.random() < (c.big ? 0.55 : c.fat ? 0.6 : 0.28)) c.roast = ks[Math.floor(Math.random() * ks.length)]; }
   S.customers.push(c); return true;
+}
+/* ================= the line at the door =================
+   When every table is taken, new customers wait in a line at the bottom right of the tables instead of
+   going away unseen. The player taps the line to seat the first in it; hired waiters seat them by
+   themselves. A big group waits only for a big table. People who wait too long walk off. */
+const Q_MAX = 4, Q_Y = 342, Q_X = i => W + 120 + i * 15;
+function qBox(i) { return { x: Q_X(i) - 7.5, y: Q_Y - 32, w: 15, h: 35 }; }
+const qLine = () => S.queue.filter(q => !q.gone);
+function tableFor(big) {
+  const busy = new Set(S.customers.filter(c => c.state !== 'gone').map(c => c.table));
+  const free = L.tables.map((_, i) => i).filter(i => !busy.has(i) && !(S.coins && S.coins[i]) && !!L.tables[i].big === !!big);
+  return free.length ? free[Math.floor(Math.random() * free.length)] : -1;
+}
+function qHead() { const h = qLine()[0]; return h && h.here ? h : null; }
+// the first one in line who has a table to go to (a big group at the front doesn't hold up a couple behind it)
+function qPick() { return qLine().find(q => q.here && tableFor(q.big) >= 0) || null; }
+function qSeatable() { return !!qPick(); }
+function qJoin() {
+  if (qLine().length >= Q_MAX) { if (S.t - (S.qFullT || -99) > 20) { S.qFullT = S.t; toast(T('qFull')); } S.stats.walked++; S.rep = clamp(S.rep - 0.03, 0, 5); return true; }
+  const bigs = L.tables.filter(t => t.big).length, big = bigs > 0 && Math.random() < bigs / L.tables.length;
+  const q = { id: S.nextId++, pal: Math.floor(Math.random() * PALS.length), big, x: entryX(), y: Q_Y, walkT: 0, here: false, pat: 0, patMax: 1, gone: false };
+  if (big) { q.n = 4 + Math.floor(Math.random() * 5); q.pals = Array.from({ length: q.n }, (_, k) => (q.pal + k * 2 + (k > 2 ? 1 : 0)) % PALS.length); }
+  else q.fat = S.menu.length >= 3 && Math.random() < 0.13;
+  S.queue.push(q); return true;
+}
+function seatQueue(byWaiter, tapped) {
+  const h = tapped && tapped.here && tableFor(tapped.big) >= 0 ? tapped : (qPick() || tapped || qHead()); if (!h) return false;
+  const table = tableFor(h.big);
+  if (table < 0) {
+    if (!byWaiter) { const blocked = L.tables.some((t, i) => !!t.big === !!h.big && S.coins[i] && !S.customers.some(c => c.table === i && c.state !== 'gone')); toast(blocked ? T('qCoins') : h.big ? T('qNoBig') : T('qNoTable')); sfx('tap'); }
+    return false;
+  }
+  S.queue.splice(S.queue.indexOf(h), 1);
+  spawn(false, { ...h, table }); sfx('tap'); return true;
+}
+function qUpdate(dt) {
+  if (S.t >= NIGHT_MIN) S.queue.forEach(q => { q.gone = true; });   // closing time: the line goes home
+  let slot = 0;
+  for (const q of S.queue) {
+    if (q.sayT > 0) q.sayT -= dt;
+    if (q.gone) { q.walkT += dt; q.x += 50 * dt; continue; }
+    const tx = Q_X(slot++);
+    if (q.x > tx + 0.5) { q.x = Math.max(tx, q.x - 46 * dt); q.walkT += dt; }
+    else { q.x = tx; if (!q.here) { q.here = true; q.patMax = q.pat = q.big ? 30 : 24; } }
+    if (q.here) { q.pat -= dt; if (q.pat <= 0) { q.gone = true; q.sayMsg = say('qWalk'); q.sayT = 2.2; S.stats.walked++; S.rep = clamp(S.rep - 0.1, 0, 5); S.stats.comments.push(say('qWalk')); sfx('bad'); } }
+  }
+  S.queue = S.queue.filter(q => !q.gone || q.x < entryX() + 6);
 }
 function takeOrder(c) {
   if (c.hai && !S.menu.includes('beefho')) { c.sayMsg = say('hiNoMenu'); c.sayT = 3; c.state = 'leave'; S.stats.comments.push(say('hiNoMenu')); if (S.hai < 1) S.hai = 1; toast(T('notOnMenu'), 'bad'); return; }
@@ -1520,7 +1570,8 @@ function update(dt) {
   for (const c of S.customers) {
     if (c.sayT > 0) c.sayT -= dt;
     const t = L.tables[c.table];
-    if (c.state === 'walk') { c.walkT += dt; c.x -= 46 * dt; if (c.x <= t.x) { c.x = t.x; c.state = 'seated'; c.seatT = 0; c.patMax = c.pat = S.night === 1 && S.week === 1 ? 60 : 26; } }
+    if (c.state === 'walk' && c.fromQ) { c.walkT += dt; const dx = t.x - c.x, dy = t.y - 4 - c.y, d = Math.hypot(dx, dy), sp = 58 * dt; if (d > sp) { c.x += dx / d * sp; c.y += dy / d * sp; c.wflip = dx > 0; } else { c.x = t.x; c.y = t.y - 4; c.fromQ = false; c.state = 'seated'; c.seatT = 0; c.patMax = c.pat = 26; } }
+    else if (c.state === 'walk') { c.walkT += dt; c.x -= 46 * dt; if (c.x <= t.x) { c.x = t.x; c.state = 'seated'; c.seatT = 0; c.patMax = c.pat = S.night === 1 && S.week === 1 ? 60 : 26; } }
     else if (c.state === 'seated' || c.state === 'ordered') { c.seatT = (c.seatT || 0) + dt; c.pat -= dt; if (c.pat <= 0) custLeave(c, true); }
     else if (c.state === 'eating') {
       c.eatT -= dt;
@@ -1532,14 +1583,16 @@ function update(dt) {
     } else if (c.state === 'leave') { c.walkT += dt; c.x += 50 * dt; if (c.x > entryX() + 6) c.state = 'gone'; }
   }
   S.customers = S.customers.filter(c => c.state !== 'gone');
-  waiterUpdate(dt); helperUpdate(dt); cookUpdate(dt); roUpdate(dt);
+  qUpdate(dt); waiterUpdate(dt); helperUpdate(dt); cookUpdate(dt); roUpdate(dt);
   // spawns
   const tutorial = S.week === 1 && S.night === 1;
   if (S.t < LAST_ARRIVAL) {
     if (!S.haiCame && S.t >= 15) { if (spawn(true)) S.haiCame = true; }
     if (S.real >= S.spawnAt) {
       const gateOK = !tutorial || S.firstServed || S.real > 50 || S.customers.length === 0;
-      if (gateOK && spawn(false)) {
+      // nobody jumps the line: while people are waiting, a newcomer joins the end of it
+      const lined = qLine().length > 0;
+      if (gateOK && ((!lined && spawn(false)) || (!tutorial && (lined || freeTable(false) < 0) && qJoin()))) {
         const base = tutorial ? 20 : TABLE_GAP[L.tables.length] * clamp(1.15 - (S.rep - 3) * 0.08, 0.95, 1.35) * SHOPS[S.shop].flow;
         S.spawnAt = S.real + base * rnd(0.75, 1.25);
       } else S.spawnAt = S.real + 2;
@@ -1708,6 +1761,7 @@ function waiterPlan(wt) {
   others.forEach(o => { if (o.carry && o.carry.kind === 'dish' && need[o.carry.dish]) need[o.carry.dish]--; const t = tkOf(o); if (t.kind === 'fetch') { const it = S.pass.find(p => p.id === t.pid); if (it && need[it.dish]) need[it.dish]--; } });
   for (const it of S.pass) { if (it.needsFinish || claimP.has(it.id) || !(need[it.dish] > 0)) continue; return { kind: 'fetch', pid: it.id, ...PASS_SPOT }; }
   for (const it of S.ro.out) { if (claimR.has(it.id)) continue; if (roWants(S.customers.find(x => x.id === it.cid), it)) return { kind: 'rfetch', rid: it.id, ...ROAST_SPOT }; }
+  const qh = qPick(); if (qh && !others.some(o => tkOf(o).kind === 'seat')) return { kind: 'seat', qid: qh.id, x: qh.x - 9, y: Q_Y - 1 };
   const seated = S.customers.filter(c => c.state === 'seated' && (c.seatT || 0) > 1.2 && !claimC.has(c.id)).sort((a, b) => a.pat - b.pat)[0];
   if (seated) return { kind: 'order', cid: seated.id, ...tableSpot(seated.table) };
   const dr = S.customers.find(c => (c.state === 'ordered' || c.state === 'eating') && c.drink && !c.drinkServed && skAvail(c.drink) && !claimC.has(c.id) && !S.hands.some(h => h.kind === 'drink' && h.for === c.id));
@@ -1719,6 +1773,7 @@ function waiterAct(wt, tk) {
   wt.task = null; wt.wait = [0.35, 0.35, 0.26, 0.2][slvOf('waiter')];
   const cust = id => S.customers.find(c => c.id === id);
   if (tk.kind === 'order') { const c = cust(tk.cid); if (c && c.state === 'seated') takeOrder(c); return; }
+  if (tk.kind === 'seat') { seatQueue(true, S.queue.find(q => q.id === tk.qid)); return; }
   if (tk.kind === 'coins') { if (S.coins[tk.table]) collectCoins(tk.table); wt.coinWait = 0; return; }
   if (tk.kind === 'fetch') {
     const pi = S.pass.findIndex(p => p.id === tk.pid); if (pi < 0) return;
@@ -2149,6 +2204,7 @@ function tap(wp, sp) {
     if (inBox(wp, L.bin)) return binTap();
   } else {
     if (hasRoast() && S.scene === 'front' && inBox(wp, L.tabD)) return goScene('roast');
+    if (S.scene === 'front') { const ql = qLine(); for (let i = 0; i < ql.length; i++) if (ql[i].here && inBox(wp, qBox(i))) return seatQueue(false, ql[i]); }
     if (inBox(wp, L.tabF)) return goScene('kitchen');
     if (hasBack() && S.scene === 'front' && inBox(wp, L.tabB)) return goScene('back');
     if (S.scene === 'back' && inBox(wp, L.tabB2)) return goScene('front');
@@ -2664,7 +2720,7 @@ function drawKitchen(now) {
   drawHelper(now, 'kitchen'); drawWaiter(-10, W + 12);
   if (hasK2()) drawTab(L.tabK2, -1, now, readyIn(2) || S.cks.some(c => c && c.dish && c.t >= c.dur));
   if (hasSK()) vTab(L.tabDK, T('skTab') + ' ▼', skReady(), now);
-  drawTab(L.tabK, 1, now, S.customers.some(c => c.state === 'seated') || Object.values(S.coins).some(v => v));
+  drawTab(L.tabK, 1, now, S.customers.some(c => c.state === 'seated') || Object.values(S.coins).some(v => v) || qSeatable());
 }
 function lockCover(x, y, w, h, cx) {
   frr(x, y, w, h, 3, 'rgba(18,12,8,.66)');
@@ -2704,17 +2760,31 @@ function stool(x, y) {
   fov(x, y + 0.6, 5.4, 1.8, lin(0, y - 1, 0, y + 2, [[0, '#FF6A58'], [1, '#C8281E']])); fov(x, y + 0.5, 1.2, 0.4, '#7A140E');
 }
 function backStool(x, y) { fov(x, y, 5, 1.6, '#B8281E'); R(x - 4.2, y, 8.4, 3, '#8E1A12'); }
+function drawQ(q, over, now) {
+  const moving = q.gone || !q.here, ph = REDUCED || !moving ? 0 : q.walkT * 9;
+  if (q.big) [[-4, -3.5], [4, -3.5]].forEach(([dx, dy], k) => personWalk(q.x + dx, q.y + dy, PALS[q.pals[k + 1]], ph + k + 1, q.gone));
+  personWalk(q.x, q.y, PALS[q.pal], ph, q.gone);
+  if (q.sayT > 0 && q.sayMsg) over.push(() => bubble(q.x, q.y - 34, q.sayMsg, 5.5));
+  if (q.gone || !q.here) return;
+  over.push(() => {
+    patBar(q.x - 7, q.y - 33, 14, q.pat / q.patMax);
+    if (q.big) { frr(q.x - 7, q.y - 39.5, 14, 5.5, 2.5, 'rgba(14,16,28,.78)'); txt(LANG === 'zh' ? `${q.n}位` : `${q.n}`, q.x, q.y - 36.8, 3.8, '#FFE27A', 'center', 900); }
+    if (q === qPick()) { glow(q.x - 9, q.y - 30, 18, 33, now); bubble(q.x, q.big ? q.y - 42 : q.y - 37, LANG === 'zh' ? '有位？' : 'Table?', 5); }
+  });
+}
 function drawSeating(now, lo, hi) {
   // tables, seated people and walkers, back to front
   const items = []; L.tables.forEach((t, i) => { if (t.x >= lo && t.x < hi) items.push({ y: t.y, kind: 'table', i }); });
   S.customers.forEach(c => { if ((c.state === 'walk' || c.state === 'leave') && c.x > lo - 14 && c.x < hi + 14) items.push({ y: c.y, kind: 'walk', c }); });
+  S.queue.forEach(q => { if (q.x > lo - 30 && q.x < hi + 14) items.push({ y: q.y, kind: 'q', q }); });
   items.sort((a, b) => a.y - b.y);
   const over = [];
   for (const it of items) {
+    if (it.kind === 'q') { drawQ(it.q, over, now); continue; }
     if (it.kind === 'walk') {
       const c = it.c, p = c.hai ? HAI_PAL : PALS[c.pal];
       if (c.big) for (let k = Math.min(3, c.n) - 1; k > 0; k--) personWalk(c.x + (c.state === 'leave' ? -k * 9 : k * 9), c.y - 6 - (k % 2) * 2, PALS[c.pals[k]], REDUCED ? 0 : c.walkT * 9 + k, c.state === 'leave');
-      personWalk(c.x, c.y - 6, p, REDUCED ? 0 : c.walkT * 9, c.state === 'leave');
+      personWalk(c.x, c.y - 6, p, REDUCED ? 0 : c.walkT * 9, c.state === 'leave' || !!c.wflip);
       if (c.sayT > 0 && c.sayMsg) over.push(() => bubble(c.x, c.y - 38, c.sayMsg, 5.5));
       continue;
     }
@@ -2917,6 +2987,7 @@ function currentHint() {
   for (let i = 0; i < 2; i++) { const sl = S.steam[i]; if (sl && sl.m >= DISHES[sl.dish].lo && sl.m <= DISHES[sl.dish].hi) return K(153, L.steam(i).y + 2, T('hReady')); const cl = S.clay[i]; if (cl) { const ph = DISHES[cl.dish].phases[cl.ph]; if (cl.m >= ph.lo && cl.m <= ph.hi) return K(L.clay(i).x + 12, 102, T('hReady')); } const pt = S.pot.slots[i]; if (pt) { const d = DISHES[pt.dish]; const [lo, hi] = pt.phase === 'noodle' ? [d.nlo, d.nhi] : [d.lo, d.hi]; if (pt.m >= lo && pt.m <= hi) return K(L.potSlot(i).x + 13, 100, T('hReady')); } }
   if (rh && (S.ro.cur || (S.ro.out.length && !staffN('waiter')) || S.ro.q.some(o => !o.by && o.pat < o.patMax * 0.6))) return rh;
   const ci = Object.keys(S.coins).find(i => S.coins[i]); if (ci != null && !inK) { const t = L.tables[+ci]; return F(t.x, t.y - 10, T('hCoins')); }
+  if (!staffN('waiter') && qSeatable()) { const h = qPick(); return F(h.x, h.big ? Q_Y - 50 : Q_Y - 46, T('hSeat')); }
   const seated = S.customers.find(c => c.state === 'seated'); if (seated) { const t = L.tables[seated.table]; return F(t.x, t.y - 34, T('hTake')); }
   const dr = S.customers.find(c => (c.state === 'ordered' || c.state === 'eating') && c.drink && !c.drinkServed && !S.hands.some(h => h.for === c.id)); if (dr && !inK) return F(W + 75, 110, T('hCooler'));
   if (S.tickets.some(t => t.dish === 'choysum' && !t.started) && !S.pot.seasoned) return K(67, 124, T('hSeason'));
