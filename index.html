@@ -881,6 +881,29 @@ function personFat(x, ty, p, mood) {
   fov(x - 5.6, ty - 19.4, 1.9, 1.2, 'rgba(230,110,90,.38)'); fov(x + 5.6, ty - 19.4, 1.9, 1.2, 'rgba(230,110,90,.38)'); // rosy cheeks
 }
 // forearms resting on the table: they start where the upper arm meets the table's back rim and reach inward
+// a diner on the near side, seen from behind: back, shoulders, the back of the head
+function personBack(x, base, p) {
+  const top = base - 12.5, hy = top - 5.2;
+  fov(x, top + 0.6, 1.8, 1.4, shade(p.s, -0.2)); // neck
+  g.beginPath(); g.moveTo(x - 6.4, top + 2.6); g.quadraticCurveTo(x - 6.6, top, x - 3.6, top); g.lineTo(x + 3.6, top); g.quadraticCurveTo(x + 6.6, top, x + 6.4, top + 2.6);
+  g.lineTo(x + 7.6, base); g.lineTo(x - 7.6, base); g.closePath();
+  g.fillStyle = lin(x - 8, top, x + 8, base, [[0, shade(p.t, 0.1)], [0.6, shade(p.t, -0.08)], [1, shade(p.t, -0.32)]]); g.fill();
+  line(x, top + 2.5, x, base - 1, shade(p.t, -0.3), 0.35); // shirt seam
+  const sl = shade(p.t, -0.16); frr(x - 9, top + 1.4, 3, 8.6, 1.5, sl); frr(x + 6, top + 1.4, 3, 8.6, 1.5, sl);
+  fov(x - 4.9, hy + 0.6, 1.1, 1.5, shade(p.s, -0.1)); fov(x + 4.9, hy + 0.6, 1.1, 1.5, shade(p.s, -0.1)); // ears
+  if (p.st === 'cap' || p.st === 'hai') { fov(x, hy + 0.8, 4.9, 4.4, p.h); g.beginPath(); g.ellipse(x, hy - 1.4, 5.4, 4.2, 0, Math.PI, TAU); g.closePath(); g.fillStyle = shade(p.cap || p.h, 0); g.fill(); }
+  else {
+    const hc = p.h; fov(x, hy, 5.2, 5.3, hc);
+    if (p.st === 'bob') frr(x - 5.6, hy - 1, 11.2, 7.4, 3, hc);
+    if (p.st === 'bun') fov(x, hy - 5.2, 2.5, 2.2, hc);
+    if (p.st === 'pony') frr(x - 1.4, hy + 2, 2.8, 6.4, 1.4, hc);
+    soft(x - 1.6, hy - 2.2, 2.6, 1.6, [255, 255, 255], 0.12);
+  }
+}
+// where each diner of a small party sits: back row faces you, near row is seen from behind
+function smallSeats(n) {
+  return n <= 1 ? { back: [0], front: [] } : n === 2 ? { back: [-2], front: [16] } : n === 3 ? { back: [-8, 8], front: [16] } : { back: [-8, 8], front: [-16, 16] };
+}
 function personHands(x, rim, p, sp = 7.1) {
   const sl = p.st === 'hai' ? p.s : shade(p.t, -0.05), lw = sp > 9 ? 3.6 : 2.6;
   g.lineCap = 'round'; g.lineWidth = lw; g.strokeStyle = sl;
@@ -1344,7 +1367,7 @@ function audioTick() {
   const food = S.wok.dish && S.wok.phase !== 'idle' ? 1 : 0;
   const sz = on ? food * (0.04 + S.heat * 0.12) * inK : 0;
   const nSteam = on ? S.steam.filter(Boolean).length : 0, nPot = on ? S.pot.slots.filter(Boolean).length : 0, nClay = on ? S.clay.filter(Boolean).length : 0;
-  const diners = on ? S.customers.filter(c => ['seated', 'ordered', 'eating'].includes(c.state)).reduce((a, c) => a + (c.big ? Math.min(c.n, 6) : 1), 0) : 0;
+  const diners = on ? S.customers.filter(c => ['seated', 'ordered', 'eating'].includes(c.state)).reduce((a, c) => a + Math.min(c.n || 1, 6), 0) : 0;
   try {
     flameGain.gain.setTargetAtTime(fl, now, 0.08);
     const bs = BED.oil_sizzle_loop, bt = BED.steam_hiss_loop, bc = BED.crowd_street_loop;
@@ -1558,7 +1581,20 @@ function evTip(c, q) {
 function dexMark(k) { if (!k) return; S.seen = S.seen || {}; S.seen[k] = true; }
 function dexSee(c) { dexMark(c.reg ? 'r_' + c.reg : c.hai ? 'hai' : c.vip ? c.vip : c.big ? 'big' : c.fat ? 'fat' : c.lang === 'en' ? 'en' : c.lang === 'pu' ? 'pu' : 'kai'); }
 const palOf = o => o.hai ? HAI_PAL : o.reg && REGS[o.reg] ? REGS[o.reg].pal : PALS[o.pal];
+// how many sit at a small table: mostly ones and twos early on, bigger groups as the stall gets known
+function partySize() {
+  if (S.week === 1 && S.night === 1) return 1;
+  const nc = S.nightCount || 1, r = Math.random();
+  if (nc <= 2) return r < 0.7 ? 1 : 2;
+  if (nc <= 4) return r < 0.35 ? 1 : r < 0.8 ? 2 : r < 0.95 ? 3 : 4;
+  return r < 0.25 ? 1 : r < 0.65 ? 2 : r < 0.85 ? 3 : 4;
+}
+// a party orders more, so the next arrival waits a little longer: the night gets busier, not twice as busy
+let PARTY_GAP = 1;
+const partyGap = n => n <= 1 ? 1 : 1 + 0.5 * ((n === 2 ? 2 : n === 3 ? 2.5 : 3) - 1);
+const partyPals = (pal, n) => Array.from({ length: n }, (_, k) => (pal + k * 2 + (k > 2 ? 1 : 0)) % PALS.length);
 function spawn(hai, q) {
+  PARTY_GAP = 1;
   const table = q ? q.table : freeTable(hai); if (table < 0) return false;
   const t = L.tables[table];
   const c = { id: S.nextId++, table, x: q ? q.x : entryX(), y: q ? q.y : t.y - 4, state: 'walk', pal: q ? q.pal : Math.floor(Math.random() * PALS.length), hai: !!hai, fromQ: !!q,
@@ -1573,6 +1609,17 @@ function spawn(hai, q) {
     c.multi = true; c.fat = true; c.n = 1; const nd = 3 + Math.floor(Math.random() * 3);
     c.dishes = []; for (let k = 0; k < 14 && c.dishes.length < nd; k++) { const d = pickDish(); if (!c.dishes.includes(d) || k > 9) c.dishes.push(d); }
     c.done = c.dishes.map(() => false); c.dish = c.dishes[0]; c.tks = []; c.drink = c.drink && DRINKS[c.drink].sweet ? c.drink : pickExtra(true);
+  }
+  if (!t.big && !hai && !c.vip && !c.reg && !c.fat && c.lang !== 'en') {
+    // a small party: two or more people order a few dishes to share
+    c.n = q && q.n ? q.n : partySize();
+    if (c.n > 1) {
+      const nd = c.n === 2 ? 2 : c.n === 3 ? 2 + (Math.random() < 0.5 ? 1 : 0) : 3;
+      c.multi = true; c.dishes = []; for (let k = 0; k < 12 && c.dishes.length < nd; k++) { const d = pickDish(); if (!c.dishes.includes(d) || k > 8) c.dishes.push(d); }
+      c.done = c.dishes.map(() => false); c.dish = c.dishes[0]; c.tks = [];
+      c.pals = q && q.pals ? q.pals : partyPals(c.pal, c.n);
+      if (!q) PARTY_GAP = partyGap(c.n);
+    }
   }
   if (t.big && !hai) {
     c.big = true; c.multi = true; c.n = q && q.n ? q.n : 4 + Math.floor(Math.random() * 5); const nd = c.n >= 7 ? 4 : c.n >= 5 ? 3 : 2;
@@ -1606,6 +1653,7 @@ function qJoin() {
   if (big) { q.n = 4 + Math.floor(Math.random() * 5); q.pals = Array.from({ length: q.n }, (_, k) => (q.pal + k * 2 + (k > 2 ? 1 : 0)) % PALS.length); }
   else { q.reg = pickReg(); q.fat = !q.reg && S.menu.length >= 3 && Math.random() < 0.13; }
   q.lang = q.reg ? REGS[q.reg].lang : pickLang();
+  PARTY_GAP = 1; if (!big && !q.reg && !q.fat && q.lang !== 'en') { q.n = partySize(); if (q.n > 1) { q.pals = partyPals(q.pal, q.n); PARTY_GAP = partyGap(q.n); } }
   S.queue.push(q); return true;
 }
 function seatQueue(byWaiter, tapped) {
@@ -1971,7 +2019,7 @@ function update(dt) {
     else if (c.state === 'eating') {
       c.eatT -= dt;
       if (c.eatT <= 0) {
-        let pay = c.pay; if (c.drink) { if (c.drinkServed) pay += Math.round(DRINKS[c.drink].price * SHOPS[S.shop].mult * (c.big ? 2 : 1)); else { const nk = DRINKS[c.drink].sweet ? 'nosweet' : 'nodrink'; S.stats.comments.push(say(nk, c)); c.sayMsg = say(nk, c); c.sayT = 2; S.rep = clamp(S.rep - 0.05, 0, 5); } }
+        let pay = c.pay; if (c.drink) { if (c.drinkServed) pay += Math.round(DRINKS[c.drink].price * SHOPS[S.shop].mult * (c.big || (c.n || 1) >= 3 ? 2 : 1)); else { const nk = DRINKS[c.drink].sweet ? 'nosweet' : 'nodrink'; S.stats.comments.push(say(nk, c)); c.sayMsg = say(nk, c); c.sayT = 2; S.rep = clamp(S.rep - 0.05, 0, 5); } }
         if (c.roast) { if (c.roastServed) pay += c.roastPay || 0; else { S.stats.comments.push(T('roNone')); S.rep = clamp(S.rep - 0.03, 0, 5); } roDrop(c.id); }
         S.coins[c.table] = (S.coins[c.table] || 0) + pay; c.state = 'leave';
       }
@@ -1989,7 +2037,7 @@ function update(dt) {
       const lined = qLine().length > 0;
       if (gateOK && ((!lined && spawn(false)) || (!tutorial && (lined || freeTable(false) < 0) && qJoin()))) {
         const base = tutorial ? 20 : TABLE_GAP[L.tables.length] * clamp(1.15 - (S.rep - 3) * 0.08, 0.95, 1.35) * SHOPS[S.shop].flow * (S.event === 'match' && S.t > NIGHT_MIN * 0.45 ? EVENTS.match.late : evv('flow', 1));
-        S.spawnAt = S.real + base * rnd(0.75, 1.25);
+        S.spawnAt = S.real + base * PARTY_GAP * rnd(0.75, 1.25);
       } else S.spawnAt = S.real + 2;
     }
   }
@@ -3192,15 +3240,15 @@ function drawVip(t, c, now) {
 }
 function drawQ(q, over, now) {
   const moving = q.gone || !q.here, ph = REDUCED || !moving ? 0 : q.walkT * 9;
-  if (q.big) [[-4, -3.5], [4, -3.5]].forEach(([dx, dy], k) => personWalk(q.x + dx, q.y + dy, PALS[q.pals[k + 1]], ph + k + 1, q.gone));
+  if ((q.n || 1) > 1) [[4, -3.5], [-4, -3.5]].slice(0, Math.min(2, q.n - 1)).forEach(([dx, dy], k) => personWalk(q.x + dx, q.y + dy, PALS[q.pals[k + 1]], ph + k + 1, q.gone));
   personWalk(q.x, q.y, palOf(q), ph, q.gone);
   if (q.lang === 'en') touristHat(q.x, q.y - 27.5);
   if (q.sayT > 0 && q.sayMsg) over.push(() => bubble(q.x, q.y - 34, q.sayMsg, 5.5));
   if (q.gone || !q.here) return;
   over.push(() => {
     patBar(q.x - 7, q.y - 33, 14, q.pat / q.patMax);
-    if (q.big) { frr(q.x - 7, q.y - 39.5, 14, 5.5, 2.5, 'rgba(14,16,28,.78)'); txt(LANG === 'zh' ? `${q.n}位` : `${q.n}`, q.x, q.y - 36.8, 3.8, '#FFE27A', 'center', 900); }
-    if (q === qPick()) { glow(q.x - 9, q.y - 30, 18, 33, now); bubble(q.x, q.big ? q.y - 42 : q.y - 37, LANG === 'zh' ? '有位？' : 'Table?', 5); }
+    if ((q.n || 1) > 1) { frr(q.x - 7, q.y - 39.5, 14, 5.5, 2.5, 'rgba(14,16,28,.78)'); txt(LANG === 'zh' ? `${q.n}位` : `${q.n}`, q.x, q.y - 36.8, 3.8, '#FFE27A', 'center', 900); }
+    if (q === qPick()) { glow(q.x - 9, q.y - 30, 18, 33, now); bubble(q.x, (q.n || 1) > 1 ? q.y - 42 : q.y - 37, LANG === 'zh' ? '有位？' : 'Table?', 5); }
   });
 }
 function drawSeating(now, lo, hi) {
@@ -3214,7 +3262,7 @@ function drawSeating(now, lo, hi) {
     if (it.kind === 'q') { drawQ(it.q, over, now); continue; }
     if (it.kind === 'walk') {
       const c = it.c, p = palOf(c);
-      if (c.big) for (let k = Math.min(3, c.n) - 1; k > 0; k--) personWalk(c.x + (c.state === 'leave' ? -k * 9 : k * 9), c.y - 6 - (k % 2) * 2, PALS[c.pals[k]], REDUCED ? 0 : c.walkT * 9 + k, c.state === 'leave');
+      if ((c.n || 1) > 1 && c.pals) for (let k = Math.min(3, c.n) - 1; k > 0; k--) personWalk(c.x + (c.state === 'leave' ? -k * 9 : k * 9), c.y - 6 - (k % 2) * 2, PALS[c.pals[k]], REDUCED ? 0 : c.walkT * 9 + k, c.state === 'leave');
       personWalk(c.x, c.y - 6, p, REDUCED ? 0 : c.walkT * 9, c.state === 'leave' || !!c.wflip);
       if (c.lang === 'en' && !c.reg) touristHat(c.x, c.y - 33.5);
       if (c.sayT > 0 && c.sayMsg) over.push(() => bubble(c.x, c.y - 38, c.sayMsg, 5.5));
@@ -3226,16 +3274,22 @@ function drawSeating(now, lo, hi) {
     soft(t.x, t.y + 17, 24, 4, [0, 0, 0], 0.45);
     backStool(t.x - 12, t.y - 4); backStool(t.x + 12, t.y - 4);
     let p = null;
-    if (c) { p = palOf(c); const mood = c.state === 'eating' ? 2 : (c.state === 'ordered' && c.pat / c.patMax < 0.25) ? -1 : 0; (c.fat ? personFat : personSeated)(t.x, t.y, p, mood); if (c.lang === 'en' && !c.reg) touristHat(t.x, t.y - (c.fat ? 22.5 : 19.5)); }
+    const party = c && !c.fat && (c.n || 1) > 1 && c.pals, seats = smallSeats(party ? c.n : 1), pp = k => PALS[c.pals[k]];
+    if (c) { p = palOf(c); const mood = c.state === 'eating' ? 2 : (c.state === 'ordered' && c.pat / c.patMax < 0.25) ? -1 : 0;
+      if (party) seats.back.forEach((dx, k) => personSeated(t.x + dx, t.y, k ? pp(k) : p, mood));
+      else (c.fat ? personFat : personSeated)(t.x, t.y, p, mood);
+      if (c.lang === 'en' && !c.reg) touristHat(t.x, t.y - (c.fat ? 22.5 : 19.5)); }
     tableTop(t, i);
     if (c) {
-      personHands(t.x, t.y - 7.2, p, c.fat ? 12.4 : 7.1);
+      if (party) seats.back.forEach((dx, k) => personHands(t.x + dx, t.y - 7.2, k ? pp(k) : p));
+      else personHands(t.x, t.y - 7.2, p, c.fat ? 12.4 : 7.1);
       if (c.multi) { const dd = c.dishes.filter((d, j) => c.done[j]); dd.forEach((d, j) => drawFood(d, t.x - 9 + (j % 3) * 8 + (j >= 3 ? 4 : 0), t.y + (j >= 3 ? 2.6 : -0.4), 0.62, c.id + j)); }
       else if (c.state === 'eating') drawFood(c.dish, t.x - 2, t.y + 1.2, 1, c.id);
-      if (c.drink && c.drinkServed) drawFood(c.drink, t.x + 11, t.y + 1.5, 0.8);
+      if (c.drink && c.drinkServed) { drawFood(c.drink, t.x + 11, t.y + 1.5, 0.8); if (party && c.n >= 3) drawFood(c.drink, t.x - 12, t.y + 2.2, 0.8); }
     }
     if (S.coins[i]) { for (let k = 0; k < 3; k++) { fov(t.x - 3 + k * 3, t.y - 1.4 - (k % 2) * 0.6, 1.6, 0.8, '#B8901E'); fov(t.x - 3 + k * 3, t.y - 2 - (k % 2) * 0.6, 1.6, 0.8, '#F4CE4A'); } frr(t.x - 4, t.y - 5.6, 7, 3.2, 0.5, '#6AB86A'); over.push(() => glow(t.x - 8, t.y - 8, 16, 9, now)); }
     stool(t.x - 15, t.y + 9); stool(t.x + 15, t.y + 9);
+    if (party) seats.front.forEach((dx, k) => personBack(t.x + dx, t.y + 17, pp(seats.back.length + k)));
     if (c) {
       if (c.state === 'pick') over.push(() => { drawPick(t, c, now); patBar(t.x - 10, t.y + 9.5, 20, c.pat / c.patMax); });
       if (c.state === 'vip') over.push(() => { drawVip(t, c, now); patBar(t.x - 10, t.y + 9.5, 20, c.pat / c.patMax); });
@@ -3246,6 +3300,7 @@ function drawSeating(now, lo, hi) {
         if (c.multi) orderCardBig(t, c); else orderCard(t, c);
         if (S.hands.some(h => (h.kind === 'dish' && wants(c, h.dish)) || (h.kind === 'roast' && roWants(c, h)) || (h.kind === 'drink' && h.drink === c.drink && !c.drinkServed))) glow(t.x - 21, t.y - 30, 42, 38, now);
       });
+      if (party && c.state !== 'gone') over.push(() => { const tg = T('party', c.n), w0 = tw(tg, 4, 900) + 6; frr(t.x + 21 - w0, t.y + 12, w0, 6, 3, 'rgba(14,16,28,.78)'); txt(tg, t.x + 21 - w0 / 2, t.y + 15, 4, '#FFE27A', 'center', 900); });
       if (c.fat && c.state !== 'gone') over.push(() => { const hy = t.y + 12, tg = T('fatTag'), w0 = tw(tg, 4, 900) + 6; frr(t.x - w0 / 2, hy, w0, 6, 3, 'rgba(14,16,28,.78)'); txt(tg, t.x, hy + 3, 4, '#FFB37A', 'center', 900); });
       if (c.reg && c.state !== 'gone') over.push(() => { const hy = c.state === 'ordered' ? t.y - 63 : t.y - 33, nm = regName(c.reg), w0 = tw(nm, 3.8, 900) + 8; frr(t.x - w0 / 2, hy, w0, 6, 3, 'rgba(20,60,40,.85)'); txt(nm, t.x, hy + 3, 3.8, '#BDF5C8', 'center', 900); });
       if (c.hai && c.state !== 'gone') over.push(() => { const hy = c.state === 'ordered' ? t.y - 63 : t.y - 33; frr(t.x - 13, hy, 26, 6, 3, 'rgba(14,16,28,.75)'); txt(LANG === 'zh' ? '海叔' : 'Uncle Hoi', t.x, hy + 3, 3.8, '#FFE27A', 'center', 900); });
@@ -3273,6 +3328,7 @@ function drawBigTable(t, i, c, over, now) {
   }
   if (S.coins[i]) { for (let k = 0; k < 4; k++) { fov(t.x - 4 + k * 3, t.y - 1.4 - (k % 2) * 0.6, 1.6, 0.8, '#B8901E'); fov(t.x - 4 + k * 3, t.y - 2 - (k % 2) * 0.6, 1.6, 0.8, '#F4CE4A'); } frr(t.x - 5, t.y - 6, 9, 3.4, 0.5, '#6AB86A'); over.push(() => glow(t.x - 10, t.y - 9, 20, 10, now)); }
   stool(t.x - 30, t.y + 11); stool(t.x + 30, t.y + 11); stool(t.x - 10, t.y + 14); stool(t.x + 10, t.y + 14);
+  if (c && (c.n || 1) > 4) [-25, 25, -9, 9].slice(0, Math.min(4, c.n - 4)).forEach((dx, k) => personBack(t.x + dx, t.y + 22, PALS[c.pals ? c.pals[4 + k] : c.pal]));
   if (!c) return;
   over.push(() => { const tg = T('party', c.n), tw0 = tw(tg, 4.2, 900) + 6; frr(t.x + 33 - tw0, t.y + 12, tw0, 6.4, 3, 'rgba(14,16,28,.8)'); txt(tg, t.x + 33 - tw0 / 2, t.y + 15.2, 4.2, '#FFE27A', 'center', 900); });
   if (c.state === 'seated') over.push(() => { bubble(t.x, t.y - 31, '？', 7); glow(t.x - 34, t.y - 34, 68, 42, now); patBar(t.x - 15, t.y + 20.5, 30, c.pat / c.patMax); });
@@ -3888,7 +3944,7 @@ $('#panel').addEventListener('click', e => { audioResume(); const el = e.target.
    sw.js keeps a copy of the game and its sounds, so the home-screen app opens with no network.
    Online, every launch gets the newest game. While the game stays open, a new version is
    offered between nights only (title, before opening, ledger), never during a night. */
-const BUILD = '20261218002316';
+const BUILD = '20261218012524';
 const SITE = /(^|\.)github\.io$/.test(location.hostname);
 const STANDALONE = (() => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } })();
 let NEWBUILD = false;
