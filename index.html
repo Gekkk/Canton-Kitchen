@@ -6,6 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b0f1e">
+<meta name="apple-mobile-web-app-title" content="兴记">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="color-scheme" content="only light">
 <title>Cantonese kitchen prototype</title>
 <meta name="claude:search" content="Playable full-screen illustrated phone game of a Hong Kong dai pai dong, Small Fire Big Fire: swipe between the back kitchens and the street tables, take orders, toss the wok with a flick while keeping the gas lever in the gold band, steam fish, claypots and wonton noodles. Unlock about twenty authentic Cantonese dishes, move to bigger shops, hire waiters, kitchen hands with their own stations and wok cooks, run a dessert kitchen for sesame soup, double-skin milk and ginger milk curd, serve big tables and big eaters, with original Cantonese-style music and sound effects. A restaurant management and cooking game.">
@@ -110,6 +114,8 @@ html.big .title{font-size:48px}
 #panel details.recipe summary{font-weight:800;font-size:16px;padding:6px 0}
 .dexe summary,.dexe .sumr{display:flex;gap:10px;align-items:center}.dexe.lockd{opacity:.7}
 html.big .tabs{top:-22px;margin:10px -22px 8px}
+.updbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:50;font:800 15px var(--font);padding:10px 16px;border-radius:999px;border:2px solid #FFF6E4;background:#E8B23A;color:#2A1C12;box-shadow:0 6px 16px rgba(0,0,0,.45);cursor:pointer}
+#panel .addhome{font-size:13px;color:var(--muted);text-align:center;margin:8px 0 0}
 .copy{margin:12px 0 0;font-size:11px;color:var(--muted);text-align:center}
 .evt{margin:8px 0;padding:8px 10px;border-radius:10px;background:#3A2E5A;color:#F3F0DC;font-weight:700;font-size:14px}.evt b{color:#FFE27A}
 @media (prefers-reduced-motion: reduce){ .btn:active:not(:disabled){transform:none} }
@@ -3419,7 +3425,7 @@ function stickFoot() {
 function openPanel(fn) { panelFn = fn; $('#overlay').hidden = false; fn(); const f = $('#panel [data-focus]') || $('#panel button'); if (f) f.focus({ preventScroll: true }); }
 function closePanel() { panelFn = null; $('#overlay').hidden = true; cv.focus({ preventScroll: true }); }
 function langBtn() { return `<button class="btn" data-act="lang" lang="${LANG === 'zh' ? 'en' : 'zh'}">${T('lang')}</button>`; }
-function setPanel(html) { $('#panel').innerHTML = html; stickFoot(); document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en'; cv.setAttribute('aria-label', LANG === 'zh' ? '游戏画面：兴记大排档' : 'Game screen: Hing Kee dai pai dong'); }
+function setPanel(html) { $('#panel').innerHTML = html; stickFoot(); if (NEWBUILD) showUpdateBar(); document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en'; cv.setAttribute('aria-label', LANG === 'zh' ? '游戏画面：兴记大排档' : 'Game screen: Hing Kee dai pai dong'); }
 const ITEM_ORDER = () => [...Object.keys(DISHES), ...Object.keys(SWEETS), ...Object.keys(ROASTS)];
 function learnFree(k) {
   if (!k || S.learned.includes(k)) return;
@@ -3543,7 +3549,7 @@ function showTitle() {
       ${sv ? `<div class="row"><button class="btn primary" data-act="cont" data-focus>${T('contBtn', sv.week, sv.night)}</button></div><div class="row"><button class="btn" data-act="newGame">${T('newGameBtn')}</button></div>` : `<div class="row"><button class="btn primary" data-act="toLetter" data-focus>${T('start')}</button></div>`}
       <div class="row"><button class="btn" data-act="how">${T('howBtn')}</button><button class="btn" data-act="recipes">${T('recipes')}</button>${langBtn()}</div>
       <div class="row"><button class="btn" data-act="sound" aria-pressed="${!MUTE}">${MUTE ? T('soundOff') : T('soundOn')}</button><button class="btn" data-act="music" aria-pressed="${MUSIC}">${MUSIC ? T('musicOn') : T('musicOff')}</button><button class="btn" data-act="saveCode">${LANG === 'zh' ? '存档码' : 'Save code'}</button></div>
-      ${saveNote()}<p class="copy">© 2026 Gekkk · ${LANG === 'zh' ? '保留所有权利，未经许可不得复制或转载' : 'All rights reserved'}</p>`);
+      ${saveNote()}${SITE && !STANDALONE ? `<p class="addhome">${ZE('想没网也能玩：iPhone 用 Safari 点分享 → 添加到主屏幕，以后从主屏幕打开。', 'To play offline: in Safari tap Share → Add to Home Screen, then open it from there.')}</p>` : ''}<p class="copy">© 2026 Gekkk · ${LANG === 'zh' ? '保留所有权利，未经许可不得复制或转载' : 'All rights reserved'}</p>`);
   });
 }
 function showSaveCode(msg) {
@@ -3773,7 +3779,7 @@ const actions = {
   back() { sfx('back'); const f = backFn; backFn = null; if (f) f(); else panelHistory(); },
   lang() { LANG = LANG === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('sfbf-lang', LANG); } catch (e) {} bgK = bgF = bgB = null; if (panelFn) panelFn(); },
   toggleDish(el) { const k = el.dataset.k; if (!S.learned.includes(k)) return; const i = S.menu.indexOf(k); if (i >= 0) S.menu.splice(i, 1); else if (S.menu.length < menuMax()) S.menu.push(k); else return; S.menu.sort((a, b) => Object.keys(DISHES).indexOf(a) - Object.keys(DISHES).indexOf(b)); showMenuPick(); const again = $(`#panel [data-k="${k}"]`); if (again) again.focus({ preventScroll: true }); },
-  openUp() { if (S.menu.length < MENU_MIN) return; S.phase = 'play'; S.paused = false; S.scene = 'front'; S.cam = S.camTo = W; S.camY = S.camYTo = 0; closePanel(); audioResume(); sfx('gong'); if (S.event && EVENTS[S.event]) toast(ZE('今晚：', 'Tonight: ') + EVENTS[S.event][LANG]); },
+  openUp() { if (S.menu.length < MENU_MIN) return; { const b = document.getElementById('updbar'); if (b) b.hidden = true; } S.phase = 'play'; S.paused = false; S.scene = 'front'; S.cam = S.camTo = W; S.camY = S.camYTo = 0; closePanel(); audioResume(); sfx('gong'); if (S.event && EVENTS[S.event]) toast(ZE('今晚：', 'Tonight: ') + EVENTS[S.event][LANG]); },
   resume() { S.paused = false; closePanel(); },
   hints() { S.hints = !S.hints; showPause(); },
   sound() { MUTE = !MUTE; try { localStorage.setItem('sfbf-mute', MUTE ? '1' : '0'); } catch (e) {} if (!MUTE) audioResume(); if (panelFn) panelFn(); },
@@ -3808,6 +3814,29 @@ const actions = {
   },
 };
 $('#panel').addEventListener('click', e => { audioResume(); const el = e.target.closest('[data-act]'); if (!el || el.disabled) return; const a = actions[el.dataset.act]; if (a) { sfx('tap'); a(el); } });
+
+
+/* ================= offline app (GitHub site only) =================
+   sw.js keeps a copy of the game and its sounds, so the home-screen app opens with no network.
+   Online, every launch gets the newest game. While the game stays open, a new version is
+   offered between nights only (title, before opening, ledger), never during a night. */
+const BUILD = '20261218000404';
+const SITE = /(^|\.)github\.io$/.test(location.hostname);
+const STANDALONE = (() => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } })();
+let NEWBUILD = false;
+if (SITE && 'serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+function checkBuild() {
+  if (!SITE || NEWBUILD || BUILD === 'dev' || navigator.onLine === false) return;
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => { if (v && v.build && v.build !== BUILD) { NEWBUILD = true; showUpdateBar(); } }).catch(() => {});
+}
+function showUpdateBar() {
+  if (!NEWBUILD || !S || S.phase === 'play') return;
+  let b = document.getElementById('updbar');
+  if (!b) { b = document.createElement('button'); b.id = 'updbar'; b.className = 'updbar'; b.type = 'button';
+    b.addEventListener('click', () => { if (S.phase === 'play') return; b.disabled = true; location.reload(); }); document.body.appendChild(b); }
+  b.textContent = ZE('有新版本，点一下更新', 'New version: tap to update'); b.hidden = false;
+}
+if (SITE) { setTimeout(checkBuild, 4000); setInterval(checkBuild, 5 * 60 * 1000); window.addEventListener('online', checkBuild); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkBuild(); }); }
 
 /* ================= loop ================= */
 let lastT = performance.now();
