@@ -105,6 +105,9 @@ html.big .title{font-size:48px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .card{display:flex;flex-direction:column;gap:2px;padding:8px;border:1px solid rgba(42,28,18,.14);border-radius:12px;background:linear-gradient(180deg,#FFFDF6,var(--strip));min-width:0}
 .card.wide{grid-column:1/-1}
+.card.staff{gap:0}.srow{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:6px;padding:5px 0;border-top:1px dashed rgba(42,28,18,.16)}.card.staff b+.srow{border-top:0;margin-top:3px}
+.srow .sn{font-weight:900;color:#2A1C12;font-size:13px;white-space:nowrap}.srow .dots{color:var(--red);font-size:11px;letter-spacing:1px;white-space:nowrap}.card .srow .sd{font-size:12px;color:var(--muted);line-height:1.3;min-width:0}
+.card .srow .btn{margin:0;min-height:34px;padding:2px 8px;font-size:13px;white-space:nowrap}
 .card b{color:var(--red);font-weight:900;font-size:15px;line-height:1.25}.card span{font-size:12px;color:var(--muted);line-height:1.35}.card .why{color:#9A3A1C;font-weight:700}
 .card .btn{margin-top:auto;min-height:40px;padding:4px 8px;font-size:14px}.card span+.btn,.card b+.btn{margin-top:6px}
 #panel .have{margin:4px 0 6px;padding:6px 10px;border-radius:10px;background:linear-gradient(180deg,#2C7A52,#1F6B44);color:#F3F0DC;font-size:13px;line-height:1.45}
@@ -117,7 +120,7 @@ html.big .tabs{top:-22px;margin:10px -22px 8px}
 .updbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:50;font:800 15px var(--font);padding:10px 16px;border-radius:999px;border:2px solid #FFF6E4;background:#E8B23A;color:#2A1C12;box-shadow:0 6px 16px rgba(0,0,0,.45);cursor:pointer}
 #panel .addhome{font-size:13px;color:var(--muted);text-align:center;margin:8px 0 0}
 .copy{margin:12px 0 0;font-size:11px;color:var(--muted);text-align:center}
-.evt{margin:8px 0;padding:8px 10px;border-radius:10px;background:#3A2E5A;color:#F3F0DC;font-weight:700;font-size:14px}.evt b{color:#FFE27A}
+.sigpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}.sigpick .btn[aria-pressed="true"]{background:#FFE27A;color:#2A1C12}.evt{margin:8px 0;padding:8px 10px;border-radius:10px;background:#3A2E5A;color:#F3F0DC;font-weight:700;font-size:14px}.evt b{color:#FFE27A}
 @media (prefers-reduced-motion: reduce){ .btn:active:not(:disabled){transform:none} }
 </style>
 </head>
@@ -136,6 +139,20 @@ const TABLE_COST = [0, 0, 0, 250, 400, 600, 850, 1000, 1300, 1700, 2100], TABLE_
   TRAIN_COST = { waiter: [0, 0, 400, 900], cook: [0, 0, 900, 1800], aide: [0, 0, 600, 1200] },
   AIDES = { cung: { st: 'pot', need: null, cost: 800, wage: 60 }, fan: { st: 'steam', need: 'steam', cost: 800, wage: 60 }, chan: { st: 'clay', need: 'clay', cost: 900, wage: 70 }, tim: { st: 'sweet', need: 'sweetk', cost: 700, wage: 50 }, kwong: { st: 'roast', need: 'roast', cost: 900, wage: 70 } }, AIDE_ORDER = ['cung', 'fan', 'chan', 'tim', 'kwong'],
   SK_ITEMS = ['sesame', 'shuangpi', 'ginger'], SK_BATCH = [4, 4, 5, 6], TRAIN_WAGE = [0, 1, 1.25, 1.5], TRAIN_MAX = 3;
+/* each staff skill is trained on its own, three levels each */
+const STAT_COST = { waiter: [0, 0, 220, 480], cook: [0, 0, 380, 760], aide: [0, 0, 260, 540] };
+const STAT_KEYS = { waiter: ['walk', 'carry'], cook: ['spd', 'fire', 'craft'], cung: ['walk', 'eye', 'multi'], fan: ['walk', 'eye', 'multi'], chan: ['walk', 'eye', 'multi'], tim: ['spd', 'batch'], kwong: ['spd', 'knife'] };
+const STAT_TXT = {
+  walk: [['脚程', 'Legs'], ['走快一截', 'Walks faster'], ['走得飞快', 'Walks fast']],
+  carry: [['拿碟', 'Plates'], ['一次端两碟', 'Carries two plates at once'], ['一次端三碟', 'Carries three plates at once']],
+  spd: [['手速', 'Speed'], ['手快一截', 'Works faster'], ['快手', 'Works fast']],
+  fire: [['火候', 'Heat'], ['少炒过火', 'Rarely overcooks'], ['不再炒过火', 'Never overcooks']],
+  craft: [['手艺', 'Craft'], ['不时炒出三星', 'Three stars now and then'], ['碟碟三星，镬气还是要你亲手炒', 'Three stars every plate; wok hei is still yours']],
+  eye: [['眼界', 'Timing'], ['少蒸老、少煮过', 'Overcooks less often'], ['开笼开煲刚刚好', 'Lifts right on time']],
+  multi: [['顾几样', 'Juggling'], ['同时顾两样', 'Minds two at once'], ['每个炉位都顾，顺手加料', 'Minds every slot and adds the finishing touch']],
+  batch: [['每锅碗数', 'Bowls a pot'], ['一锅五碗', 'Five bowls a pot'], ['一锅六碗', 'Six bowls a pot']],
+  knife: [['刀工', 'Knife'], ['不时斩出三星', 'Three stars now and then'], ['件件三星', 'Three stars every time']],
+};
 const FONT = '"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif';
 const PIX = FONT;
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -166,7 +183,7 @@ const STR = {
     hSeat: '点排头的客人带位', qNoTable: '还没有空台，等有台空出来再带位', qNoBig: '这围人要等横街的大圆台', qCoins: '台上的钱还没收，收了才能带位', qFull: '门口排满了，有客人见到就走了',
     howIntro: '不用先看说明，游戏自带指引：开档之后，画面上的提示气泡会告诉你下一步点哪里、往哪边扫，跟着做就会。暂停里可以开关教学提示。',
     howMore: '看详细说明 ▾',
-    how: ['<b>左右扫</b>：后厨 ⇄ 前厅 ⇄ 横街（换了大店才有横街）。<b>上下扫</b>：后厨下面是糖水厨房，前厅下面是斩料档（开了才有）。', '<b>斩料档</b>：点客人或堂食单开斩，菜刀到记号就点；烧味饭淋卤水汁，烧鹅配酸梅酱、白切鸡配姜蓉、烧肉配芥辣，再点出餐。堂食那份放出餐位，拿上去给客人。', '<b>排队</b>：坐满了，新客人会在门口排队，头顶有耐心条。有台空出来就点排头带位，请了企堂会自动带位。等太久会走。', '<b>外国游客、讲普通话的客人</b>：戴草帽的是外国游客，看不懂菜牌。点他落单时，他会举起想吃的菜的相片，点对菜名才落到单。企堂不会英文，接不了他们的单，要你亲自去；在「开档前」的请人培训一页让企堂学英文（连相片菜牌）之后，企堂就会接。也可以让企堂学普通话。', '<b>老板亲手菜</b>：请了厨师或者换了大档之后，每晚会来几位食评家、老街坊、大老板，点名要老板亲手炒。点「接」，单据变金色，厨师唔会做，要你自己炒；炒得好赏钱翻倍、名气大涨，炒砸了掉名声。唔想做就点「唔接」，不扣分。', '<b>大圆台</b>：一围人一次点几个菜，每个菜都上齐了先埋单。', '<b>请人</b>：企堂帮手落单、送菜、收钱；帮厨每人只管一样：阿聪管面锅，芬姐管蒸笼，陈伯管瓦煲；甜姐管糖水厨房。', '<b>前厅</b>：点客人落单，拿着菜点他的桌子上菜，点桌上的钱收钱。点红色雪柜拿饮品。', '<b>后厨</b>：点单据或者发光的炉具开始煮。拉左边的燃气掣调火。点发光的料碗落料。', '<b>兜镬</b>：在镬上向上一扫。火越猛越要快兜，不兜会燶。', '<b>蒸笼、瓦煲、面锅</b>：看小格子，指针到绿色时点它。', '<b>出菜台</b>：点碟拿起来，一次最多拿两样。点垃圾桶可以丢掉手上的东西，空手点就倒掉镬里的。', '<b>开档前</b>：做出三星菜得 3 个厨艺点、两星得 1 个，用来学新菜、精进菜谱。赚的钱用来加台、开蒸笼和瓦煲、加糖水、换店面。台越多，客人越多。', '<b>熟客和客人簿</b>：陈师奶、的士佬华哥这些熟客会戴绿色名牌，各有钟意的菜。来满 3、6、10 次会送你心意，第 4 晚九叔会把他的客人簿交给你。有些晚上会有特别事件，例如打风、中秋、球赛。名声到 4 星起，每半颗星菜价高一点、客人更肯等；4.5 星电视台会来拍，4.9 星上街头美食推介。', '电脑：拖鼠标和手指一样；空格兜镬，0–3 调火，←→↑↓ 换场景，P 暂停。'],
+    how: ['<b>左右扫</b>：后厨 ⇄ 前厅 ⇄ 横街（换了大店才有横街）。<b>上下扫</b>：后厨下面是糖水厨房，前厅下面是斩料档（开了才有）。', '<b>斩料档</b>：点客人或堂食单开斩，菜刀到记号就点；烧味饭淋卤水汁，烧鹅配酸梅酱、白切鸡配姜蓉、烧肉配芥辣，再点出餐。堂食那份放出餐位，拿上去给客人。', '<b>排队</b>：坐满了，新客人会在门口排队，头顶有耐心条。有台空出来就点排头带位，请了企堂会自动带位。等太久会走。', '<b>外国游客、讲普通话的客人</b>：戴草帽的是外国游客，看不懂菜牌。点他落单时，他会举起想吃的菜的相片，点对菜名才落到单。企堂不会英文，接不了他们的单，要你亲自去；在「开档前」的请人培训一页让企堂学英文（连相片菜牌）之后，企堂就会接。也可以让企堂学普通话。', '<b>老板亲手菜</b>：请了厨师或者换了大档之后，每晚会来几位食评家、老街坊、大老板，点名要老板亲手炒。点「接」，单据变金色，厨师唔会做，要你自己炒；炒得好赏钱翻倍、名气大涨，炒砸了掉名声。唔想做就点「唔接」，不扣分。', '<b>大圆台</b>：一围人一次点几个菜，每个菜都上齐了先埋单。', '<b>请人</b>：企堂帮手落单、送菜、收钱；帮厨每人只管一样：阿聪管面锅，芬姐管蒸笼，陈伯管瓦煲；甜姐管糖水厨房。', '<b>前厅</b>：点客人落单，拿着菜点他的桌子上菜，点桌上的钱收钱。点红色雪柜拿饮品。', '<b>后厨</b>：点单据或者发光的炉具开始煮。拉左边的燃气掣调火。点发光的料碗落料。', '<b>兜镬</b>：在镬上向上一扫。火越猛越要快兜，不兜会燶。', '<b>蒸笼、瓦煲、面锅</b>：看小格子，指针到绿色时点它。', '<b>出菜台</b>：点碟拿起来，一次最多拿两样。点垃圾桶可以丢掉手上的东西，空手点就倒掉镬里的。', '<b>开档前</b>：做出三星菜得 3 个厨艺点、两星得 1 个，用来学新菜、精进菜谱。赚的钱用来加台、开蒸笼和瓦煲、加糖水、换店面。台越多，客人越多。', '<b>熟客和客人簿</b>：陈师奶、的士佬华哥这些熟客会戴绿色名牌，各有钟意的菜。来满 3、6、10 次会送你心意，第 4 晚九叔会把他的客人簿交给你。有些晚上会有特别事件，例如打风、中秋、球赛。名声到 4 星起，每半颗星菜价高一点、客人更肯等；4.5 星电视台会来拍，4.9 星上街头美食推介。', '<b>糖水</b>：第 5 晚起可以开。客人吃完会叫一碗糖水（头上冒出糖水小图），快手送到有小费，送不到也不扣分。杨枝甘露要你在雪柜按「西米→芒果→西柚」装碗；糖水厨房里芝麻糊要不时点一下搅匀，双皮奶要在「起皮！」时点一下结第一层皮，姜汁撞奶看温度计到绿色再点。请了甜姐这些她会帮你做。', '<b>天气和特别晚</b>：落雨夜外面的台只有两张有伞，搭帆布棚才全部开得到；打风挂八号风球时要点棚收起，否则会吹烂。冷气厅风雨照坐，大台多收一成。球赛、电视台、中秋、旅行团各有目标卡，开档前看清楚；电视、投影幕、灯笼这些摆设会帮到对应的晚上。', '电脑：拖鼠标和手指一样；空格兜镬，0–3 调火，←→↑↓ 换场景，P 暂停。'],
     week: (w, n) => `第${w}周 第${n}晚`, kitchen: '后厨', front: '前厅',
     ledgerTitle: n => `第${n}晚收档`, income: '收入', costs: '材料成本', waste: '其中浪费', net: '今晚净赚', served: '上了几多碟', walked: '走了的客人', stars: '平均评分',
     rentLine: (r, ok, w) => ok ? `今晚交租 ${money(r)}${w ? `、人工 ${money(w)}` : ''}，交完还有 ${money(S.cash)}` : `今晚要交租 ${money(r)}${w ? `加人工 ${money(w)}` : ''}，钱不够…`, regulars: '熟客簿', comments: '客人说', nextNight: '下一晚', weekDone: w => `第${w}周做完了。${S.endless ? '' : w >= WEEKS ? '租约做满了！' : `还剩 ${WEEKS - w} 个星期。`}`, lose: '交不起今晚的租，业主收回了档口。再试一次？',
@@ -175,7 +192,7 @@ const STR = {
     hold: '手上', empty: '空',
     // toasts
     noTicket: st => `没有要${st}的单`, passFull: '出菜台满了', handsFull: '手上拿不下了', coldWok: '镬还没够热就落料了', wokTemp: '镬温', waitHot: '等镬温过金线再落料', tooHot: f => `火太大，调到金色位（${f}）`, tooLow: f => `火唔够，调到金色位（${f}）`, burnt: '有点燶了！', ruined: d => `${d}做坏了，只能倒掉`, dumped: d => `倒掉了${d}`,
-    notYet: '还没到这一步', seasoned: '面锅下了盐和油', wrongTable: '不是这桌的', noDrinkNeed: '没人要饮品', binned: d => `丢掉了${d}`, nothingToBin: '手上没东西，镬也是空的', sour: '开着火落菠萝，会变酸', notOnMenu: '今晚菜牌上没有牛河…',
+    notYet: '还没到这一步', seasoned: '面锅下了盐和油', stJook: '滚', jookSt: '粥煲', hFish: '粥滚了，下鱼片', wrongTable: '不是这桌的', noDrinkNeed: '没人要饮品', binned: d => `丢掉了${d}`, nothingToBin: '手上没东西，镬也是空的', sour: '开着火落菠萝，会变酸', notOnMenu: '今晚菜牌上没有牛河…',
     finished: '加好料了', collected: v => `收钱 ${money(v)}`, wokhei: '好有镬气！', paidRent: '',
     stWok: '炒', stSteam: '蒸', stClay: '煲', stPot: '灼',
     // hints
@@ -191,7 +208,7 @@ const STR = {
     secShop: '店面', secType: '新食物类型（用钱）', secDish: '学新菜（用厨艺点）', fatTag: '大只佬', fatOrder: n => `${n} 个菜，全部要！`, fatCame: n => `大只佬来了，一个人点 ${n} 个菜！`, fatDone: '食饱晒！好嘢！', fatTip: n => `贴士 +$${n}`,
     back: '横街', hGoB: '去横街 →', hGoFront: '← 回前厅', party: n => `${n}位`, waiterTag: '阿强', helperTag: '芬姐', kitchen2: '后厨·二', hGoK2: '← 去第二间厨房', k2Sign: '第二间厨房', cookIdle: '请炒镬师傅后开火', cookWait: '等出菜位', cookBusy: n => `${n}在炒`,
     names: { waiter: ['阿强', '阿明', '阿伟', '阿杰'], cook: ['炳哥', '辉哥'] }, aideName: { cung: '阿聪', fan: '芬姐', chan: '陈伯', tim: '甜姐', kwong: '光叔' }, aideRole: { cung: '帮厨', fan: '帮厨', chan: '帮厨', tim: '糖水师傅', kwong: '斩料师傅' },
-    aideSpec: { cung: '管面锅：云吞面、菜心、粥、灼虾', fan: '管蒸笼：蒸鱼、排骨、肉饼、扇贝', chan: '管瓦煲：煲仔饭、鸡煲', tim: '管糖水厨房：芝麻糊、双皮奶、姜汁撞奶', kwong: '管斩料档：自己接单斩料、配酱、出餐' }, aideD: '只做自己那一样：开煮、到点就起。', aideIdle: n => `${n}休息中`,
+    aideSpec: { cung: '管面锅和粥煲：云吞面、菜心、生滚粥、灼虾', fan: '管蒸笼：蒸鱼、排骨、肉饼、扇贝', chan: '管瓦煲：煲仔饭、鸡煲', tim: '管糖水厨房：芝麻糊、双皮奶、姜汁撞奶', kwong: '管斩料档：自己接单斩料、配酱、出餐' }, aideD: '只做自己那一样：开煮、到点就起。', aideIdle: n => `${n}休息中`,
     aideTrain: ['手脚更快，开煮、起锅更及时。', '再快一截，起锅顺手做埋最后一步（淋豉油之类），不用你再点。'], timTrain: ['手脚更快，每锅多一碗。', '再快一截，每锅再多一碗。'], gotAide: n => `${n} 下一晚开工！`, secAide: '帮厨、糖水和斩料（每人只管一样）',
     roastSc: '斩料档', stRoast: '斩料档', hGoDown: '↓ 去斩料档', hGoUp: '↑ 回前厅', hGoDownSK: '↓ 去糖水厨房', hGoUpK: '↑ 回后厨', hGoRo: '向左扫，去斩料档', hGoSK2: '向右扫，去糖水厨房',
     roTab: '斩料', skTab: '糖水', kTab: '后厨', roSign: '兴记烧腊', roSlogan: '斩料加餸', roFresh: '新鲜出炉', roPor: { plate: '例牌', half: '半只', rice: '饭' }, roTkT: '堂食', roOutT: '出餐', roTable: n => `${n}号台`,
@@ -202,7 +219,7 @@ const STR = {
     roastDesc: '前厅下面开个斩料档：橱窗挂叉烧烧鹅，街坊来斩料加餸，堂食客人也会加一碟。',
     sweetk: '糖水厨房', hGoSK: '← 去糖水厨房', skBoard: '今晚存货', skLearn: '未学', skLocked: n => `要先学${n}`, soldOut: n => `${n}卖完了，去糖水厨房煲一锅`, skMade: (n, k) => `${n} +${k} 碗`, skStart: '点这里开始煲', role: { waiter: '企堂', helper: '帮厨', cook: '炒镬师傅' },
     roleD: { waiter: '帮你落单、拿饮品、端菜上台、收钱。请多几个，大台也招呼得过来。', helper: '帮你看住蒸笼、瓦煲、面锅：开煮、到点就起。请两个就快一倍。', cook: '在第二间厨房自己接炒镬单、自己上碟。两星水准，炒不出镬气，好菜还是你亲手炒。' }, staffCap: (n, m) => `这间店最多请 ${m} 个，现在 ${n} 个。`,
-    secStaff: '请人和培训（用钱，每晚出人工）', canTrain: '请了之后可以培训，最高 3 级', staffWaiter: '企堂 阿强', staffWaiterD: '帮你落单、拿饮品、端菜上台、收钱。', staffHelper: '帮厨 芬姐', staffHelperD: '帮你看住蒸笼、瓦煲、面锅：开煮、到点就起。炒镬还是你来。', hire: '请', hired: '已经请了', wage: w => `每晚人工 ${money(w)}`, hireCost: c => `入职 ${money(c)}`, gotStaff: n => `${n} 下一晚开工！`, lvTag: l => `${l}级`, train: '培训', trainRow: (r, l) => `培训${r}：${l} 级 → ${l + 1} 级`, trainAll: n => n > 1 ? `${n} 个一齐升级。` : '', trainCost: c => `培训费 ${money(c)}`, trainWage: d => `每晚人工多 ${money(d)}`, gotTrain: (r, l) => `${r}升到 ${l} 级，下一晚就见效！`,
+    secStaff: '请人和培训（用钱，每晚出人工）', canTrain: '请了之后每样本事可以分开培训，最高 3 级', staffWaiter: '企堂 阿强', staffWaiterD: '帮你落单、拿饮品、端菜上台、收钱。', staffHelper: '帮厨 芬姐', staffHelperD: '帮你看住蒸笼、瓦煲、面锅：开煮、到点就起。炒镬还是你来。', hire: '请', hired: '已经请了', wage: w => `每晚人工 ${money(w)}`, hireCost: c => `入职 ${money(c)}`, gotStaff: n => `${n} 下一晚开工！`, lvTag: l => `${l}级`, train: '培训', trainRow: (r, l) => `培训${r}：${l} 级 → ${l + 1} 级`, trainAll: n => n > 1 ? `${n} 个一齐升级。` : '', trainCost: c => `培训费 ${money(c)}`, trainWage: d => `每晚人工多 ${money(d)}`, gotTrain: (r, l) => `${r}升到 ${l} 级，下一晚就见效！`,
     trainD: { waiter: ['走快一半，不再手忙脚乱，点单、上菜、收钱都快很多。', '再快一截，差不多是 1 级的两倍快，大台也跟得上。'], cook: ['出菜快三成多，不再炒过火。', '差不多是 1 级的两倍快，炒出三星水准；不过镬气还是要你亲手炒。'] },
     bigRow: n => `加第 ${n} 张台：横街大圆台`, bigDesc: '一围坐 4 到 8 人，一次点 2 到 4 个菜，埋单多好多。', needBigger: '要先换更大的店面', tableCap: (n, m) => `这间店最多 ${m} 张台，现在 ${n} 张。`,
     secTable: '桌子（用钱）', secLv: '精进菜谱（用厨艺点）', buy: '买', learn: '学', open2: '开', move: '换',
@@ -231,7 +248,7 @@ const STR = {
     hSeat: 'Tap the first in line to seat them', qNoTable: 'No free table yet: seat them when one clears', qNoBig: 'This group needs a big table on the side street', qCoins: 'Collect the money on the table first, then seat them', qFull: 'The line is full: people saw it and walked on',
     howIntro: 'No need to read first: the game guides you. Once you open, hint bubbles show what to tap next and which way to swipe. Turn tutorial hints on or off from pause.',
     howMore: 'Show the full guide ▾',
-    how: ['<b>Swipe left or right</b>: kitchen ⇄ street tables ⇄ side street (the side street comes with a bigger stall). <b>Swipe up or down</b>: the dessert kitchen is below the kitchen and the roast stall below the tables, once you open them.', '<b>Roast stall</b>: tap a customer or a table ticket to start, and tap each time the cleaver reaches a mark. Rice boxes get the soy glaze; goose takes plum sauce, white-cut chicken ginger oil, roast pork mustard. Then tap Send. Diners\' plates wait on the shelf for you to carry up.', '<b>The line</b>: when every table is full, new customers wait at the door with a patience bar. Tap the first in line when a table frees up; waiters seat them by themselves. They walk off if they wait too long.', '<b>Visitors</b>: guests in straw hats are tourists who can\'t read the board. When you take their order they hold up a photo of the dish: tap its right name. Waiters without English can\'t take their order, so you have to go yourself; once you send waiters to English lessons (with a picture menu) on the Staff page before opening, they take it. You can also send them to Mandarin lessons.', '<b>Boss\'s dishes</b>: once you hire a cook or move to a bigger stall, a few critics, old regulars and big spenders come each night asking for the boss to cook. Tap Take and their ticket turns gold: your cooks won\'t touch it, so you cook it yourself. A great plate pays double or more and lifts your name; a bad one costs reputation. Tap Pass if you\'d rather not, at no cost.', '<b>Big round tables</b>: a group orders several dishes and pays once every dish has arrived.', '<b>Staff</b>: waiters take orders, carry dishes and collect money. Each kitchen hand minds one station: Chung the noodle pot, Fan the steamer, Uncle Chan the claypots; Auntie Tim runs the dessert kitchen.', '<b>Street tables</b>: tap a customer to take the order, tap their table while holding the dish to serve, tap the money to collect it. Tap the red fridge for drinks.', '<b>Kitchen</b>: tap a ticket or a glowing station to start cooking. Slide the gas lever on the left for heat. Tap the glowing bowl to add the next ingredient.', '<b>Toss the wok</b>: flick up on the wok. The bigger the fire, the more you must toss, or it burns.', '<b>Steamer, claypots, noodle pot</b>: watch the small gauge and tap when the needle is in the green.', '<b>Pass</b>: tap a plate to pick it up; you can hold two things. Tap the bin to throw away what you hold, or with empty hands to empty the wok.', '<b>Before opening</b>: a 3-star dish earns 3 skill points and a 2-star dish earns 1; spend them to learn and improve recipes. Spend cash on more tables, the steamer and claypots, desserts and a bigger stall. More tables bring more customers.', '<b>Regulars and the guest book</b>: regulars such as Mrs Chan and Wah the cabbie wear green name tags and have favourite dishes. At 3, 6 and 10 visits they give you a gift, and on the 4th night Uncle Kau hands you his guest book. Some nights bring a special event, like a typhoon, Mid-Autumn or a big match. From 4 stars, every half star raises prices a little and makes guests wait longer; at 4.5 stars a TV crew comes, and at 4.9 you make the street food guide.', 'Computer: drag with the mouse like a finger; Space tosses, 0–3 set the fire, ← → ↑ ↓ switch scenes, P pauses.'],
+    how: ['<b>Swipe left or right</b>: kitchen ⇄ street tables ⇄ side street (the side street comes with a bigger stall). <b>Swipe up or down</b>: the dessert kitchen is below the kitchen and the roast stall below the tables, once you open them.', '<b>Roast stall</b>: tap a customer or a table ticket to start, and tap each time the cleaver reaches a mark. Rice boxes get the soy glaze; goose takes plum sauce, white-cut chicken ginger oil, roast pork mustard. Then tap Send. Diners\' plates wait on the shelf for you to carry up.', '<b>The line</b>: when every table is full, new customers wait at the door with a patience bar. Tap the first in line when a table frees up; waiters seat them by themselves. They walk off if they wait too long.', '<b>Visitors</b>: guests in straw hats are tourists who can\'t read the board. When you take their order they hold up a photo of the dish: tap its right name. Waiters without English can\'t take their order, so you have to go yourself; once you send waiters to English lessons (with a picture menu) on the Staff page before opening, they take it. You can also send them to Mandarin lessons.', '<b>Boss\'s dishes</b>: once you hire a cook or move to a bigger stall, a few critics, old regulars and big spenders come each night asking for the boss to cook. Tap Take and their ticket turns gold: your cooks won\'t touch it, so you cook it yourself. A great plate pays double or more and lifts your name; a bad one costs reputation. Tap Pass if you\'d rather not, at no cost.', '<b>Big round tables</b>: a group orders several dishes and pays once every dish has arrived.', '<b>Staff</b>: waiters take orders, carry dishes and collect money. Each kitchen hand minds one station: Chung the noodle pot, Fan the steamer, Uncle Chan the claypots; Auntie Tim runs the dessert kitchen.', '<b>Street tables</b>: tap a customer to take the order, tap their table while holding the dish to serve, tap the money to collect it. Tap the red fridge for drinks.', '<b>Kitchen</b>: tap a ticket or a glowing station to start cooking. Slide the gas lever on the left for heat. Tap the glowing bowl to add the next ingredient.', '<b>Toss the wok</b>: flick up on the wok. The bigger the fire, the more you must toss, or it burns.', '<b>Steamer, claypots, noodle pot</b>: watch the small gauge and tap when the needle is in the green.', '<b>Pass</b>: tap a plate to pick it up; you can hold two things. Tap the bin to throw away what you hold, or with empty hands to empty the wok.', '<b>Before opening</b>: a 3-star dish earns 3 skill points and a 2-star dish earns 1; spend them to learn and improve recipes. Spend cash on more tables, the steamer and claypots, desserts and a bigger stall. More tables bring more customers.', '<b>Regulars and the guest book</b>: regulars such as Mrs Chan and Wah the cabbie wear green name tags and have favourite dishes. At 3, 6 and 10 visits they give you a gift, and on the 4th night Uncle Kau hands you his guest book. Some nights bring a special event, like a typhoon, Mid-Autumn or a big match. From 4 stars, every half star raises prices a little and makes guests wait longer; at 4.5 stars a TV crew comes, and at 4.9 you make the street food guide.', '<b>Desserts</b>: open from night 5. Diners who finish may ask for a bowl (a dessert picture pops up over them); bring it fast for a tip, and there is no penalty if you miss. Mango sago is layered at the fridge, sago then mango then pomelo; in the dessert kitchen, tap the sesame pot to stir when it asks, tap the double-skin milk at "Skin!" to set the first skin, and lift the ginger milk when the thermometer is green. Tim does these for you once hired.', '<b>Weather and special nights</b>: on rainy nights only the two street tables with umbrellas are open until you buy the canopy; at typhoon signal 8, tap the canopy to roll it up or it tears. The air-con hall seats the big tables in any weather and charges 10% more. Match, TV crew, Mid-Autumn and tour group nights each show a goal card before opening; the TV, projector screen and lanterns help on those nights.', 'Computer: drag with the mouse like a finger; Space tosses, 0–3 set the fire, ← → ↑ ↓ switch scenes, P pauses.'],
     week: (w, n) => `Wk ${w} · Night ${n}`, kitchen: 'Kitchen', front: 'Tables',
     ledgerTitle: n => `Night ${n} closed`, income: 'Takings', costs: 'Ingredients', waste: 'of which wasted', net: 'Profit tonight', served: 'Plates served', walked: 'Customers who left', stars: 'Average rating',
     rentLine: (r, ok, w) => ok ? `Paid tonight's ${money(r)} rent${w ? ` and ${money(w)} wages` : ''}; ${money(S.cash)} left` : `Tonight's rent is ${money(r)}${w ? ` plus ${money(w)} wages` : ''}, and the cash is short…`, regulars: 'Regulars', comments: 'Customers said', nextNight: 'Next night', weekDone: w => `Week ${w} is done. ${S.endless ? '' : w >= WEEKS ? 'The lease is complete!' : `${WEEKS - w} weeks to go.`}`, lose: "You couldn't pay tonight's rent, and the landlord took the stall back. Try again?",
@@ -239,7 +256,7 @@ const STR = {
     haiNote0: 'Uncle Hoi: comes at seven every night and orders "the usual". Uncle Kau says you must find out how he likes it.', haiNote1: 'Uncle Hoi: the usual is dry-fried beef ho fun. Uncle Kau’s left not a drop of oil on the plate.', haiNote2: 'Uncle Hoi: the ho fun needs real wok hei and no burning. Big fire, lots of tossing, dry plate. ✓ You got it',
     hold: 'Holding', empty: 'empty',
     noTicket: st => `No ${st} orders`, passFull: 'The pass is full', handsFull: 'Your hands are full', coldWok: 'Food went in before the wok was hot', wokTemp: 'Heat', waitHot: 'Wait for the heat to pass the gold line', tooHot: f => `Too hot: move to the gold band (${f})`, tooLow: f => `Too low: move to the gold band (${f})`, burnt: 'Getting burnt!', ruined: d => `${d} is ruined; it has to go`, dumped: d => `Threw out the ${d}`,
-    notYet: 'Not that step yet', seasoned: 'Salt and oil in the noodle pot', wrongTable: 'Not for this table', noDrinkNeed: 'Nobody wants a drink', binned: d => `Threw away ${d}`, nothingToBin: 'Nothing in your hands or the wok', sour: 'Pineapple on a live flame turns sour', notOnMenu: 'No beef ho fun on tonight’s boards…',
+    notYet: 'Not that step yet', seasoned: 'Salt and oil in the noodle pot', stJook: 'congee', jookSt: 'congee pot', hFish: 'It boils: add the fish', wrongTable: 'Not for this table', noDrinkNeed: 'Nobody wants a drink', binned: d => `Threw away ${d}`, nothingToBin: 'Nothing in your hands or the wok', sour: 'Pineapple on a live flame turns sour', notOnMenu: 'No beef ho fun on tonight’s boards…',
     finished: 'Finished', collected: v => `Collected ${money(v)}`, wokhei: 'Real wok hei!',
     stWok: 'wok', stSteam: 'steamer', stClay: 'claypot', stPot: 'noodle pot',
     hTake: 'Tap the customer to take the order', hGoK1: 'Swipe left to the main kitchen', hGoK: 'Swipe right to the kitchen', hGoF: 'Swipe left to the tables', hStart: 'Tap here to start cooking', hTicket: 'Tickets: tap one to cook it first', hLever: 'Slide up for a big fire', hHeat: 'Wait for the wok to heat (red rim) before adding food', hIng: s => `Tap the glowing bowl: ${s}`,
@@ -254,7 +271,7 @@ const STR = {
     secShop: 'Stall', secType: 'New kinds of food (cash)', secDish: 'Learn a dish (skill)', fatTag: 'Big guy', fatOrder: n => `${n} dishes, all of them!`, fatCame: n => `A big guy sat down alone and ordered ${n} dishes!`, fatDone: 'So full! Great food!', fatTip: n => `Tip +$${n}`,
     back: 'Side street', hGoB: 'Side street →', hGoFront: '← Street tables', party: n => `${n} ppl`, waiterTag: 'Keung', helperTag: 'Fan', kitchen2: 'Back kitchen', hGoK2: '← Back kitchen', k2Sign: 'Back kitchen', cookIdle: 'Hire a wok cook to fire this up', cookWait: 'Waiting for pass space', cookBusy: n => `${n} is cooking`,
     names: { waiter: ['Keung', 'Ming', 'Wai', 'Kit'], cook: ['Bing', 'Fai'] }, aideName: { cung: 'Chung', fan: 'Fan', chan: 'Chan', tim: 'Tim', kwong: 'Kwong' }, aideRole: { cung: 'Kitchen hand', fan: 'Kitchen hand', chan: 'Kitchen hand', tim: 'Dessert cook', kwong: 'Roast man' },
-    aideSpec: { cung: 'Noodle pot: wonton noodles, choy sum, congee, shrimp', fan: 'Steamer: fish, ribs, pork patty, scallops', chan: 'Claypots: claypot rice and chicken pots', tim: 'Dessert kitchen: sesame soup, double-skin milk, ginger milk curd', kwong: 'Roast stall: takes orders, chops, sauces and sends them out' }, aideD: 'Only works their own station: starts dishes and lifts them on time.', aideIdle: n => `${n} is resting`,
+    aideSpec: { cung: 'Noodle pot and congee pot: wonton noodles, choy sum, congee, shrimp', fan: 'Steamer: fish, ribs, pork patty, scallops', chan: 'Claypots: claypot rice and chicken pots', tim: 'Dessert kitchen: sesame soup, double-skin milk, ginger milk curd', kwong: 'Roast stall: takes orders, chops, sauces and sends them out' }, aideD: 'Only works their own station: starts dishes and lifts them on time.', aideIdle: n => `${n} is resting`,
     aideTrain: ['Quicker hands: starts and lifts dishes more promptly.', 'Faster again, and does the last touch (the soy, the oil) as the dish comes off, so you don\'t have to.'], timTrain: ['Quicker hands, and one more bowl per pot.', 'Faster again, and one more bowl per pot.'], gotAide: n => `${n} starts next night!`, secAide: 'Kitchen hands, desserts and roasts (one station each)',
     roastSc: 'Roast stall', stRoast: 'Roast stall', hGoDown: '↓ Roast stall', hGoUp: '↑ Street tables', hGoDownSK: '↓ Dessert kitchen', hGoUpK: '↑ Kitchen', hGoRo: 'Swipe left to the roast stall', hGoSK2: 'Swipe right to desserts',
     roTab: 'Roast', skTab: 'Sweet', kTab: 'Kitchen', roSign: 'HING KEE ROAST', roSlogan: 'Take-away roast', roFresh: 'Fresh out', roPor: { plate: 'Plate', half: 'Half', rice: 'Rice' }, roTkT: 'Tables', roOutT: 'Ready', roTable: n => `T${n}`,
@@ -265,7 +282,7 @@ const STR = {
     roastDesc: 'A roast meat stall below the tables: char siu and goose in the window, neighbours buy take-away, and diners add a plate.',
     sweetk: 'Dessert kitchen', hGoSK: '← Dessert kitchen', skBoard: 'Tonight\'s stock', skLearn: 'Not learned', skLocked: n => `Learn ${n} first`, soldOut: n => `${n} is sold out; cook a pot in the dessert kitchen`, skMade: (n, k) => `${n} +${k} bowls`, skStart: 'Tap to start a pot', role: { waiter: 'Waiter', helper: 'Kitchen hand', cook: 'Wok cook' },
     roleD: { waiter: 'Takes orders, fetches drinks, carries dishes and collects money. More of them keep up with big tables.', helper: 'Minds the steamer, claypot and noodle pot: starts dishes and lifts them on time. Two work twice as fast.', cook: 'Works the wok in the back kitchen: takes wok tickets and plates them. Two-star food with no wok hei, so the best plates are still yours.' }, staffCap: (n, m) => `This stall takes up to ${m}; you have ${n}.`,
-    secStaff: 'Staff and training (cash, paid nightly)', canTrain: 'Once hired, they can be trained up to level 3', staffWaiter: 'Waiter Keung', staffWaiterD: 'Takes orders, fetches drinks, carries dishes to tables and collects money.', staffHelper: 'Kitchen hand Fan', staffHelperD: 'Minds the steamer, claypot and noodle pot: starts dishes and lifts them on time. The wok is still yours.', hire: 'Hire', hired: 'Hired', wage: w => `Wage ${money(w)} a night`, hireCost: c => `Hiring ${money(c)}`, gotStaff: n => `${n} starts next night!`, lvTag: l => `Lv ${l}`, train: 'Train', trainRow: (r, l) => `Train ${r.toLowerCase()}s: level ${l} → ${l + 1}`, trainAll: n => n > 1 ? `All ${n} level up together.` : '', trainCost: c => `Training ${money(c)}`, trainWage: d => `wages ${money(d)} more a night`, gotTrain: (r, l) => `${r}s are now level ${l}, starting next night!`,
+    secStaff: 'Staff and training (cash, paid nightly)', canTrain: 'Once hired, each of their skills can be trained up to level 3', staffWaiter: 'Waiter Keung', staffWaiterD: 'Takes orders, fetches drinks, carries dishes to tables and collects money.', staffHelper: 'Kitchen hand Fan', staffHelperD: 'Minds the steamer, claypot and noodle pot: starts dishes and lifts them on time. The wok is still yours.', hire: 'Hire', hired: 'Hired', wage: w => `Wage ${money(w)} a night`, hireCost: c => `Hiring ${money(c)}`, gotStaff: n => `${n} starts next night!`, lvTag: l => `Lv ${l}`, train: 'Train', trainRow: (r, l) => `Train ${r.toLowerCase()}s: level ${l} → ${l + 1}`, trainAll: n => n > 1 ? `All ${n} level up together.` : '', trainCost: c => `Training ${money(c)}`, trainWage: d => `wages ${money(d)} more a night`, gotTrain: (r, l) => `${r}s are now level ${l}, starting next night!`,
     trainD: { waiter: ['Half again as fast, and no more fumbling: orders, dishes and money all move much quicker.', 'Faster again, about twice as fast as level 1; keeps up with big tables.'], cook: ['Plates over a third faster, and no more overcooked dishes.', 'About twice as fast as level 1 and cooks to three stars, but wok hei is still yours alone.'] },
     bigRow: n => `Table ${n}: big round table (side street)`, bigDesc: 'Seats 4 to 8 people who order 2 to 4 dishes at once, so the bill is much bigger.', needBigger: 'Needs a bigger stall', tableCap: (n, m) => `This stall fits ${m} tables; you have ${n}.`,
     secTable: 'Tables (cash)', secLv: 'Improve a recipe (skill)', buy: 'Buy', learn: 'Learn', open2: 'Open', move: 'Move',
@@ -349,7 +366,7 @@ const DISHES = {
       { k: 'toss', zh: '咸鱼碎·豌豆·红萝卜', en: 'Salted fish, peas, carrot', col: ['#8A6A4A', '#5CBF5A', '#E8803A'], fire: [2, 3], need: 2 },
       { k: 'toss', zh: '隔夜饭·豉油·葱', en: 'Day-old rice, soy, scallion', col: ['#F4F0E4', '#5A3A1A', '#4CAF50'], fire: [3, 3], need: 4 },
     ] },
-  congee: { zh: '生滚鱼片粥', en: 'Fresh fish slice congee', sz: '鱼片粥', se: 'Congee', st: 'pot', price: 46, cost: 10, w: 1.8, est: 12, lo: 2, hi: 3,
+  congee: { zh: '生滚鱼片粥', en: 'Fresh fish slice congee', sz: '鱼片粥', se: 'Congee', st: 'pot', price: 46, cost: 10, w: 1.8, est: 12, lo: 1.2, hi: 2.2, flo: 0.6, fhi: 1.1,
     food: { base: 'bowl', cols: ['#F6F2E6', '#F0D8C8', '#E8C860', '#4CAF50', '#FFFFFF'] } },
   meatcake: { zh: '咸蛋蒸肉饼', en: 'Steamed pork patty, salted egg', sz: '肉饼', se: 'Pork patty', st: 'steam', price: 58, cost: 12, w: 1.6, est: 26, lo: 13, hi: 15,
     food: { base: 'dish', cols: ['#C88A6A', '#B0705A', '#F0A030', '#4CAF50', '#F4E8D0'] } },
@@ -390,7 +407,7 @@ const TYPES = {
   noodle: { zh: '粥粉面', en: 'Congee & noodles', st: 'pot' },
   steam: { zh: '蒸菜', en: 'Steamed dishes', st: 'steam', cost: 500, rep: 3.2, first: 'ribs', desc: ['开蒸笼，送豉汁蒸排骨', 'Opens the steamer; comes with black bean ribs'] },
   clay: { zh: '煲仔', en: 'Claypots', st: 'clay', cost: 700, rep: 3.4, first: 'zhezhe', desc: ['生两个瓦煲炉，送啫啫鸡煲', 'Lights the two claypot burners; comes with sizzling chicken pot'] },
-  sweet: { zh: '糖水', en: 'Desserts', cost: 350, rep: 3.1, first: 'mango', desc: ['雪柜摆糖水，客人会加一碗', 'Desserts go in the fridge; customers add a bowl'] },
+  sweet: { zh: '糖水', en: 'Desserts', cost: 350, rep: 3.1, first: 'mango', desc: ['雪柜摆糖水：客人吃完会叫一碗，快手送到有小费；送不到也不扣分', 'Desserts in the fridge: diners ask for a bowl after eating; bring it fast for a tip, no penalty if you miss'] },
   sweetk: { zh: '糖水厨房', en: 'Dessert kitchen', cost: 900, rep: 3.3, need: 'sweet', first: 'sesame', desc: ['后厨下面再开一间糖水厨房：自己煲芝麻糊、炖双皮奶、撞姜汁奶，一锅几碗放雪柜卖。可以请甜姐帮手。', 'A dessert kitchen below the kitchen: cook black sesame soup, double-skin milk and ginger milk curd by the pot and keep bowls in the fridge. Auntie Tim can run it for you.'] },
   roast: { zh: '斩料档', en: 'Roast meat stall', cost: 900, rep: 3.3, first: 'charsiu', desc: ['前厅下面开个斩料档：橱窗挂叉烧、烧鹅，街坊来斩料加餸，堂食客人也会加一碟。可以请光叔帮手斩。', 'A roast meat stall below the tables: char siu and goose in the window, neighbours buy take-away, and diners add a plate. Uncle Kwong can chop for you.'] },
   sea: { zh: '海鲜', en: 'Seafood', shop: 2, first: 'squid', desc: ['装了海鲜鱼缸就有，送椒盐鲜鱿', 'Comes with the seafood tank; starts with salt and pepper squid'] },
@@ -428,7 +445,7 @@ const ingName = st => LANG === 'zh' ? st.zh : st.en;
 const SAY = {
   perfect: ['啱啱好！', 'Just right!'], wokhei: ['好有镬气！', 'Real wok hei!'], good: ['几好食', 'Pretty tasty'],
   under: ['仲未熟透喎…', 'Not cooked through…'], over: ['过咗火喇…', 'Overdone…'], burnt: ['有啲燶味', 'A bit burnt'],
-  bland: ['菜心冇乜味', 'The greens are bland'], nosweet: ['我碗糖水呢？', "Where's my dessert?"], cold: ['唔够镬气，似暖镬炒', 'Tastes like a cold wok'], sour: ['菠萝酸咗', 'The pineapple went sour'],
+  bland: ['菜心冇乜味', 'The greens are bland'], tough: ['鱼片老咗', 'The fish went tough'], nosweet: ['我碗糖水呢？', "Where's my dessert?"], cold: ['唔够镬气，似暖镬炒', 'Tastes like a cold wok'], sour: ['菠萝酸咗', 'The pineapple went sour'],
   weak: ['火候唔够', 'Not enough fire'], walk: ['唔等喇！', 'Not waiting!'], qWalk: ['排咁耐都冇位，走喇', 'Too long a line, I\'m off'], order: ['唔该！', 'Thanks!'], nodrink: ['我杯嘢呢？', "Where's my drink?"],
   hiUsual: ['老样，唔该', 'The usual, please'], hiGood: ['就系呢个味！九叔都系咁炒', "That's it! Just how Kau made it"], hiMeh: ['唔够干身…九叔炒嘅，碟底一滴油都冇', 'Not dry enough… Kau left no oil on the plate'],
   hiNoMenu: ['冇牛河？九叔日日都有…', 'No ho fun? Kau always had it…'], wrong: ['我叫嘅唔系呢个喎', "That's not what I ordered"],
@@ -436,12 +453,12 @@ const SAY = {
 // Mandarin-speaking guests (only shown in the Chinese game) and tourists, who always speak English
 const SAY_PU = {
   perfect: '刚刚好！', wokhei: '锅气好足！', good: '挺好吃的', under: '好像还没熟透…', over: '炒过头了…', burnt: '有点糊味',
-  bland: '菜心没什么味道', nosweet: '我的糖水呢？', cold: '没什么锅气', sour: '菠萝有点酸了', weak: '火候不够', walk: '不等了！',
+  bland: '菜心没什么味道', tough: '鱼片老了', nosweet: '我的糖水呢？', cold: '没什么锅气', sour: '菠萝有点酸了', weak: '火候不够', walk: '不等了！',
   qWalk: '排这么久还没位子，走了', order: '谢谢！', nodrink: '我的饮料呢？', wrong: '我点的不是这个',
 };
 const SAY_TOUR = {
   perfect: 'Perfect!', wokhei: 'So smoky, amazing!', good: 'Really good', under: 'Hmm, not quite cooked…', over: 'A bit overdone…', burnt: 'Tastes a little burnt',
-  bland: 'The greens are a bit plain', nosweet: 'Is our dessert coming?', cold: 'Not much smoky flavour', sour: 'The pineapple tastes off', weak: 'Could use more heat',
+  bland: 'The greens are a bit plain', tough: 'The fish is a little tough', nosweet: 'Is our dessert coming?', cold: 'Not much smoky flavour', sour: 'The pineapple tastes off', weak: 'Could use more heat',
   walk: "We'll try somewhere else", qWalk: "Line's too long, let's go", order: 'Thank you!', nodrink: 'Could we get our drinks?', wrong: "Sorry, we didn't order this",
   pickNo: 'No, not that one!', point: 'This one… the photo?',
 };
@@ -530,7 +547,7 @@ function nextNightNo() { return S.night === 7 ? { week: S.week + 1, night: 1 } :
 function saveGame() {
   if (S.phase === 'ledger' && S.rentOK === false) return;
   const nn = S.phase === 'ledger' ? nextNightNo() : { week: S.week, night: S.night };
-  const sv = { ver: 2, savedAt: Date.now(), week: nn.week, night: nn.night, cash: S.cash, rep: S.rep, weekNet: S.weekNet, menu: S.menu, hai: S.hai, hints: S.hints, nightCount: S.nightCount + (S.phase === 'ledger' ? 1 : 0), short: S.short, shop: S.shop, learned: S.learned, types: S.types, endless: !!S.endless, skill: S.skill, lv: S.lv, tables: S.tables, staff: S.staff, slv: S.slv, aides: S.aides, ups: S.ups, seen: S.seen, regs: S.regs, dex: !!S.dex, fame: S.fame };
+  const sv = { ver: 2, savedAt: Date.now(), week: nn.week, night: nn.night, cash: S.cash, rep: S.rep, weekNet: S.weekNet, menu: S.menu, hai: S.hai, hints: S.hints, nightCount: S.nightCount + (S.phase === 'ledger' ? 1 : 0), short: S.short, shop: S.shop, learned: S.learned, types: S.types, endless: !!S.endless, skill: S.skill, lv: S.lv, tables: S.tables, staff: S.staff, slv: S.slv, aides: S.aides, stat: S.stat, ups: S.ups, seen: S.seen, regs: S.regs, dex: !!S.dex, fame: S.fame, props: S.props };
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(sv)); } catch (e) {}
   cloudPut(sv);
 }
@@ -611,11 +628,16 @@ function loadSave() {
         const nh = Math.min(3, s0.helper === true ? 1 : (+s0.helper || 0)), pref = ['cung', ...(v.types.includes('steam') ? ['fan'] : []), ...(v.types.includes('clay') ? ['chan'] : []), 'fan', 'chan'];
         v.aides = {}; [...new Set(pref)].slice(0, nh).forEach(h => { v.aides[h] = nl('helper'); }); }
       const a0 = v.aides; v.aides = {}; AIDE_ORDER.forEach(h => { v.aides[h] = clamp(Math.round(+a0[h] || 0), 0, TRAIN_MAX); });
-      v.staff = { waiter: nk('waiter'), cook: nk('cook') }; v.slv = { waiter: nl('waiter'), cook: nl('cook') }; } v.skill = Math.max(0, Math.round(+v.skill || 0));
+      v.staff = { waiter: nk('waiter'), cook: nk('cook') }; v.slv = { waiter: nl('waiter'), cook: nl('cook') };
+      // skills trained one by one; an older save starts every skill at the level that person had
+      const t0 = v.stat && typeof v.stat === 'object' ? v.stat : null; v.stat = {};
+      Object.keys(STAT_KEYS).forEach(who => { const old = who === 'waiter' || who === 'cook' ? v.slv[who] : Math.max(1, v.aides[who] || 0), m = t0 && t0[who] && typeof t0[who] === 'object' ? t0[who] : null; v.stat[who] = {};
+        STAT_KEYS[who].forEach(k => { v.stat[who][k] = clamp(Math.round(+(m ? m[k] : 0) || (t0 ? 1 : old)), 1, TRAIN_MAX); }); }); } v.skill = Math.max(0, Math.round(+v.skill || 0));
     { const u0 = v.ups && typeof v.ups === 'object' ? v.ups : {}; v.ups = {}; LANG_UP_ORDER.forEach(k => { v.ups[k] = !!u0[k]; }); }
     { const s0 = v.seen && typeof v.seen === 'object' ? v.seen : dexGuess(v); v.seen = {}; [...DEX_TYPE_ORDER, ...REG_ORDER.map(k => 'r_' + k)].forEach(k => { if (s0[k]) v.seen[k] = true; });
       const r0 = v.regs && typeof v.regs === 'object' ? v.regs : Object.fromEntries(REG_ORDER.filter(k => v.seen['r_' + k]).map(k => [k, (v.nightCount || 1) > REGS[k].minN + 3 ? 2 : 1])); v.regs = {}; REG_ORDER.forEach(k => { const n = clamp(Math.round(+r0[k] || 0), 0, 999); if (n) v.regs[k] = n; }); v.dex = !!v.dex;
-      const f0 = v.fame && typeof v.fame === 'object' ? v.fame : {}; v.fame = { tv: clamp(Math.round(+f0.tv || 0), 0, 2), guide: !!f0.guide }; }
+      const f0 = v.fame && typeof v.fame === 'object' ? v.fame : {}; v.fame = { tv: clamp(Math.round(+f0.tv || 0), 0, 2), guide: !!f0.guide, tour: !!f0.tour, sign: DISHES[f0.sign] ? f0.sign : null }; }
+    { const p0 = v.props && typeof v.props === 'object' ? v.props : {}; v.props = { canopy: !!p0.canopy, screen: clamp(Math.round(+p0.screen || 0), 0, 3), lantern: !!p0.lantern, hall: !!p0.hall }; }
     const lv = {}; if (v.lv && typeof v.lv === 'object') for (const k in v.lv) if (DISHES[k]) lv[k] = clamp(Math.round(+v.lv[k] || 1), 1, LV_MAX); v.lv = lv;
     return v;
   } catch (e) { return null; }
@@ -629,7 +651,7 @@ function clearSave() { const m = { cleared: true, savedAt: Date.now() }; try { l
 const ZE = (z, e) => LANG === 'zh' ? z : e;
 const REG_GIFT = { 3: { cash: 30 }, 6: { skill: 4 }, 10: { cash: 50, rep: 0.15 } };
 const REGS = {
-  chan: { zh: '陈师奶', en: 'Mrs Chan', lang: 'yue', minN: 2, pat: 1.4, tip: 0, favs: ['clams', 'ribs'],
+  chan: { zh: '陈师奶', en: 'Mrs Chan', fsw: 'redbean', lang: 'yue', minN: 2, pat: 1.4, tip: 0, favs: ['clams', 'ribs'],
     pal: { h: '#3B2418', s: '#EDC09A', t: '#D9556A', p: '#3C3550', k: '#1E1E22', st: 'bob' },
     hi: [d => `老样，${d}，少辣！`, d => `The usual, ${d}, go easy on the chili!`],
     quirk: ['很有耐性，最喜欢跟你聊天。', 'Very patient, always up for a chat.'],
@@ -643,7 +665,7 @@ const REGS = {
     story: { 3: ['华哥开了二十年的士，他说整条街只有你这里开到这么晚还这么好吃。', 'Wah has driven a cab for twenty years. He says nowhere else on the street is this good this late.'],
       6: ['他开始介绍乘客来，一下车就是档口门口。', 'He has started dropping passengers right at your door.'],
       10: ['他送了你一辆的士模型，摆在收银机旁边。', 'He gave you a little toy taxi to sit by the till.'] } },
-  man: { zh: '大学生小敏', en: 'Mandy the student', lang: 'yue', minN: 4, pat: 1, tip: 0, sweet: true, favs: ['wonton', 'friedrice'],
+  man: { zh: '大学生小敏', en: 'Mandy the student', fsw: 'mango', lang: 'yue', minN: 4, pat: 1, tip: 0, sweet: true, favs: ['wonton', 'friedrice'],
     pal: { h: '#1E1612', s: '#F2C9A2', t: '#7FA6D6', p: '#2B3A5A', k: '#1E1E22', st: 'pony' },
     hi: [d => `${d}！温书温到饿死`, d => `${d}! Studying made me starving`],
     quirk: ['吃完一定要加碗糖水，没有糖水就要杯茶。', 'Always wants a dessert after, or tea if there is none.'],
@@ -657,28 +679,28 @@ const REGS = {
     story: { 3: ['强哥在对面盖大楼，一收工就满身灰尘地过来。', 'Keung is building the tower across the road and comes straight from the site, still dusty.'],
       6: ['他帮你修好了那张摇晃的桌子，没收钱。', 'He fixed your wobbly table and wouldn’t take any money.'],
       10: ['大楼盖好了，他请整队工友来吃饭庆祝。', 'The tower is finished, and he brought his whole crew to celebrate.'] } },
-  wong: { zh: '黄婆婆', en: 'Granny Wong', lang: 'yue', minN: 3, pat: 1.7, tip: 0, rep: 0.05, favs: ['congee', 'meatcake', 'fish'],
+  wong: { zh: '黄婆婆', en: 'Granny Wong', fsw: 'sesame', lang: 'yue', minN: 3, pat: 1.7, tip: 0, rep: 0.05, favs: ['congee', 'meatcake', 'fish'],
     pal: { h: '#D8D4CC', s: '#E6BE9C', t: '#6E8C6A', p: '#3E3A36', k: '#2A2420', st: 'grey' },
     hi: [d => `${d}，唔好咁咸呀`, d => `${d}, not too salty, dear`],
     quirk: ['很有耐性，喜欢清淡。吃得开心会帮你说好话。', 'Patient and likes it light. Talks you up when she’s pleased.'],
     story: { 3: ['黄婆婆在这条街住了五十年，看着九叔开档。', 'Granny Wong has lived on this street for fifty years and watched Kau open the stall.'],
       6: ['她说你炒菜越来越像九叔。', 'She says you cook more like Kau every week.'],
       10: ['她织了一个杯套送给你。', 'She knitted you a cup cosy.'] } },
-  kelly: { zh: '夜更护士Kelly', en: 'Kelly the night nurse', lang: 'yue', minN: 5, late: 45, pat: 0.9, tip: 0.1, favs: ['choysum', 'wonton', 'congee'],
+  kelly: { zh: '夜更护士Kelly', en: 'Kelly the night nurse', fsw: 'ginger', lang: 'yue', minN: 5, late: 45, pat: 0.9, tip: 0.1, favs: ['choysum', 'wonton', 'congee'],
     pal: { h: '#2A1C18', s: '#F0C8A4', t: '#8FCBC0', p: '#7DB8AE', k: '#F2F2F2', st: 'bun' },
     hi: [d => `${d}，做完十二个钟，饿到震`, d => `${d}. Twelve-hour shift, I’m starving`],
     quirk: ['下了夜班才来，要到晚上后半段才见得到她。', 'Comes after her shift, so you only see her late in the night.'],
     story: { 3: ['Kelly 在附近医院上夜班，下班已经很晚了。', 'Kelly works nights at the hospital nearby and finishes very late.'],
       6: ['她提醒你：烫伤要马上冲冷水，不要涂豉油。', 'She reminded you: run a burn under cold water, never put soy sauce on it.'],
       10: ['她整个病房的同事都知道下班去哪里吃宵夜了。', 'Her whole ward now knows where to eat after a shift.'] } },
-  li: { zh: '北方来的李先生', en: 'Mr Li from up north', lang: 'pu', minN: 5, pat: 1, tip: 0.08, favs: ['bzf', 'gulou', 'beefho'],
+  li: { zh: '北方来的李先生', en: 'Mr Li from up north', fsw: 'shuangpi', lang: 'pu', minN: 5, pat: 1, tip: 0.08, favs: ['bzf', 'gulou', 'beefho'],
     pal: { h: '#16161A', s: '#EFCDAE', t: '#5A6E8C', p: '#2E2E36', k: '#1E1E22', st: 'short', gl: true },
     hi: [d => `${d}，我们那边吃不到这个！`, d => `${d}! You can’t get this back home!`],
     quirk: ['讲普通话，什么都想试一试。', 'Speaks Mandarin and wants to try everything.'],
     story: { 3: ['李先生来香港做生意，一个人住酒店，每晚都下来吃饭。', 'Mr Li is in town on business, alone in a hotel, and comes down to eat every night.'],
       6: ['他学会了说“唔该”，说得很地道。', 'He learned to say “m goi”, and says it perfectly.'],
       10: ['他回去之前订了一大袋腊味，说要带回去给家人尝尝。', 'Before flying home he ordered a big bag of cured meats for his family to try.'] } },
-  tom: { zh: '老外Tom', en: 'Tom the expat', lang: 'en', minN: 6, pat: 1, tip: 0, favs: ['gulou', 'squid', 'beefho'],
+  tom: { zh: '老外Tom', en: 'Tom the expat', fsw: 'mango', lang: 'en', minN: 6, pat: 1, tip: 0, favs: ['gulou', 'squid', 'beefho'],
     pal: { h: '#C9A15A', s: '#F3D3BC', t: '#4E7F5B', p: '#3A3D4A', k: '#1E1E22', st: 'short' },
     hi: [d => `${d}，唔该晒！`, d => `${d}, m goi saai!`],
     quirk: ['在香港住了十年，看得懂中文菜牌，不用对照片。', 'Has lived here ten years and reads the Chinese menu, so no photo game.'],
@@ -713,16 +735,149 @@ function dexGuess(v) {
   return o;
 }
 const EVENTS = {
-  typhoon: { zh: '打风夜', en: 'Typhoon night', d: ['挂了三号风球。客人少一点，但都肯等，也肯多给点钱。', 'Typhoon signal 3 is up. Fewer guests, but they wait longer and pay a little more.'], flow: 1.45, pat: 1.3, pay: 1.15 },
-  moon: { zh: '中秋夜', en: 'Mid-Autumn night', d: ['人人吃完饭都想加碗糖水，心情好，小费也多一点。', 'Everyone wants a dessert tonight, and happy guests tip more.'], sweet: 0.8, tip: 0.08, ok: () => Object.keys(SWEETS).some(k => S.learned.includes(k) && S.types.includes(SWEETS[k].type || 'sweet')) },
-  match: { zh: '球赛夜', en: 'Football night', d: ['今晚有大球赛，人人点啤酒，下半场人更多。', 'Big match tonight: everyone wants beer, and it gets busier in the second half.'], beer: 0.6, late: 0.72 },
-  tour: { zh: '旅行团夜', en: 'Tour group night', d: ['来了旅行团，今晚外国游客特别多。', 'A tour group is in town: lots more tourists tonight.'], tour: 3, ok: () => (S.nightCount || 1) >= 5 },
-  tv: { zh: '电视台来拍', en: 'TV crew night', d: ['电视台来拍兴记，今晚人特别多，游客也多，人人心情好、小费多。', 'A TV crew is filming Hing Kee tonight: a big crowd, lots of tourists, and generous tips.'], flow: 0.7, tour: 2, tip: 0.06, ok: () => false },
+  typhoon: { zh: '打风夜', en: 'Typhoon night', d: ['先挂三号风球：客人少一点，但肯等、肯多给钱。半夜会改挂八号：帆布棚要马上收，露天的台不再收客。', 'Signal 3 at first: fewer guests, but patient and generous. Around midnight signal 8 goes up: take the canopy down at once, and the open-air tables close.'], flow: 1.45, pat: 1.3, pay: 1.15, ok: () => (S.nightCount || 1) >= 4 },
+  rain: { zh: '落雨夜', en: 'Rainy night', d: ['落大雨。露天的台坐不了人，只剩撑着大伞的两张台。有帆布棚，前面的台照样做生意；有冷气厅，横街大台也照坐。', 'Heavy rain. Open-air tables can’t take guests, except the two under big umbrellas. A canopy keeps every front table open, and an A/C room keeps the big tables open.'], flow: 1.15, pat: 1.15, ok: () => (S.nightCount || 1) >= 3 },
+  moon: { zh: '中秋夜', en: 'Mid-Autumn night', d: ['街坊一家大细出来赏月，吃完饭都想加碗糖水，心情好小费也多。挂了灯笼会多些一家人来。', 'Families are out under the full moon. After dinner nearly everyone wants a dessert, and happy guests tip more. Lanterns bring more families.'], sweet: 0.8, tip: 0.08, ok: () => Object.keys(SWEETS).some(k => S.learned.includes(k) && S.types.includes(SWEETS[k].type || 'sweet')) },
+  match: { zh: '球赛夜', en: 'Football night', d: ['今晚有大球赛。每次入波，几台客会即刻加啤酒；半场休息一大班球迷涌过来。有电视、投影幕或大屏幕，球迷更多。', 'Big match tonight. Every goal, a few tables want another beer at once, and half time brings a wave of fans. A TV, projector or big screen draws more of them.'], beer: 0.6 },
+  tour: { zh: '旅行团夜', en: 'Tour group night', d: ['导游会带一团客来，点好套餐，要在时限内上齐。做得好，导游以后常带团来。今晚散客里游客也多。', 'A guide brings a tour group with a set menu that must all arrive in time. Do it and the guide keeps bringing groups. More tourists walk in too.'], tour: 3, ok: () => (S.nightCount || 1) >= 5 },
+  tv: { zh: '电视台来拍', en: 'TV crew night', d: ['电视台来拍兴记。先揀一道镬炒招牌菜：主持人会点它，镜头前要你亲手炒。炒得好名声大升，招牌菜挂上霓虹灯；炒砸了就在电视上丢脸。', 'A TV crew is filming Hing Kee. Pick a wok dish as your signature: the host orders it, and you cook it yourself on camera. Nail it for a big boost and a neon sign for that dish; botch it and it airs.'], flow: 0.7, tour: 2, tip: 0.06, ok: () => false },
 };
 const evv = (k, d) => (S.event && EVENTS[S.event] && EVENTS[S.event][k] != null) ? EVENTS[S.event][k] : d;
+/* Things bought for the stall that change some nights: a canopy for the rain, screens for football nights,
+   lanterns for Mid-Autumn, and an air-conditioned room that turns the side street into an indoor hall. */
+const PROPS = {
+  canopy: { zh: '帆布棚', en: 'Canvas canopy', cost: 600, minN: 3, desc: ['落雨夜前面的台照样坐得人。打风挂八号要记得收棚。', 'Front tables stay open on rainy nights. Take it down when signal 8 goes up.'] },
+  screen1: { zh: '电视机', en: 'TV set', cost: 300, minN: 4, desc: ['球赛夜多些球迷来，入波时啤酒卖得多。', 'More fans on football nights, and more beer when a goal goes in.'] },
+  screen2: { zh: '投影幕', en: 'Projector screen', cost: 900, minN: 4, need: 'screen1', desc: ['换成投影幕，球赛夜球迷更多。', 'A projector screen: even more fans on football nights.'] },
+  screen3: { zh: '大屏幕', en: 'Big screen', cost: 2000, minN: 4, need: 'screen2', shop: 2, desc: ['整条街都看得到的大屏幕，球赛夜坐爆。', 'A big screen the whole street can see: football nights fill up.'] },
+  lantern: { zh: '中秋灯笼', en: 'Lanterns', cost: 250, minN: 4, desc: ['中秋夜一家大细多些来，糖水也卖得多。', 'More families on Mid-Autumn night, and more desserts sold.'] },
+  hall: { zh: '冷气厅', en: 'A/C room', cost: 2500, minN: 1, shop: 2, back: true, desc: ['横街改成有冷气的室内厅：落雨打风照样坐满，大台每单贵一成。', 'The side street becomes an air-conditioned room: open in any weather, and big tables pay 10% more.'] },
+};
+const PROP_ORDER = ['canopy', 'screen1', 'screen2', 'screen3', 'lantern', 'hall'];
+const hasProp = k => k.startsWith('screen') ? ((S.props && S.props.screen) || 0) >= +k.slice(6) : !!(S.props && S.props[k]);
+function propState(k) { const p = PROPS[k]; if (hasProp(k)) return 'have'; if ((S.nightCount || 1) < p.minN || (p.need && !hasProp(p.need))) return 'later'; if (p.shop && S.shop < p.shop) return T('needShop'); if (p.back && !hasBack()) return ZE('要先有横街大台', 'needs the side-street tables'); return S.cash < p.cost ? T('needCash') : ''; }
+const propsOwned = () => PROP_ORDER.filter(k => hasProp(k) && !(k.startsWith('screen') && hasProp('screen' + (+k.slice(6) + 1)))).map(k => PROPS[k][LANG]);
+// weather: rain closes the open-air tables; a canopy covers the front, the A/C room covers the big tables
+const wet = () => S.event === 'rain' || (S.event === 'typhoon' && !!S.sig8);
+const canopyUp = () => hasProp('canopy') && !S.canopyDown;
+const hallOn = () => hasProp('hall');
+function tableCovered(i) { const t = L.tables[i]; if (!t) return false; return t.big ? hallOn() : (i < 2 || canopyUp()); }
+const tableOpen = i => !wet() || tableCovered(i);
+function weatherUpdate(dt) {
+  if (S.event === 'typhoon' && !S.sig8 && S.t >= NIGHT_MIN * 0.5) {
+    S.sig8 = true; sfx('warn'); toast(ZE('改挂八号风球！露天的台不再收客', 'Signal 8 is up! Open-air tables close'), 'bad');
+    if (canopyUp()) S.canopyT = 15;
+  }
+  if (S.canopyT > 0) { S.canopyT -= dt; if (S.canopyT <= 0 && canopyUp()) { S.canopyT = 0; S.canopyDown = true; S.canopyTorn = true; S.cash -= 200; S.stats.cost += 200;
+    S.stats.comments.push(ZE('帆布棚被风吹烂了，修好花了 $200。', 'The wind tore the canopy: $200 to fix.')); toast(ZE('帆布棚被风吹烂了！修理 −$200', 'The canopy tore! Repair −$200'), 'bad'); } }
+}
+function canopyTap() { S.canopyDown = true; S.canopyT = 0; sfx('swish'); toast(ZE('收好帆布棚了', 'Canopy is down')); }
+/* Each event night has a goal, shown before opening, counted in a chip under the top bar, and settled on the ledger. */
+const EV_GOAL = {
+  rain: { k: 'pay', n: () => 8, chip: ['招呼', 'Served'], txt: n => ZE(`雨中照样招呼好 ${n} 台客`, `Serve ${n} parties in the rain`), rew: ['街坊话落雨都开档，够义气（名声 +0.05）', 'Neighbours remember you opened in the rain (+0.05 fame)'], give: () => { S.rep = clamp(S.rep + 0.05, 0, 5); } },
+  typhoon: { k: 'pay', n: () => 6, chip: ['招呼', 'Served'], txt: n => ZE(`打风都开档，招呼好 ${n} 台客`, `Stay open and serve ${n} parties`), rew: ['熟客塞个利是 $150', 'Regulars slip you a red packet: $150'], give: () => { S.cash += 150; } },
+  match: { k: 'beer', n: () => Math.round(Math.max(6, L.tables.length * 1.2)) + 2 * ((S.props && S.props.screen) || 0), chip: ['啤酒', 'Beer'], txt: n => ZE(`卖出 ${n} 枝啤酒`, `Sell ${n} beers`), rew: ['啤酒行送 $150', 'The beer supplier sends $150'], give: () => { S.cash += 150; } },
+  moon: { k: 'sweet', n: () => 6 + (hasProp('lantern') ? 3 : 0), chip: ['糖水', 'Desserts'], txt: n => ZE(`卖出 ${n} 碗糖水`, `Sell ${n} desserts`), rew: ['街坊送来一盒月饼（名声 +0.1）', 'Neighbours bring a box of mooncakes (+0.1 fame)'], give: () => { S.rep = clamp(S.rep + 0.1, 0, 5); } },
+  tour: { k: 'tour', n: () => 1, chip: ['旅行团', 'Tour'], txt: () => ZE('旅行团的套餐在时限内上齐', 'Get the tour group’s set menu out in time'), rew: ['导游以后常带团来，外加小费 $120', 'The guide keeps bringing groups, plus a $120 tip'], give: () => { S.cash += 120; S.fame = Object.assign({ tv: 0, guide: false }, S.fame, { tour: true }); } },
+  tv: { k: 'host', n: () => 1, chip: ['主持人', 'Host'], txt: () => ZE('镜头前亲手炒好招牌菜（两星或以上）', 'Cook the signature dish on camera (two stars or better)'), rew: ['招牌菜挂上霓虹灯，以后多人点', 'A neon sign for the dish, and more people order it'], give: () => { if (S.sig) { S.fame = Object.assign({ tv: 0, guide: false }, S.fame, { sign: S.sig }); bgF = null; } } },
+};
+function evStart() { const gd = EV_GOAL[S.event]; S.evGoal = gd ? { prog: 0, n: gd.n(), met: false } : null; if (S.event === 'tv' && !(S.sig && S.menu.includes(S.sig))) S.sig = sigChoices()[0] || null; }
+function evProg(k, d = 1) {
+  const gd = EV_GOAL[S.event], eg = S.evGoal; if (!gd || !eg || gd.k !== k) return;
+  eg.prog += d; if (!eg.met && eg.prog >= eg.n) { eg.met = true; sfx('five'); toast(ZE('今晚目标达成！', 'Tonight’s goal done!')); }
+}
+function evFinish() {
+  const gd = EV_GOAL[S.event], eg = S.evGoal; S.evRes = null; if (!gd || !eg) return;
+  const i = LANG === 'zh' ? 0 : 1; if (eg.met) gd.give();
+  S.evRes = `${EVENTS[S.event][LANG]}${ZE('：', ': ')}${gd.txt(eg.n)} ${eg.met ? ZE('—— 做到了！', '— done! ') + gd.rew[i] : ZE(`—— 差一点（${Math.min(eg.prog, eg.n)}/${eg.n}）`, `— not quite (${Math.min(eg.prog, eg.n)}/${eg.n})`)}`;
+}
+const sigChoices = () => S.menu.filter(k => DISHES[k] && DISHES[k].st === 'wok');
+function evFlow() {
+  if (S.event === 'match') { const ht = S.t > NIGHT_MIN * 0.42 && S.t < NIGHT_MIN * 0.55; return (ht ? 0.5 : S.t >= NIGHT_MIN * 0.55 ? 0.78 : 1) * [1, 0.88, 0.78, 0.68][(S.props && S.props.screen) || 0]; }
+  if (S.event === 'moon' && hasProp('lantern')) return 0.88;
+  return evv('flow', 1);
+}
+function drinkPrice(c) { return Math.round(DRINKS[c.drink].price * SHOPS[S.shop].mult * (c.big || (c.n || 1) >= 3 ? 2 : 1)); }
+function onDrink(c) { if (!c || !c.drink) return; if (c.drink === 'beer') evProg('beer'); if (DRINKS[c.drink].sweet) { evProg('sweet'); sweetServed(c); } }
+/* 糖水 after the meal. A guest who has finished may ask for a dessert before the bill (a party more often, a sweet tooth always,
+   everyone on Mid-Autumn night). It is extra money with no risk: if it never comes they just pay and go; if it comes fast they tip. */
+function sweetMenu(all) { return Object.keys(SWEETS).filter(k => S.learned.includes(k) && S.types.includes(SWEETS[k].type || 'sweet') && (all || skAvail(k))); }
+const SWEET_TIP_S = 8;
+function sweetAsk(c) {
+  if (c.sweetAsked) return false; c.sweetAsked = true;
+  if (c.hai || c.vip || c.host) return false;
+  if (c.drink && !c.drinkServed && !c.goalBeer) return false;   // still waiting for a drink: not in the mood
+  const menu = sweetMenu(); if (!menu.length) return false;
+  const chance = c.sweetTooth ? 1 : S.event === 'moon' ? 0.8 : (c.big || (c.n || 1) >= 3) ? 0.5 : 0.3;
+  if (Math.random() >= chance) return false;
+  if (c.drink && c.drinkServed) c.paidDrinks = (c.paidDrinks || 0) + drinkPrice(c);
+  const fav = c.reg && REGS[c.reg].fsw;
+  c.drink = fav && menu.includes(fav) ? fav : menu[Math.floor(Math.random() * menu.length)];
+  c.drinkServed = false; c.goalBeer = false; c.afterSweet = true; c.sweetT0 = S.real; c.eatT = 14;
+  c.sayMsg = ZE('埋单前嚟碗糖水！', 'A dessert before the bill!'); c.sayT = 2.4; sfx('tap');
+  return true;
+}
+function sweetServed(c) {
+  if (!c.afterSweet || c.sweetDone) return; c.sweetDone = true;
+  c.eatT = Math.min(c.eatT, 3);
+  const p = drinkPrice(c); S.stats.sweet = (S.stats.sweet || 0) + 1; S.stats.sweetInc = (S.stats.sweetInc || 0) + p;
+  const t = L.tables[c.table];
+  if (S.real - c.sweetT0 <= SWEET_TIP_S) { const tip = Math.max(2, Math.round(p * 0.3)); c.pay += tip; S.stats.sweetInc += tip; if (t) floatFx(t.x, t.y - 46, ZE('快！小费 +$', 'Quick! Tip +$') + tip, '#FFE45A'); }
+  if (c.reg && REGS[c.reg].fsw === c.drink) { S.regs = S.regs || {}; S.regs[c.reg] = (S.regs[c.reg] || 0) + 1; if (t) floatFx(t.x, t.y - 54, ZE('心水糖水！熟客 +1', 'Favourite dessert! Regular +1'), '#BDF5C8'); }
+}
+function goalScored() {
+  S.goalN = (S.goalN || 0) + 1; S.goalFx = 2.5; sfx('clap'); toast(ZE('入波！！成条街欢呼', 'GOAL! The whole street cheers'));
+  const cs = S.customers.filter(c => (c.state === 'ordered' || c.state === 'eating') && !c.hai && !c.vip && !c.host && !c.tour && !(c.goalBeer && !c.drinkServed)).sort(() => Math.random() - 0.5).slice(0, 2 + (((S.props && S.props.screen) || 0) >= 2 ? 1 : 0));
+  cs.forEach(c => { if (c.drink && c.drinkServed) c.paidDrinks = (c.paidDrinks || 0) + drinkPrice(c);
+    c.drink = 'beer'; c.drinkServed = false; c.goalBeer = true; if (c.state === 'eating') c.eatT = Math.max(c.eatT, 9); c.sayMsg = ZE('入波！加支啤酒！', 'Goal! Another beer!'); c.sayT = 2.4; });
+}
+function evUpdate(dt) {
+  if (S.goalFx > 0) S.goalFx -= dt;
+  if (S.event === 'match') {
+    if (!S.goalTs) S.goalTs = [0.2, 0.5, 0.8].map(f => (f + rnd(-0.07, 0.07)) * NIGHT_MIN);
+    while (S.goalTs.length && S.t >= S.goalTs[0]) { S.goalTs.shift(); goalScored(); }
+    if (!S.halfT && S.t >= NIGHT_MIN * 0.42) { S.halfT = 1; toast(ZE('半场休息！一大班球迷涌过来', 'Half time! A wave of fans arrives')); S.spawnAt = Math.min(S.spawnAt, S.real + 0.5); }
+    if (S.halfT === 1 && S.t >= NIGHT_MIN * 0.55) { S.halfT = 2; toast(ZE('下半场开波', 'Second half kicks off')); }
+  }
+  if (S.t < LAST_ARRIVAL) {
+    if (S.event === 'tv' && !S.hostCame && S.t >= NIGHT_MIN * 0.28 && spawnSpecial('host')) S.hostCame = true;
+    if (S.event === 'tour' && !S.tourCame && S.t >= NIGHT_MIN * 0.3 && spawnSpecial('tour')) S.tourCame = true;
+  }
+}
+function tourSet(n) {
+  const f = FAMOUS.filter(k => S.menu.includes(k)), rest = S.menu.filter(k => !f.includes(k)).sort(() => Math.random() - 0.5);
+  return [...f.sort(() => Math.random() - 0.5), ...rest].slice(0, Math.min(n, S.menu.length));
+}
+// the TV host and the tour group come at a set time and take the first free table that fits
+function spawnSpecial(kind) {
+  if ((S.spTry || 0) > S.real) return false; S.spTry = S.real + 1.5;
+  let table = -1, big = false;
+  if (kind === 'tour' && hasBack()) { table = tableFor(true); big = table >= 0; }
+  if (table < 0) table = freeTable(true);
+  if (table < 0) return false;
+  const t = L.tables[table], n = kind === 'host' ? 1 : big ? 8 : 4, pal = Math.floor(Math.random() * PALS.length);
+  const pals = n > 1 ? Array.from({ length: n }, (_, k) => (pal + k * 2 + (k > 2 ? 1 : 0)) % PALS.length) : null;
+  if (!spawn(false, { table, x: entryX(), y: t.y - 4, pal, lang: 'yue', n, pals })) return false;
+  const c = S.customers[S.customers.length - 1]; c.vip = null; c.reg = null; c.fat = false; c.roast = null; c.lang = 'yue'; c.drink = null;
+  if (kind === 'host') { c.host = true; c.multi = false; c.n = 1; delete c.dishes; delete c.done; delete c.tks; c.pals = null; c.dish = S.sig && S.menu.includes(S.sig) ? S.sig : (sigChoices()[0] || c.dish);
+    toast(ZE('主持人到了，镜头开始拍！', 'The host is here, cameras rolling!')); }
+  else { const set = tourSet(big ? 4 : 3); c.tour = true; c.multi = true; c.n = n; c.pals = pals; c.dishes = set; c.done = set.map(() => false); c.dish = set[0]; c.tks = [];
+    toast(ZE(`旅行团到了：${n} 位，点套餐`, `The tour group is here: ${n} people, set menu`)); }
+  sfx('gong'); return true;
+}
+function hostServe(c, it, q) {
+  const tt = L.tables[c.table];
+  if (it.by === 'cook') q = 1;
+  const d = q === 3 && it.hei ? 0.35 : q === 3 ? 0.2 : q === 2 ? 0.03 : -0.3;
+  S.rep = clamp(S.rep + d, 0, 5); S.hostQ = q; if (q >= 2) evProg('host');
+  if (tt) floatFx(tt.x, tt.y - 60, d > 0 ? ZE(`名声 +${d}`, `Fame +${d}`) : ZE('镜头前丢脸', 'Shame on air'), d > 0 ? '#FFD25A' : '#FF8A7A');
+  if (q >= 2) sfx('five'); else sfx('fail');
+  const line = it.by === 'cook' ? ZE('呢碟唔系老板亲手炒嘅喎……', 'This isn’t the boss’s own cooking…') : q === 3 && it.hei ? ZE('镬气十足！呢个就系香港味道！', 'Proper wok hei! This is the taste of Hong Kong!') : q === 3 ? ZE('好食！观众记得嚟试！', 'Delicious! Viewers, come try it!') : q === 2 ? ZE('都几好，不过可以再好啲。', 'Pretty good, could be better.') : ZE('呃……我哋落个广告先。', 'Er… let’s go to an ad break.');
+  return `${ZE('主持人：', 'Host: ')}${line}`;
+}
 function rollEvent() {
-  if ((S.nightCount || 1) < 4 || Math.random() > 0.35) return null;
-  const ks = Object.keys(EVENTS).filter(k => k !== S.lastEvent && (!EVENTS[k].ok || EVENTS[k].ok()));
+  if ((S.nightCount || 1) < 3 || Math.random() > 0.35) return null;
+  const ks = Object.keys(EVENTS).filter(k => k !== S.lastEvent && (k === 'rain' || (S.nightCount || 1) >= 4) && (!EVENTS[k].ok || EVENTS[k].ok()));
   return ks.length ? ks[Math.floor(Math.random() * ks.length)] : null;
 }
 function freshNight() {
@@ -731,16 +886,16 @@ function freshNight() {
     nextId: 1, spawnAt: 1.2, firstServed: false, haiCame: false,
     wok: { dish: null, ticket: null, step: 0, phase: 'idle', prog: 0, t: 0, burn: 0, burnCount: 0, hei: 0, weak: 0, tosses: 0, flags: [], fryQ: [], lastToss: -9, tossAnim: -9 },
     fire: 0, heat: 0,
-    steam: [null, null, null, null], clay: [null, null, null, null], pot: { seasoned: false, slots: [null, null, null, null] },
-    stats: { income: 0, cost: 0, waste: 0, served: 0, walked: 0, qSum: 0, skill: 0, comments: [] },
-    selTicket: null, ended: false, wt: null, wts: [], ht: 1, hts: {}, cks: [],
+    steam: [null, null, null, null], clay: [null, null, null, null], pot: { seasoned: false, slots: [null, null, null, null] }, jook: [null, null],
+    stats: { income: 0, cost: 0, waste: 0, served: 0, walked: 0, qSum: 0, skill: 0, sweet: 0, sweetInc: 0, comments: [] },
+    selTicket: null, ended: false, wt: null, wts: [], ht: 1, hts: {}, hp: {}, cks: [],
     sk: { slots: [null, null, null], by: [null, null, null], stock: { sesame: 2, shuangpi: 2, ginger: 2 } },
     ro: { init: false, stock: {}, q: [], tk: [], out: [], cur: null, aide: null, bye: [], nextQ: 5, n: 0 },
-    queue: [], qFullT: 0, vipN: 0, regTonight: [], regMet: [],
+    queue: [], qFullT: 0, vipN: 0, regTonight: [], regMet: [], sig8: false, canopyDown: false, canopyT: 0, canopyTorn: false, evGoal: null, evRes: null, goalTs: null, goalN: 0, goalFx: 0, halfT: 0, hostCame: false, tourCame: false, hostQ: null, spTry: 0,
   };
 }
 function newGame() {
-  S = Object.assign({ phase: 'title', paused: false, week: 1, night: 1, cash: 150, rep: 3, skill: 0, lv: {}, tables: 2, staff: { waiter: 0, cook: 0 }, slv: { waiter: 1, cook: 1 }, aides: { cung: 0, fan: 0, chan: 0, tim: 0, kwong: 0 }, ups: { picmenu: false, waiterEn: false, waiterPu: false }, seen: {}, regs: {}, dex: false, fame: { tv: 0, guide: false }, event: null, lastEvent: null, weekNet: 0, menu: MENU_DEFAULT.slice(), hai: 0, hints: true, scene: 'front', cam: W, camTo: W, camY: 0, camYTo: 0, short: 0, nightCount: 1, shop: 1, learned: START_LEARNED.slice(), types: ['wok', 'noodle'], endless: false, upMsg: '' }, freshNight());
+  S = Object.assign({ phase: 'title', paused: false, week: 1, night: 1, cash: 150, rep: 3, skill: 0, lv: {}, tables: 2, staff: { waiter: 0, cook: 0 }, slv: { waiter: 1, cook: 1 }, aides: { cung: 0, fan: 0, chan: 0, tim: 0, kwong: 0 }, stat: {}, ups: { picmenu: false, waiterEn: false, waiterPu: false }, props: { canopy: false, screen: 0, lantern: false, hall: false }, seen: {}, regs: {}, dex: false, fame: { tv: 0, guide: false }, event: null, lastEvent: null, weekNet: 0, menu: MENU_DEFAULT.slice(), hai: 0, hints: true, scene: 'front', cam: W, camTo: W, camY: 0, camYTo: 0, short: 0, nightCount: 1, shop: 1, learned: START_LEARNED.slice(), types: ['wok', 'noodle'], endless: false, upMsg: '' }, freshNight());
 }
 newGame();
 
@@ -1109,7 +1264,7 @@ function drawFood(kind, x, y, sc = 1, seed = 1) {
 const L = {
   pause: { x: 160, y: 0, w: 20, h: 18 },
   ticket: i => ({ x: 4 + i * 29, y: 40, w: 27, h: 31 }),
-  potSlot: i => ({ x: 8 + i * 26, y: 100, w: 26, h: 50 }), jar: { x: 61, y: 124, w: 13, h: 26 },
+  potSlot: i => ({ x: 6 + i * 22, y: 100, w: 22, h: 50 }), jar: { x: 32, y: 74, w: 15, h: 24 }, jook: { x: 51, y: 100, w: 26, h: 50 },
   clay: i => ({ x: 77 + i * 25, y: 110, w: 24, h: 40 }),
   steam: i => ({ x: 130, y: 90 + i * 20, w: 46, h: 20 }),
   bowl: i => ({ x: 112 + (i % 2) * 33, y: 170 + Math.floor(i / 2) * 37, w: 31, h: 34 }),
@@ -1366,7 +1521,7 @@ function audioTick() {
   const fl = on ? (S.fire / 3) * 0.16 * inK : 0;
   const food = S.wok.dish && S.wok.phase !== 'idle' ? 1 : 0;
   const sz = on ? food * (0.04 + S.heat * 0.12) * inK : 0;
-  const nSteam = on ? S.steam.filter(Boolean).length : 0, nPot = on ? S.pot.slots.filter(Boolean).length : 0, nClay = on ? S.clay.filter(Boolean).length : 0;
+  const nSteam = on ? S.steam.filter(Boolean).length : 0, nPot = on ? S.pot.slots.filter(Boolean).length + S.jook.filter(Boolean).length : 0, nClay = on ? S.clay.filter(Boolean).length : 0;
   const diners = on ? S.customers.filter(c => ['seated', 'ordered', 'eating'].includes(c.state)).reduce((a, c) => a + Math.min(c.n || 1, 6), 0) : 0;
   try {
     flameGain.gain.setTargetAtTime(fl, now, 0.08);
@@ -1419,25 +1574,28 @@ const passMax = () => (S && S.shop >= 3 ? 5 : 4), handsMax = () => (S && S.shop 
 const staffN = k => { const v = S.staff && S.staff[k]; return v === true ? 1 : (+v || 0); };
 const slvOf = k => clamp(Math.round(+(S.slv && S.slv[k]) || 1), 1, TRAIN_MAX);
 const aideLv = h => clamp(Math.round(+(S.aides && S.aides[h]) || 0), 0, TRAIN_MAX);
+const statLv = (who, k) => clamp(Math.round(+(S.stat && S.stat[who] && S.stat[who][k]) || 1), 1, TRAIN_MAX);
+const statCostOf = who => STAT_COST[who === 'waiter' || who === 'cook' ? who : 'aide'];
+const statHired = who => (who === 'waiter' || who === 'cook' ? staffN(who) : aideLv(who)) > 0;
+const wageMult = who => { const ks = STAT_KEYS[who]; return 1 + 0.25 * ks.reduce((a, k) => a + statLv(who, k) - 1, 0) / ks.length; };
+const statOpen = who => statHired(who) && STAT_KEYS[who].some(k => statLv(who, k) < TRAIN_MAX && S.cash >= statCostOf(who)[statLv(who, k) + 1]);
 const hasSK = () => S.types.includes('sweetk');
-const staffWage = () => Object.keys(STAFF).reduce((a, k) => a + Math.round(staffN(k) * STAFF[k].wage * TRAIN_WAGE[slvOf(k)]), 0) + AIDE_ORDER.reduce((a, h) => a + (aideLv(h) ? Math.round(AIDES[h].wage * TRAIN_WAGE[aideLv(h)]) : 0), 0);
+const staffWage = () => Object.keys(STAFF).reduce((a, k) => a + Math.round(staffN(k) * STAFF[k].wage * wageMult(k)), 0) + AIDE_ORDER.reduce((a, h) => a + (aideLv(h) ? Math.round(AIDES[h].wage * wageMult(h)) : 0), 0);
 function wants(c, dish) { if (c.state !== 'ordered') return false; return c.multi ? c.dishes.some((d, j) => d === dish && !c.done[j]) : c.dish === dish; }
 setTables(2);
 function freeTable(smallOnly) {
   const busy = new Set(S.customers.filter(c => c.state !== 'gone').map(c => c.table));
-  const free = L.tables.map((_, i) => i).filter(i => !busy.has(i) && !(S.coins && S.coins[i]) && !(smallOnly && L.tables[i].big));
+  const free = L.tables.map((_, i) => i).filter(i => !busy.has(i) && !(S.coins && S.coins[i]) && !(smallOnly && L.tables[i].big) && tableOpen(i));
   return free.length ? free[Math.floor(Math.random() * free.length)] : -1;
 }
 function pickDish() {
-  const opts = S.menu.map(k => [k, DISHES[k].w]); const tot = opts.reduce((a, b) => a + b[1], 0); let r = Math.random() * tot;
+  const opts = S.menu.map(k => [k, DISHES[k].w * (S.fame && S.fame.sign === k ? 2 : 1)]); const tot = opts.reduce((a, b) => a + b[1], 0); let r = Math.random() * tot;
   for (const [k, w] of opts) { if ((r -= w) <= 0) return k; } return opts[0][0];
 }
 // a dessert or a drink. Desserts from the dessert kitchen count even before the fridge desserts are open.
 // A party at a big table (or the big eater) always wants something, and often a dessert to finish.
 function pickExtra(party) {
-  const sw = Object.keys(SWEETS).filter(k => S.learned.includes(k) && S.types.includes(SWEETS[k].type || 'sweet'));
   if (S.event === 'match' && Math.random() < EVENTS.match.beer) return 'beer';
-  if (sw.length && Math.random() < Math.max(party ? 0.55 : 0.42, evv('sweet', 0))) return sw[Math.floor(Math.random() * sw.length)];
   return party || Math.random() < 0.38 ? (Math.random() < 0.55 ? 'tea' : 'beer') : null;
 }
 /* Visitors. Some guests speak Mandarin, and tourists (in straw hats) speak English and can't read the board:
@@ -1454,7 +1612,7 @@ const hasUp = k => !!(S.ups && (S.ups[k] || (k === 'picmenu' && S.ups.waiterEn))
 function pickLang() {
   if ((S.week === 1 && S.night === 1) || (S.nightCount || 1) < 3) return 'yue';
   const m = LANG_MIX[S.shop] || LANG_MIX[1], r = Math.random();
-  const tm = (S.nightCount || 1) >= 5 ? m[1] * evv('tour', 1) : 0;
+  const tm = (S.nightCount || 1) >= 5 ? m[1] * evv('tour', 1) * (S.fame && S.fame.tour ? 1.4 : 1) : 0;
   if (r < tm) return 'en';
   return r < m[0] + tm ? 'pu' : 'yue';
 }
@@ -1530,7 +1688,7 @@ function vipTap(c, k) {
   c.patMax = c.pat = c.pat * 1.3; c.sayMsg = T('vipOrder'); c.sayT = 2; S.stats.vipIn = (S.stats.vipIn || 0) + 1;
 }
 // a plate on its way to a guest: the boss's guests only want what the boss cooked
-const takes = (c, it) => wants(c, it.dish) && !(c.vip && it.by === 'cook');
+const takes = (c, it) => wants(c, it.dish) && !((c.vip || c.host) && it.by === 'cook');
 function vipServe(c, it, q) {
   const tt = L.tables[c.table], k = c.vip, base = c.pay;
   if (it.by === 'cook') q = 1;
@@ -1557,7 +1715,7 @@ function regSetup(c, k) {
   const f = r.favs.filter(d => S.menu.includes(d));
   if (f.length && Math.random() < 0.75) { c.dish = f[0]; c.favHit = true; }
   if (r.beer) c.drink = 'beer';
-  else if (r.sweet) { const sw = Object.keys(SWEETS).filter(x => S.learned.includes(x) && S.types.includes(SWEETS[x].type || 'sweet')); c.drink = sw.length ? sw[Math.floor(Math.random() * sw.length)] : 'tea'; }
+  else if (r.sweet) { if (sweetMenu(true).length) c.sweetTooth = true; else c.drink = 'tea'; }
 }
 const regHi = c => REGS[c.reg].hi[LANG === 'zh' ? 0 : 1](dn(c.dish));
 // a regular's plate: their tip and quirks, a visit counted, and a gift at 3, 6 and 10 visits
@@ -1585,6 +1743,7 @@ const palOf = o => o.hai ? HAI_PAL : o.reg && REGS[o.reg] ? REGS[o.reg].pal : PA
 function partySize() {
   if (S.week === 1 && S.night === 1) return 1;
   const nc = S.nightCount || 1, r = Math.random();
+  if (S.event === 'moon' && hasProp('lantern') && nc >= 3) return r < 0.15 ? 2 : r < 0.55 ? 3 : 4;
   if (nc <= 2) return r < 0.7 ? 1 : 2;
   if (nc <= 4) return r < 0.35 ? 1 : r < 0.8 ? 2 : r < 0.95 ? 3 : 4;
   return r < 0.25 ? 1 : r < 0.65 ? 2 : r < 0.85 ? 3 : 4;
@@ -1639,7 +1798,7 @@ function qBox(i) { return { x: Q_X(i) - 7.5, y: Q_Y - 32, w: 15, h: 35 }; }
 const qLine = () => S.queue.filter(q => !q.gone);
 function tableFor(big) {
   const busy = new Set(S.customers.filter(c => c.state !== 'gone').map(c => c.table));
-  const free = L.tables.map((_, i) => i).filter(i => !busy.has(i) && !(S.coins && S.coins[i]) && !!L.tables[i].big === !!big);
+  const free = L.tables.map((_, i) => i).filter(i => !busy.has(i) && !(S.coins && S.coins[i]) && !!L.tables[i].big === !!big && tableOpen(i));
   return free.length ? free[Math.floor(Math.random() * free.length)] : -1;
 }
 function qHead() { const h = qLine()[0]; return h && h.here ? h : null; }
@@ -1648,7 +1807,7 @@ function qPick() { return qLine().find(q => q.here && tableFor(q.big) >= 0) || n
 function qSeatable() { return !!qPick(); }
 function qJoin() {
   if (qLine().length >= Q_MAX) { if (S.t - (S.qFullT || -99) > 20) { S.qFullT = S.t; toast(T('qFull')); } S.stats.walked++; S.rep = clamp(S.rep - 0.03, 0, 5); return true; }
-  const bigs = L.tables.filter(t => t.big).length, big = bigs > 0 && Math.random() < bigs / L.tables.length;
+  const bigs = L.tables.filter((t, i) => t.big && tableOpen(i)).length, opens = Math.max(1, L.tables.filter((t, i) => tableOpen(i)).length), big = bigs > 0 && Math.random() < bigs / opens;
   const q = { id: S.nextId++, pal: Math.floor(Math.random() * PALS.length), big, x: entryX(), y: Q_Y, walkT: 0, here: false, pat: 0, patMax: 1, gone: false };
   if (big) { q.n = 4 + Math.floor(Math.random() * 5); q.pals = Array.from({ length: q.n }, (_, k) => (q.pal + k * 2 + (k > 2 ? 1 : 0)) % PALS.length); }
   else { q.reg = pickReg(); q.fat = !q.reg && S.menu.length >= 3 && Math.random() < 0.13; }
@@ -1685,12 +1844,15 @@ function takeOrder(c) {
   if (c.multi) {
     c.tks = c.dishes.map(d => { const tk = { id: S.nextId++, table: c.table, dish: d, cust: c.id, started: false }; S.tickets.push(tk); return tk.id; });
     c.state = 'ordered'; c.patMax = c.pat = (55 + c.dishes.reduce((a, d) => a + DISHES[d].est, 0) * 0.8) * langPat(c);
-    c.sayMsg = orderLine(c); c.sayT = c.fat ? 2.4 : 1.6; sfx('order'); if (c.fat) toast(T('fatCame', c.dishes.length)); return;
+    c.sayMsg = orderLine(c); c.sayT = c.fat ? 2.4 : 1.6; sfx('order'); if (c.fat) toast(T('fatCame', c.dishes.length));
+    if (c.tour) { c.patMax = c.pat = c.pat * 1.2; c.sayMsg = ZE('导游：一团人，套餐照上，唔该快手！', 'Guide: set menu for the group, quick as you can!'); c.sayT = 2.4; }
+    return;
   }
   const tk = { id: S.nextId++, table: c.table, dish: c.dish, cust: c.id, started: false };
   S.tickets.push(tk); c.ticket = tk.id; c.state = 'ordered';
   c.patMax = c.pat = (48 + DISHES[c.dish].est * 1.2 + (S.night === 1 && S.week === 1 ? 25 : 0)) * langPat(c);
   c.sayMsg = c.hai ? say('hiUsual') : c.reg && c.favHit ? regHi(c) : orderLine(c); c.sayT = c.reg ? 2.2 : 1.6; sfx('order');
+  if (c.host) { tk.boss = true; S.tickets.splice(S.tickets.indexOf(tk), 1); S.tickets.unshift(tk); c.patMax = c.pat = c.pat * 1.4; c.sayMsg = ZE(`老板，镜头前炒个${DISHES[c.dish].zh}嚟睇吓！`, `Boss, show us your ${DISHES[c.dish].en.toLowerCase()} on camera!`); c.sayT = 2.6; }
   if (c.hai && S.hai < 1) S.hai = 1;
 }
 function removeTicket(id) { S.tickets = S.tickets.filter(t => t.id !== id); if (S.selTicket === id) S.selTicket = null; }
@@ -1698,6 +1860,8 @@ function custLeave(c, angry) {
   roDrop(c.id);
   if (c.ticket) removeTicket(c.ticket); if (c.tks) c.tks.forEach(removeTicket);
   c.state = 'leave';
+  if (angry && c.host) { S.rep = clamp(S.rep - 0.2, 0, 5); toast(ZE('主持人等到走了，镜头全拍到……', 'The host gave up waiting, all on camera…'), 'bad'); }
+  if (angry && c.tour) toast(ZE('旅行团等不及，走了', 'The tour group couldn’t wait and left'), 'bad');
   if (angry) { c.sayMsg = say('walk', c); c.sayT = 2.2; S.stats.walked++; S.rep = clamp(S.rep - 0.3, 0, 5); S.stats.comments.push(say('walk', c)); sfx('bad');
     if (L.tables[c.table] && tableScene(c.table) !== S.scene) toast(ZE(`${c.table + 1}号台的客人等太久，走了`, `Table ${c.table + 1} got tired of waiting and left`)); }
 }
@@ -1809,9 +1973,21 @@ function clayTap(i) {
   const qq = Math.min(...sl.qs);
   S.pass.push({ id: S.nextId++, dish: sl.dish, q: qq, note: qq < 3 ? (sl.notes[0] || '') : '', needsFinish: !!d.finish, ticket: sl.ticket }); sfx('ding');
 }
+const jookF = t => t.dish === 'congee', potF = t => t.dish !== 'congee';
+/* 生滚: ladle congee base from the big pot into the small pot; when it boils add the fish; lift the moment the fish turns white */
+function jookTap(i) {
+  const sl = S.jook[i], d = DISHES.congee;
+  if (!sl) { const tk = nextTicketFor('pot', jookF); if (!tk) return toast(T('noTicket', T('jookSt'))); tk.started = true; spend(d.cost); S.jook[i] = { dish: 'congee', m: 0, phase: 'boil', ticket: tk.id }; sfx('splash'); return; }
+  if (sl.phase === 'boil') { const [q, n] = grade(sl.m, d.lo, d.hi); if (q === 0) { S.jook[i] = null; unstart(sl.ticket); return waste('congee', T('ruined', dn('congee'))); } sl.q1 = q; sl.n1 = n; sl.phase = 'fish'; sl.m = 0; sfx('splash'); return; }
+  if (S.pass.length >= passMax()) return toast(T('passFull'), 'bad');
+  const [q2, n2] = grade(sl.m, d.flo, d.fhi); S.jook[i] = null;
+  if (q2 === 0) { unstart(sl.ticket); return waste('congee', T('ruined', dn('congee'))); }
+  const q = Math.min(sl.q1, q2), note = q2 <= sl.q1 ? (n2 === 'over' ? 'tough' : n2) : sl.n1;
+  S.pass.push({ id: S.nextId++, dish: 'congee', q, note: q < 3 ? note || '' : '', needsFinish: !!d.finish, ticket: sl.ticket }); sfx('ding');
+}
 function potTap(i) {
   const sl = S.pot.slots[i];
-  if (!sl) { const tk = nextTicketFor('pot'); if (!tk) return toast(T('noTicket', stName('pot'))); tk.started = true; spend(DISHES[tk.dish].cost); S.pot.slots[i] = { dish: tk.dish, m: 0, phase: tk.dish === 'wonton' ? 'wonton' : 'veg', ticket: tk.id }; sfx('splash'); return; }
+  if (!sl) { const tk = nextTicketFor('pot', potF); if (!tk) return toast(T('noTicket', stName('pot'))); tk.started = true; spend(DISHES[tk.dish].cost); S.pot.slots[i] = { dish: tk.dish, m: 0, phase: tk.dish === 'wonton' ? 'wonton' : 'veg', ticket: tk.id }; sfx('splash'); return; }
   const d = DISHES[sl.dish];
   if (sl.phase === 'wonton') { const [q, n] = grade(sl.m, d.lo, d.hi); if (q === 0) { S.pot.slots[i] = null; unstart(sl.ticket); return waste('wonton', T('ruined', dn('wonton'))); } sl.q1 = q; sl.n1 = n; sl.phase = 'noodle'; sl.m = 0; sfx('splash'); return; }
   if (S.pass.length >= passMax()) return toast(T('passFull'), 'bad');
@@ -1835,14 +2011,31 @@ function binTap() {
 const skAvail = k => !SK_ITEMS.includes(k) || (S.sk && S.sk.stock[k] > 0);
 function skTake(k) { if (SK_ITEMS.includes(k)) S.sk.stock[k] = Math.max(0, S.sk.stock[k] - 1); }
 function skWin(i) { const d = SWEETS[SK_ITEMS[i]]; return [d.lo, d.hi]; }
+function skFx(i, msg, col) { if (S.scene === 'sweetk') S.fx.push({ x: SK_BOX(i).x + 26, y: 226, msg, col, t: 1.2, sk: true }); }
 function skReady() { return !!(S.sk && S.sk.slots.some((sl, i) => sl && sl.m >= skWin(i)[0] && sl.m <= skWin(i)[1])); }
+const SK_STIR = 3, skinWin = () => [SWEETS.shuangpi.lo * 0.35, SWEETS.shuangpi.lo * 0.6];
+const gingerC = m => Math.round(30 + m * 7.5);
+function skHand(sl, i, dm) {
+  const tim = aideLv('tim') > 0;
+  if (i === 0) { if (sl.stuck) { if (tim) { sl.stuck = false; sl.stir = 0; } else sl.burn = (sl.burn || 0) + dm; }
+    else { sl.stir = (sl.stir || 0) + dm; if (sl.stir >= SK_STIR && sl.m < skWin(0)[0]) sl.stuck = true; } }
+  if (i === 1 && !sl.skin && tim) { const [a, b] = skinWin(); if (sl.m >= (a + b) / 2) sl.skin = true; }
+}
 function skTap(i, byAide) {
   const k = SK_ITEMS[i]; if (!S.learned.includes(k)) { if (!byAide) toast(T('skLocked', dn(k))); return false; }
   const sl = S.sk.slots[i];
   if (!sl) { spend(DRINKS[k].cost * 2); S.sk.slots[i] = { m: 0 }; S.sk.by[i] = byAide || null; sfx(i === 1 ? 'lid' : 'pour'); return true; }
-  const [lo, hi] = skWin(i), [q] = grade(sl.m, lo, hi); S.sk.slots[i] = null;
+  const [lo, hi] = skWin(i);
+  if (!byAide && sl.m < lo) {   // hand-work before it is ready
+    if (i === 0 && sl.stuck) { sl.stuck = false; sl.stir = 0; sfx('swish'); skFx(i, ZE('搅匀', 'Stirred'), '#BDF5C8'); return true; }
+    if (i === 1 && !sl.skin) { const [a, b] = skinWin(); if (sl.m >= a && sl.m <= b) { sl.skin = true; sfx('lid'); skFx(i, ZE('起第一层皮', 'First skin set'), '#BDF5C8'); return true; }
+      if (sl.m < a) { skFx(i, ZE('奶皮未结', 'No skin yet'), '#FFD08A'); return true; } }
+  }
+  let [q] = grade(sl.m, lo, hi); S.sk.slots[i] = null;
+  if (q > 0 && i === 0 && (sl.burn || 0) >= 1.5) { q--; toast(ZE('芝麻糊冇搅，痴底有焦味', 'Sesame stuck and scorched: not stirred'), 'bad'); }
+  if (q > 0 && i === 1 && !sl.skin) { q--; toast(ZE('双皮奶只有一层皮', 'Only one skin on the milk'), 'bad'); }
   if (q === 0) { waste(k, T('ruined', dn(k))); return true; }
-  const n = (q === 3 ? (byAide ? SK_BATCH[aideLv('tim')] : 4) : 3); S.sk.stock[k] += n;
+  const n = q === 3 ? (byAide ? SK_BATCH[statLv('tim', 'batch')] : 4) : q === 2 ? 3 : 2; S.sk.stock[k] += n;
   if (S.scene === 'sweetk') S.fx.push({ x: SK_BOX(i).x + 26, y: 226, msg: T('skMade', dshort(k), n), col: '#BDF5C8', t: 1.4, sk: true }); sfx('ding'); return true;
 }
 function sweetAideAct(lv) {
@@ -1857,7 +2050,31 @@ function coolerTap() {
   if (!wanting.length) return toast(T('noDrinkNeed'));
   const need = wanting.find(c => skAvail(c.drink)); if (!need) return toast(T('soldOut', dn(wanting[0].drink)), 'bad');
   if (S.hands.length >= handsMax()) return toast(T('handsFull'), 'bad');
+  if (need.drink === 'mango') { S.mix = { for: need.id, pos: ['sago', 'mango', 'pomelo'].sort(() => Math.random() - 0.5), step: 0, badT: 0 }; sfx('fridge'); return; }
   spend(DRINKS[need.drink].cost); skTake(need.drink); S.hands.push({ kind: 'drink', drink: need.drink, for: need.id }); sfx('fridge');
+}
+const MIX_ORDER = ['sago', 'mango', 'pomelo'], MIX_NAME = { sago: ['西米', 'Sago'], mango: ['芒果', 'Mango'], pomelo: ['西柚', 'Pomelo'] };
+const mixBox = j => ({ x: L.cooler.x + 1, y: L.cooler.y + 11 + j * 16, w: L.cooler.w - 2, h: 14 });
+function mixAlive() { const m = S.mix; if (!m) return false; const c = S.customers.find(c => c.id === m.for); if (!c || c.drinkServed || !['ordered', 'eating'].includes(c.state) || c.drink !== 'mango') { S.mix = null; return false; } return true; }
+function mixTap(wp) {
+  const m = S.mix; let j = -1; for (let k = 0; k < 3; k++) if (inBox(wp, mixBox(k))) j = k;
+  if (j < 0) { if (wp.y < L.cooler.y + 11) { S.mix = null; sfx('tap'); } return; }
+  if (m.pos[j] === MIX_ORDER[m.step]) { m.step++; sfx('pour');
+    if (m.step >= 3) { S.mix = null; if (S.hands.length >= handsMax()) return toast(T('handsFull'), 'bad');
+      spend(DRINKS.mango.cost); skTake('mango'); S.hands.push({ kind: 'drink', drink: 'mango', for: m.for }); sfx('ding'); floatFx(L.cooler.x + 13, L.cooler.y - 4, ZE('杨枝甘露 ✓', 'Mango sago ✓'), '#BDF5C8'); }
+  } else { m.step = 0; m.badT = S.real + 0.4; sfx('warn'); toast(ZE('次序错咗：先西米、再芒果、后西柚', 'Wrong order: sago, then mango, then pomelo'), 'bad'); }
+}
+function drawMix(now) {
+  if (!mixAlive()) return; const m = S.mix, b = L.cooler, sh = S.real < m.badT ? Math.sin(now * 60) * 1.2 : 0;
+  g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 3 * s; frr(b.x - 3 + sh, b.y - 2, b.w + 6, 62, 4, 'rgba(255,248,236,.97)'); g.restore();
+  fitTxt(ZE('杨枝甘露', 'Mango sago'), b.x + b.w / 2 + sh, b.y + 3.2, 4.4, b.w + 2, '#9A2A1C', 'center', 900);
+  fitTxt(ZE('西米→芒果→西柚', 'sago→mango→pomelo'), b.x + b.w / 2 + sh, b.y + 7.8, 2.8, b.w + 2, '#8A6A50', 'center', 700);
+  const col = { sago: '#F4F1E6', mango: '#F5A623', pomelo: '#F07A8A' };
+  for (let j = 0; j < 3; j++) { const bx = mixBox(j), k = m.pos[j], done = MIX_ORDER.indexOf(k) < m.step;
+    frr(bx.x + sh, bx.y, bx.w, bx.h, 3, done ? '#CFE8D2' : '#FFFFFF'); g.strokeStyle = done ? '#3E8A58' : '#C8A880'; g.lineWidth = 0.5; g.stroke();
+    for (let d = 0; d < 3; d++) fov(bx.x + 4.5 + sh + d * 1.6, bx.y + 5 + (d % 2) * 1.6, 1.4, 1.4, col[k]); if (k === 'sago') for (let d = 0; d < 3; d++) { oval(bx.x + 4.5 + sh + d * 1.6, bx.y + 5 + (d % 2) * 1.6, 1.4, 1.4); g.strokeStyle = '#B8B0A0'; g.lineWidth = 0.25; g.stroke(); }
+    fitTxt(MIX_NAME[k][LANG === 'zh' ? 0 : 1], bx.x + bx.w / 2 + 3.5 + sh, bx.y + bx.h / 2 + 0.2, 4.4, bx.w - 10, done ? '#3E8A58' : '#4A2A10', 'center', 900);
+    if (done) txt('✓', bx.x + bx.w - 3 + sh, bx.y + 3.4, 3.6, '#3E8A58', 'center', 900); }
 }
 function collectCoins(i) { const v = S.coins[i]; if (!v) return; S.coins[i] = 0; S.cash += v; S.stats.income += v; floatFx(L.tables[i].x, L.tables[i].y - 30, '+' + money(v), '#FFE45A'); toast(T('collected', v)); sfx('coin'); }
 function tableTap(i) {
@@ -1870,7 +2087,7 @@ function tableTap(i) {
   // serve held things
   let did = false;
   const di = S.hands.findIndex(h => h.kind === 'drink' && h.drink === c.drink && !c.drinkServed);
-  if (di >= 0) { const dk = S.hands[di].drink; S.hands.splice(di, 1); c.drinkServed = true; did = true; sfx(dk === 'tea' ? 'pour' : 'clink'); }
+  if (di >= 0) { const dk = S.hands[di].drink; S.hands.splice(di, 1); c.drinkServed = true; onDrink(c); did = true; sfx(dk === 'tea' ? 'pour' : 'clink'); }
   const ri = S.hands.findIndex(h => h.kind === 'roast' && roWants(c, h)); if (ri >= 0) { serveRoast(c, S.hands.splice(ri, 1)[0]); did = true; }
   if (c.state === 'ordered') {
     let hi;
@@ -1890,6 +2107,7 @@ function serveBig(c, it) {
   S.rep = clamp(S.rep + (q === 3 ? 0.08 : q === 2 ? 0.01 : -0.1), 0, 5);
   const sk = q === 3 ? 3 : q === 2 ? 1 : 0; const tt = L.tables[c.table]; if (sk) { S.skill = (S.skill || 0) + sk; S.stats.skill += sk; if (tt) floatFx(tt.x, tt.y - 48, T('skillGain', sk), '#9FE3FF'); }
   c.pat = Math.min(c.patMax, c.pat + c.patMax * 0.25);
+  if (c.done.every(Boolean) && c.tour) { evProg('tour'); toast(ZE('旅行团套餐上齐了！', 'The tour group’s set menu is all out!')); }
   if (c.done.every(Boolean)) { c.state = 'eating'; c.eatT = c.fat ? 10 : 9; c.served = true; c.q = q; if (c.fat) { const tip = Math.round(c.pay * 0.2); c.pay += tip; if (tt) floatFx(tt.x, tt.y - 60, T('fatTip', tip), '#FFE45A'); } visitorTip(c, q); const line = c.fat && c.lang === 'yue' ? T('fatDone') : say(q === 3 ? 'perfect' : 'good', c); c.sayMsg = line; c.sayT = 2.8; S.stats.comments.push(line); }
   else { c.sayMsg = it.hei ? say('wokhei', c) : say('good', c); c.sayT = 1.4; }
   sfx('serve');
@@ -1910,6 +2128,7 @@ function serveDish(c, it) {
   if (c.hai) {
     if (it.hei && q >= 2) { line = say('hiGood'); S.hai = 3; } else { line = say('hiMeh'); if (S.hai < 2) S.hai = 2; }
   } else if (c.vip) line = vipServe(c, it, q);
+  else if (c.host) line = hostServe(c, it, q);
   else { line = it.hei ? say('wokhei', c) : q === 3 ? say('perfect', c) : say(it.note && SAY[it.note] ? it.note : 'good', c); visitorTip(c, q); evTip(c, q); if (c.reg) { const rl = regServe(c, q); if (rl) line = rl; } }
   c.sayMsg = line; c.sayT = 2.8; S.stats.comments.push((c.hai ? (LANG === 'zh' ? '海叔：' : 'Uncle Hoi: ') : '') + line); sfx('serve');
 }
@@ -2005,9 +2224,10 @@ function update(dt) {
   for (let i = 0; i < 4; i++) {
     const st = S.steam[i]; if (st) { st.m += dm; if (st.m > DISHES[st.dish].hi * 1.8) { S.steam[i] = null; unstart(st.ticket); waste(st.dish, T('ruined', dn(st.dish))); } }
     const cl = S.clay[i]; if (cl) { cl.m += dm; const ph = DISHES[cl.dish].phases[cl.ph]; if (cl.m > ph.hi * 1.7 + 0.6) { S.clay[i] = null; unstart(cl.ticket); waste(cl.dish, T('ruined', dn(cl.dish))); } }
+    const jk = i < 2 && S.jook[i]; if (jk) { jk.m += dm; const hi = jk.phase === 'fish' ? DISHES.congee.fhi : DISHES.congee.hi; if (jk.m > hi * 1.7 + 0.6) { S.jook[i] = null; unstart(jk.ticket); waste('congee', T('ruined', dn('congee'))); } }
     const pt = S.pot.slots[i]; if (pt) { pt.m += dm; const d = DISHES[pt.dish]; const hi = pt.phase === 'noodle' ? d.nhi : d.hi; if (pt.m > hi * 1.7 + 0.6) { S.pot.slots[i] = null; unstart(pt.ticket); waste(pt.dish, T('ruined', dn(pt.dish))); } }
   }
-  if (S.sk) S.sk.slots.forEach((sl, i) => { if (!sl) return; sl.m += dm; if (sl.m > skWin(i)[1] * 1.8) { S.sk.slots[i] = null; waste(SK_ITEMS[i], T('ruined', dn(SK_ITEMS[i]))); } });
+  if (S.sk) S.sk.slots.forEach((sl, i) => { if (!sl) return; sl.m += dm; skHand(sl, i, dm); if (sl.m > skWin(i)[1] * 1.8) { S.sk.slots[i] = null; waste(SK_ITEMS[i], T('ruined', dn(SK_ITEMS[i]))); } });
   // customers
   for (const c of S.customers) {
     if (c.sayT > 0) c.sayT -= dt;
@@ -2018,15 +2238,16 @@ function update(dt) {
     else if (c.state === 'seated' || c.state === 'ordered' || c.state === 'pick') { c.seatT = (c.seatT || 0) + dt; c.pat -= dt; if (c.pat <= 0) custLeave(c, true); }
     else if (c.state === 'eating') {
       c.eatT -= dt;
-      if (c.eatT <= 0) {
-        let pay = c.pay; if (c.drink) { if (c.drinkServed) pay += Math.round(DRINKS[c.drink].price * SHOPS[S.shop].mult * (c.big || (c.n || 1) >= 3 ? 2 : 1)); else { const nk = DRINKS[c.drink].sweet ? 'nosweet' : 'nodrink'; S.stats.comments.push(say(nk, c)); c.sayMsg = say(nk, c); c.sayT = 2; S.rep = clamp(S.rep - 0.05, 0, 5); } }
+      if (c.eatT <= 0 && sweetAsk(c)) { /* one more bowl before the bill */ }
+      else if (c.eatT <= 0) {
+        let pay = c.pay + (c.paidDrinks || 0); if (c.big && hallOn()) pay = Math.round(pay * 1.1); evProg('pay'); if (c.drink) { if (c.drinkServed) pay += drinkPrice(c); else if (c.goalBeer || c.afterSweet) { /* a goal beer or an after-meal dessert: no harm if it never came */ } else { const nk = DRINKS[c.drink].sweet ? 'nosweet' : 'nodrink'; S.stats.comments.push(say(nk, c)); c.sayMsg = say(nk, c); c.sayT = 2; S.rep = clamp(S.rep - 0.05, 0, 5); } }
         if (c.roast) { if (c.roastServed) pay += c.roastPay || 0; else { S.stats.comments.push(T('roNone')); S.rep = clamp(S.rep - 0.03, 0, 5); } roDrop(c.id); }
         S.coins[c.table] = (S.coins[c.table] || 0) + pay; c.state = 'leave';
       }
     } else if (c.state === 'leave') { c.walkT += dt; c.x += 50 * dt; if (c.x > entryX() + 6) c.state = 'gone'; }
   }
   S.customers = S.customers.filter(c => c.state !== 'gone');
-  qUpdate(dt); waiterUpdate(dt); helperUpdate(dt); cookUpdate(dt); roUpdate(dt);
+  weatherUpdate(dt); evUpdate(dt); qUpdate(dt); waiterUpdate(dt); helperUpdate(dt); cookUpdate(dt); roUpdate(dt);
   // spawns
   const tutorial = S.week === 1 && S.night === 1;
   if (S.t < LAST_ARRIVAL) {
@@ -2036,7 +2257,7 @@ function update(dt) {
       // nobody jumps the line: while people are waiting, a newcomer joins the end of it
       const lined = qLine().length > 0;
       if (gateOK && ((!lined && spawn(false)) || (!tutorial && (lined || freeTable(false) < 0) && qJoin()))) {
-        const base = tutorial ? 20 : TABLE_GAP[L.tables.length] * clamp(1.15 - (S.rep - 3) * 0.08, 0.95, 1.35) * SHOPS[S.shop].flow * (S.event === 'match' && S.t > NIGHT_MIN * 0.45 ? EVENTS.match.late : evv('flow', 1));
+        const base = tutorial ? 20 : TABLE_GAP[L.tables.length] * clamp(1.15 - (S.rep - 3) * 0.08, 0.95, 1.35) * SHOPS[S.shop].flow * evFlow();
         S.spawnAt = S.real + base * PARTY_GAP * rnd(0.75, 1.25);
       } else S.spawnAt = S.real + 2;
     }
@@ -2174,11 +2395,11 @@ function roUpdate(dt) {
       if (c.cx >= RO_C1) roGrade(c);
     } }
   // Kwong, the roast man, works through orders on his own board
-  const al = aideLv('kwong');
+  const al = aideLv('kwong') ? 1 : 0, kn = statLv('kwong', 'knife');
   if (al) { const a = R0.aide;
-    if (a) { a.t -= dt; if (a.t <= 0) { R0.aide = null; if (!(a.o.src === 'tk' && R0.out.length >= 3 && !a.o.gone)) roDone(a.o, al >= 3 ? 3 : al === 2 ? (Math.random() < 0.6 ? 3 : 2) : 2); else R0.aide = { o: a.o, t: 1, dur: 1 }; } }
+    if (a) { a.t -= dt; if (a.t <= 0) { R0.aide = null; if (!(a.o.src === 'tk' && R0.out.length >= 3 && !a.o.gone)) roDone(a.o, kn >= 3 ? 3 : kn === 2 ? (Math.random() < 0.6 ? 3 : 2) : 2); else R0.aide = { o: a.o, t: 1, dur: 1 }; } }
     else { const o = roPending().find(o => (R0.stock[o.k] || 0) >= roUnits(o.por) && !(o.src === 'tk' && R0.out.length >= 3));
-      if (o) { const u = roUnits(o.por); R0.stock[o.k] -= u; spend(ROASTS[o.k].cost * u); o.by = 'aide'; const d = [0, 8, 4.8, 3][al] * (o.por === 'half' ? 1.4 : 1); R0.aide = { o, t: d, dur: d }; } } }
+      if (o) { const u = roUnits(o.por); R0.stock[o.k] -= u; spend(ROASTS[o.k].cost * u); o.by = 'aide'; const d = [0, 8, 4.8, 3][statLv('kwong', 'spd')] * (o.por === 'half' ? 1.4 : 1); R0.aide = { o, t: d, dur: d }; } } }
   // plates on the shelf for diners who have gone
   R0.out = R0.out.filter(it => { const cu = S.customers.find(x => x.id === it.cid); if (roWants(cu, it)) return true; S.stats.waste += ROASTS[it.k].cost * roUnits(it.por); return false; });
 }
@@ -2201,7 +2422,7 @@ function waiterPlan(wt) {
   // in the player's hands or another waiter's hands only covers one order, not every order of the same dish.
   const need = {}; S.customers.forEach(c => { if (c.state !== 'ordered') return; (c.multi ? c.dishes.filter((d, j) => !c.done[j]) : [c.dish]).forEach(d => { need[d] = (need[d] || 0) + 1; }); });
   S.hands.forEach(h => { if (h.kind === 'dish' && need[h.dish]) need[h.dish]--; });
-  others.forEach(o => { if (o.carry && o.carry.kind === 'dish' && need[o.carry.dish]) need[o.carry.dish]--; const t = tkOf(o); if (t.kind === 'fetch') { const it = S.pass.find(p => p.id === t.pid); if (it && need[it.dish]) need[it.dish]--; } });
+  others.forEach(o => { [o.carry, ...(o.bag || [])].forEach(x => { if (x && x.kind === 'dish' && need[x.dish]) need[x.dish]--; }); const t = tkOf(o); if (t.kind === 'fetch') { const it = S.pass.find(p => p.id === t.pid); if (it && need[it.dish]) need[it.dish]--; } });
   for (const it of S.pass) { if (it.needsFinish || claimP.has(it.id) || !(need[it.dish] > 0)) continue; return { kind: 'fetch', pid: it.id, ...PASS_SPOT }; }
   for (const it of S.ro.out) { if (claimR.has(it.id)) continue; if (roWants(S.customers.find(x => x.id === it.cid), it)) return { kind: 'rfetch', rid: it.id, ...ROAST_SPOT }; }
   const qh = qPick(); if (qh && !others.some(o => tkOf(o).kind === 'seat')) return { kind: 'seat', qid: qh.id, x: qh.x - 9, y: Q_Y - 1 };
@@ -2212,8 +2433,14 @@ function waiterPlan(wt) {
   const ci = coinTable(); if (ci != null) return { kind: 'coins', table: ci, ...tableSpot(ci) };
   return null;
 }
+function dishLeft(dish) {   // how many more of a dish the tables still want, after what is already in hands or on the way
+  let n = 0; S.customers.forEach(c => { if (c.state !== 'ordered') return; (c.multi ? c.dishes.filter((d, j) => !c.done[j]) : [c.dish]).forEach(d => { if (d === dish) n++; }); });
+  S.hands.forEach(h => { if (h.kind === 'dish' && h.dish === dish) n--; });
+  S.wts.forEach(o => { [o.carry, ...(o.bag || [])].forEach(x => { if (x && x.kind === 'dish' && x.dish === dish) n--; }); if (o.task && o.task.kind === 'fetch') { const it = S.pass.find(p => p.id === o.task.pid); if (it && it.dish === dish) n--; } });
+  return n;
+}
 function waiterAct(wt, tk) {
-  wt.task = null; wt.wait = [0.7, 0.7, 0.3, 0.2][slvOf('waiter')];
+  wt.task = null; wt.wait = [0.7, 0.7, 0.3, 0.2][statLv('waiter', 'walk')];
   const cust = id => S.customers.find(c => c.id === id);
   if (tk.kind === 'order') { const c = cust(tk.cid); if (!c || (c.state !== 'seated' && c.state !== 'pick')) return;
     // without English a waiter needs a while with a tourist: pointing at photos, guessing
@@ -2224,7 +2451,11 @@ function waiterAct(wt, tk) {
   if (tk.kind === 'fetch') {
     const pi = S.pass.findIndex(p => p.id === tk.pid); if (pi < 0) return;
     const it = S.pass[pi]; const c = S.customers.find(c => takes(c, it)); if (!c) return;
-    S.pass.splice(pi, 1); wt.carry = { kind: 'dish', ...it }; wt.task = { kind: 'deliver', cid: c.id, ...tableSpot(c.table) }; return;
+    S.pass.splice(pi, 1); wt.carry = { kind: 'dish', ...it }; wt.task = { kind: 'deliver', cid: c.id, ...tableSpot(c.table) };
+    // a trained waiter takes more plates on the same trip
+    wt.bag = []; const taken = new Set(S.wts.filter(o => o !== wt && o.task && o.task.kind === 'fetch').map(o => o.task.pid));
+    for (let k = 1; k < statLv('waiter', 'carry'); k++) { const j = S.pass.findIndex(p => !p.needsFinish && !taken.has(p.id) && dishLeft(p.dish) > 0); if (j < 0) break; wt.bag.push({ kind: 'dish', ...S.pass.splice(j, 1)[0] }); }
+    return;
   }
   if (tk.kind === 'rfetch') {
     const ri = S.ro.out.findIndex(o => o.id === tk.rid); if (ri < 0) return; const it = S.ro.out[ri], c = cust(it.cid); if (!roWants(c, it)) return;
@@ -2237,7 +2468,7 @@ function waiterAct(wt, tk) {
   if (tk.kind === 'deliver') {
     const it = wt.carry; if (!it) return; let c = cust(tk.cid);
     if (it.kind === 'roast') { if (c && roWants(c, it)) serveRoast(c, it); else S.stats.waste += ROASTS[it.k].cost * roUnits(it.por); wt.carry = null; return; }
-    if (it.kind === 'drink') { if (c && !c.drinkServed && ['ordered', 'eating'].includes(c.state)) { c.drinkServed = true; sfx('serve'); } else waste(it.drink, T('binned', T(it.drink))); wt.carry = null; return; }
+    if (it.kind === 'drink') { if (c && !c.drinkServed && ['ordered', 'eating'].includes(c.state)) { c.drinkServed = true; onDrink(c); sfx('serve'); } else waste(it.drink, T('binned', T(it.drink))); wt.carry = null; return; }
     if (!c || !takes(c, it)) { c = S.customers.find(c => takes(c, it)); if (c) { wt.task = { kind: 'deliver', cid: c.id, ...tableSpot(c.table) }; return; } }
     if (c) { if (c.multi) serveBig(c, it); else serveDish(c, it); }
     else if (S.pass.length < passMax()) { const { kind, ...rest } = it; S.pass.push(rest); }
@@ -2252,9 +2483,10 @@ function waiterUpdate(dt) {
     const wt = S.wts[j] || (S.wts[j] = { x: W + 70 - j * 16, y: 336, task: null, carry: null, wait: 1 + j * 0.4, walkT: 0, flip: false });
     if (!j) S.wt = wt;
     wt.coinWait = coins ? (wt.coinWait || 0) + dt : 0;
+    if (!wt.task && !wt.carry && wt.bag && wt.bag.length) { const it = wt.bag.shift(), c = S.customers.find(c => takes(c, it)); wt.carry = it; wt.task = c ? { kind: 'deliver', cid: c.id, ...tableSpot(c.table) } : { kind: 'deliver', cid: -1, x: wt.x, y: wt.y }; }
     if (!wt.task) { wt.wait -= dt; if (wt.wait > 0) continue; wt.task = waiterPlan(wt); wt.wait = 0.3; if (!wt.task) continue; }
     if (wt.task.hold > 0) { wt.task.hold -= dt; continue; }
-    const tk = wt.task, dx = tk.x - wt.x, dy = tk.y - wt.y, d = Math.hypot(dx, dy), sp = 108 * [0.72, 0.72, 1.1, 1.5][slvOf('waiter')] * dt;
+    const tk = wt.task, dx = tk.x - wt.x, dy = tk.y - wt.y, d = Math.hypot(dx, dy), sp = 108 * [0.72, 0.72, 1.1, 1.5][statLv('waiter', 'walk')] * dt;
     if (d > sp) { wt.x += dx / d * sp; wt.y += dy / d * sp; wt.walkT += dt; wt.flip = dx > 0; continue; }
     wt.x = tk.x; wt.y = tk.y; waiterAct(wt, tk);
   }
@@ -2262,13 +2494,107 @@ function waiterUpdate(dt) {
 function stationWin(st, sl) {
   const d = DISHES[sl.dish];
   if (st === 'clay') { const ph = d.phases[sl.ph]; return [ph.lo, ph.hi, sl.ph === d.phases.length - 1]; }
+  if (st === 'jook') return sl.phase === 'fish' ? [d.flo, d.fhi, true] : [d.lo, d.hi, false];
   if (st === 'pot') return sl.phase === 'noodle' ? [d.nlo, d.nhi, true] : [d.lo, d.hi, sl.phase !== 'wonton'];
   return [d.lo, d.hi, true];
 }
 function helperUpdate(dt) {
-  for (const h of AIDE_ORDER) { const lv = aideLv(h); if (!lv) continue;
-    S.hts[h] = (S.hts[h] == null ? 1 : S.hts[h]) - dt; if (S.hts[h] > 0) continue; S.hts[h] = [0.7, 0.7, 0.28, 0.16][lv];
-    if (aideAct(h) && lv >= 3) aideAct(h); }
+  for (const h of AIDE_ORDER) { if (!aideLv(h)) continue;
+    if (WALKERS.includes(h)) { walkerUpdate(h, dt); continue; }
+    if (h === 'kwong') continue;   // the roast man works his own board
+    S.hts[h] = (S.hts[h] == null ? 1 : S.hts[h]) - dt; if (S.hts[h] > 0) continue; const sp = statLv(h, 'spd'); S.hts[h] = [0.7, 0.7, 0.28, 0.16][sp];
+    if (sweetAideAct(sp) && sp >= 3) sweetAideAct(sp); }
+}
+/* The kitchen hands walk along the aisle under the stoves, lift on their own judgement (a green hand is often late,
+   so the fish steams too long), and carry each plate down past the wok to the pass. */
+const WALKERS = ['cung', 'fan', 'chan'], AISLE_Y = 190, DROP_X = 124, DROP_Y = 314;
+const aideSpeed = h => [0, 40, 56, 76][statLv(h, 'walk')];
+const slotsOf = st => st === 'steam' ? S.steam : st === 'clay' ? S.clay : st === 'jook' ? S.jook : S.pot.slots;
+const aideSts = st => st === 'pot' ? ['pot', 'jook'] : [st];
+const stCount = s => s === 'jook' ? 1 : nSlots();   // the hand keeps to the congee pot by the main stoves
+const stTk = s => s === 'jook' ? nextTicketFor('pot', jookF) : s === 'pot' ? nextTicketFor('pot', potF) : nextTicketFor(s);
+const stFn = s => s === 'steam' ? steamTap : s === 'clay' ? clayTap : s === 'jook' ? jookTap : potTap;
+function aideHome(h) { const x = { cung: 34, fan: 150, chan: 102 }[h]; return [h === 'chan' && hasK2() ? x - W : x, AISLE_Y]; }
+function slotSpot(st, i) { if (st === 'jook') return [L.jook.x + 13 - (i ? W : 0), AISLE_Y]; const j = i % 2, off = i >= 2 ? -W : 0, x = st === 'steam' ? 150 : st === 'clay' ? L.clay(j).x + 12 : L.potSlot(j).x + 13; return [x + off, AISLE_Y]; }
+// down to the pass by the gap nearest: left past the gas lever, or right between the wok and the bowls
+const dropX = x => { const r = x < 0 ? -W : 0; return r + (x - r < 70 ? 14 : DROP_X); };
+function aideRoute(p, tx, ty) {
+  const pts = [];
+  if (p.y > AISLE_Y + 1) pts.push([p.x, AISLE_Y]);
+  if (ty > AISLE_Y + 1) pts.push([tx, AISLE_Y]);
+  pts.push([tx, ty]); return pts;
+}
+function routeLen(p, tx, ty) { let x = p.x, y = p.y, n = 0; for (const [a, b] of aideRoute(p, tx, ty)) { n += Math.hypot(a - x, b - y); x = a; y = b; } return n; }
+const passLoad = () => S.pass.length + WALKERS.filter(h => S.hp && S.hp[h] && S.hp[h].carry).length;
+function liftAt(h, sl, lo, hi) {   // when this hand means to lift: a green hand reacts late
+  const key = sl.ph != null ? 'c' + sl.ph : sl.phase || 'x';
+  if (sl.lagK !== key) { const [a, b] = [0, [0.1, 0.9], [0, 0.3], [0, 0]][statLv(h, 'eye')]; sl.lag = rnd(a, b); sl.lagK = key; }
+  return lo + (hi - lo) * (0.45 + sl.lag);
+}
+function aidePlan(h, p) {
+  const st = AIDES[h].st; if (st !== 'pot' && !S.types.includes(st)) return null;
+  if (p.carry) return { kind: 'drop', x: dropX(p.x), y: DROP_Y };
+  const sts = aideSts(st), sp = aideSpeed(h), antic = [0, 0, 0.6, 1][statLv(h, 'eye')], units = [];
+  for (const s of sts) { const sl0 = slotsOf(s); for (let i = 0; i < stCount(s); i++) units.push([s, i, sl0[i]]); }
+  let best = null, soon = null;
+  for (const [s, i, sl] of units) { if (!sl) continue; const [lo, hi, last] = stationWin(s, sl), [sx, sy] = slotSpot(s, i);
+    const due = liftAt(h, sl, lo, hi) - sl.m - antic * routeLen(p, sx, sy) / sp / SEC_PER_MIN;
+    if (due <= 0 && !(last && passLoad() >= passMax())) { if (!best || due < best.due) best = { kind: 'lift', s, i, ticket: sl.ticket, x: sx, y: sy, due }; }
+    if (!soon || due < soon.due) soon = { due, x: sx, y: sy }; }
+  if (best) return best;
+  if (st === 'pot' && !S.pot.seasoned && S.tickets.some(t => t.dish === 'choysum')) return { kind: 'season', x: L.jar.x + 7, y: AISLE_Y };
+  const active = units.filter(u => u[2]).length, cap = [0, 1, 2, 99][statLv(h, 'multi')];
+  if (active < cap) for (const s of sts) { const nt = stTk(s); if (!nt) continue;
+    let bi = -1, bd = 1e9; const sl0 = slotsOf(s);
+    for (let i = 0; i < stCount(s); i++) if (!sl0[i]) { const [sx, sy] = slotSpot(s, i), dd = routeLen(p, sx, sy); if (dd < bd) { bd = dd; bi = i; } }
+    if (bi < 0) continue; const [sx, sy] = slotSpot(s, bi);
+    // a sharp hand won't start a pot that will be ready while they are away carrying another plate down
+    let clash = false;
+    if (statLv(h, 'eye') >= 2) { const trip = 2 * (Math.abs(sx - dropX(sx)) + DROP_Y - AISLE_Y) / sp + 0.6;
+      const fake = s === 'clay' ? { dish: nt.dish, ph: 0 } : s === 'jook' ? { dish: nt.dish, phase: 'boil' } : s === 'pot' ? { dish: nt.dish, phase: nt.dish === 'wonton' ? 'wonton' : 'veg' } : { dish: nt.dish };
+      const [lo1, hi1] = stationWin(s, fake), dueNew = (lo1 + (hi1 - lo1) * 0.45) * SEC_PER_MIN + bd / sp;
+      for (const [s2, , sl] of units) { if (!sl) continue; const [lo, hi] = stationWin(s2, sl), dj = (liftAt(h, sl, lo, hi) - sl.m) * SEC_PER_MIN; if (Math.abs(dueNew - dj) < trip) { clash = true; break; } } }
+    if (!clash) return { kind: 'start', s, i: bi, x: sx, y: sy }; }
+  if (soon && statLv(h, 'eye') >= 2) return { kind: 'idle', x: soon.x, y: soon.y };   // a sharp hand waits by the next pot to lift
+  const [hx, hy] = aideHome(h); return { kind: 'idle', x: hx, y: hy };
+}
+function aideDo(h, p, tk) {
+  const st = tk.s || AIDES[h].st, slots = slotsOf(st), fn = stFn(st);
+  if (tk.kind === 'drop') { if (!p.carry) return; if (S.pass.length >= passMax()) return;
+    const it = p.carry; p.carry = null; S.pass.push(it); sfx('plate');
+    if (statLv(h, 'multi') >= 3 && it.needsFinish) { it.needsFinish = false; floatFx(L.pass(S.pass.length - 1).x + 20, 316, T('finished'), '#BDF5C8'); }
+    return; }
+  if (tk.kind === 'season') { S.pot.seasoned = true; return; }
+  if (tk.kind === 'start') { if (slots[tk.i] || !stTk(st)) return; fn(tk.i); return; }
+  if (tk.kind === 'lift') { const sl = slots[tk.i]; if (!sl || sl.ticket !== tk.ticket) return; const [, , last] = stationWin(st, sl);
+    if (last && passLoad() >= passMax()) return;
+    const n0 = S.pass.length; fn(tk.i); if (S.pass.length > n0) p.carry = S.pass.pop(); }
+}
+function walkerUpdate(h, dt) {
+  const p = S.hp[h] || (S.hp[h] = (() => { const [x, y] = aideHome(h); return { x, y, path: [], task: null, carry: null, walkT: 0, flip: false, wait: 0.5 }; })());
+  if (p.task && p.task.kind === 'idle') { p.wait -= dt; if (p.wait <= 0) { p.wait = 0.2; const tk = aidePlan(h, p); if (tk && (tk.kind !== 'idle' || Math.hypot(tk.x - p.task.x, tk.y - p.task.y) > 1)) { p.task = tk; p.path = aideRoute(p, tk.x, tk.y); } } }
+  if (p.task && p.path.length) { let sp = aideSpeed(h) * dt; p.walkT += dt;
+    while (p.path.length && sp > 0) { const [tx, ty] = p.path[0], dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
+      if (d <= sp) { p.x = tx; p.y = ty; sp -= d; p.path.shift(); } else { p.x += dx / d * sp; p.y += dy / d * sp; if (Math.abs(dx) > 0.3) p.flip = dx > 0; sp = 0; } }
+    if (p.path.length) return; }
+  if (p.task) { const tk = p.task; p.task = null; if (tk.kind !== 'idle') { aideDo(h, p, tk); p.wait = 0.3; } return; }
+  p.wait -= dt; if (p.wait > 0) return; p.wait = 0.2;
+  const tk = aidePlan(h, p); if (!tk) return;
+  if (Math.hypot(tk.x - p.x, tk.y - p.y) < 0.5) { if (tk.kind !== 'idle') { aideDo(h, p, tk); p.wait = 0.3; } return; }
+  p.task = tk; p.path = aideRoute(p, tk.x, tk.y);
+}
+function drawWalkers(now, room) {
+  if (S.phase !== 'play' && S.phase !== 'ledger') return;
+  const off = room === 'kitchen2' ? W : 0;
+  for (const h of WALKERS) { if (!aideLv(h)) continue;
+    const p = S.hp && S.hp[h], hm = aideHome(h), x = (p ? p.x : hm[0]) + off, y = p ? p.y : hm[1];
+    if (x < -14 || x > W + 14) continue;
+    const pal = h === 'chan' ? CHAN_PAL : h === 'cung' ? CUNG_PAL : HELPER_PAL, moving = !!(p && p.task && p.path.length);
+    personWalk(x, y, pal, moving && !REDUCED ? p.walkT * 9 : 0, p ? p.flip : false);
+    frr(x - 3.4, y - 20.5, 6.8, 8, 1.5, h === 'cung' ? '#2A5A8A' : '#7A2A22');
+    if (p && p.carry) drawFood(p.carry.dish, x + (p.flip ? 6 : -6), y - 22, 0.7, p.carry.id || 1);
+    const nm = T('aideName')[h], w0 = Math.max(18, tw(nm, 3.8, 900) + 5);
+    frr(x - w0 / 2, y - 41, w0, 6, 3, 'rgba(14,16,28,.75)'); txt(nm, x, y - 38, 3.8, '#FFD7A8', 'center', 900); }
 }
 function aideAct(h) {
   const st = AIDES[h].st, lv = aideLv(h);
@@ -2288,7 +2614,7 @@ const AIDE_SPOT = { cung: [126, 330], fan: [100, 330], chan: [74, 330], tim: [12
 function aideRoom(h) { return h === 'kwong' ? 'roast' : h === 'tim' ? 'sweetk' : h === 'chan' && hasK2() ? 'kitchen2' : 'kitchen'; }
 function drawHelper(now, room = 'kitchen') {
   if (S.phase !== 'play' && S.phase !== 'ledger') return;
-  for (const h of AIDE_ORDER) { if (!aideLv(h) || aideRoom(h) !== room) continue;
+  for (const h of AIDE_ORDER) { if (!aideLv(h) || WALKERS.includes(h) || aideRoom(h) !== room) continue;
     const [x, y] = h === 'chan' && room === 'kitchen2' ? [126, 330] : AIDE_SPOT[h], busy = h === 'kwong' ? !!S.ro.aide : (S.hts[h] || 0) > 0.25, pal = h === 'chan' ? CHAN_PAL : h === 'cung' ? CUNG_PAL : h === 'kwong' ? KWONG_PAL : HELPER_PAL;
     personWalk(x, y, pal, 0, false);
     frr(x - 3.4, y - 20.5, 6.8, 8, 1.5, h === 'tim' ? '#C8507A' : h === 'cung' ? '#2A5A8A' : h === 'kwong' ? '#3A3A3A' : '#7A2A22');
@@ -2305,6 +2631,7 @@ function drawWaiter(lo, hi) {
     personWalk(wt.x, wt.y, WAITER_PAL, wt.task && !REDUCED ? wt.walkT * 9 : 0, wt.flip);
     frr(wt.x - 3.2, wt.y - 20.5, 6.4, 7, 1, '#1E2026');
     if (wt.carry) drawFood(wt.carry.kind === 'dish' ? wt.carry.dish : wt.carry.kind === 'roast' ? wt.carry.k : wt.carry.drink, wt.x + (wt.flip ? 6 : -6), wt.y - 22, wt.carry.kind !== 'drink' ? 0.7 : 0.6, wt.carry.id || 1);
+    (wt.bag || []).forEach((b, k) => drawFood(b.dish, wt.x + (wt.flip ? 6 : -6) * (k ? 1 : -1), wt.y - (k ? 26 : 22), 0.66, b.id || 1));
     frr(wt.x - 9, wt.y - 41, 18, 6, 3, 'rgba(14,16,28,.75)'); txt(T('names').waiter[j], wt.x, wt.y - 38, 3.8, '#BDF5C8', 'center', 900);
   });
 }
@@ -2319,10 +2646,10 @@ function cookUpdate(dt) {
     if (!ck.dish) {
       ck.wait -= dt; if (ck.wait > 0) continue; ck.wait = 0.5;
       const tk = S.tickets.find(t => !t.started && !t.boss && DISHES[t.dish].st === 'wok' && t.id !== S.selTicket); if (!tk) continue;
-      tk.started = true; spend(DISHES[tk.dish].cost); Object.assign(ck, { dish: tk.dish, ticket: tk.id, t: 0, dur: (5 + DISHES[tk.dish].steps.length * 2.2) * [1.4, 1.4, 0.88, 0.65][slvOf('cook')] }); continue;
+      tk.started = true; spend(DISHES[tk.dish].cost); Object.assign(ck, { dish: tk.dish, ticket: tk.id, t: 0, dur: (5 + DISHES[tk.dish].steps.length * 2.2) * [1.4, 1.4, 0.88, 0.65][statLv('cook', 'spd')] }); continue;
     }
     ck.t += dt;
-    if (ck.t >= ck.dur && S.pass.length < passMax()) { { const top = slvOf('cook') >= 3, slip = slvOf('cook') <= 1 && Math.random() < 0.25; S.pass.push({ id: S.nextId++, dish: ck.dish, q: top ? 3 : slip ? 1 : 2, note: top ? '' : slip ? 'over' : 'weak', hei: false, ticket: ck.ticket, by: 'cook' }); } Object.assign(ck, { dish: null, ticket: null, wait: 0.8 }); sfx('ding'); }
+    if (ck.t >= ck.dur && S.pass.length < passMax()) { { const top = Math.random() < [0, 0, 0.45, 1][statLv('cook', 'craft')], slip = !top && Math.random() < [0, 0.25, 0.08, 0][statLv('cook', 'fire')]; S.pass.push({ id: S.nextId++, dish: ck.dish, q: top ? 3 : slip ? 1 : 2, note: top ? '' : slip ? 'over' : 'weak', hei: false, ticket: ck.ticket, by: 'cook' }); } Object.assign(ck, { dish: null, ticket: null, wait: 0.8 }); sfx('ding'); }
   }
 }
 function drawCookWok(now, j) {
@@ -2372,6 +2699,7 @@ function drawKitchen2(now) {
   { const lbl = T('k2Sign'), w0 = tw(lbl, 5, 900) + 10; frr(90 - w0 / 2, 156, w0, 8, 4, 'rgba(200,53,43,.9)'); txt(lbl, 90, 160.3, 5, '#FFF6E4', 'center', 900); }
   drawTickets(now);
   drawStations(now, 2);
+  drawWalkers(now, 'kitchen2');
   for (let j = 0; j < STAFF_MAX.cook[S.shop]; j++) drawCookWok(now, j);
   drawPass(now);
   R(0, 16, W, H - 16, rad(90, 200, 90, 230, [[0, 'rgba(10,8,20,0)'], [1, 'rgba(10,8,20,.45)']]));
@@ -2418,7 +2746,7 @@ function drawSweetK(now) {
     // label plate
     frr(b.x + 6, 300, b.w - 12, 8, 1.5, 'rgba(255,253,244,.92)'); fitTxt(dshort(k), cx, 304.4, 5, b.w - 15, learned ? '#4A2A10' : '#9A8A7A', 'center', 900);
     if (!learned) { lockCover(b.x + 2, 248, b.w - 4, 50, cx); continue; }
-    if (sl) { const [lo, hi] = skWin(i); gauge(cx - 11, 238, 22, sl.m, lo, hi); if (sl.m >= lo && sl.m <= hi) glow(b.x + 2, 234, b.w - 4, 58, now); }
+    if (sl) { const [lo, hi] = skWin(i); gauge(cx - 11, 238, 22, sl.m, lo, hi); if (sl.m >= lo && sl.m <= hi) glow(b.x + 2, 234, b.w - 4, 58, now); skCue(i, sl, cx, now); }
     else if (S.sk.stock[k] <= 1) glow(b.x + 4, 252, b.w - 8, 38, now);
   }
   R(0, 16, W, H - 16, rad(90, 200, 90, 230, [[0, 'rgba(10,8,20,0)'], [1, 'rgba(10,8,20,.4)']]));
@@ -2426,9 +2754,30 @@ function drawSweetK(now) {
   vTab(L.tabU, '▲ ' + T('kTab'), readyIn(0) || S.tickets.some(t => !t.started), now);
   if (hasRoast()) drawTab(L.tabR2, 1, now, S.ro.q.some(o => !o.by) || S.ro.out.length > 0);
 }
+function skCue(i, sl, cx, now) {
+  const tim = aideLv('tim') > 0;
+  if (i === 0) { // a paddle that sits in the pot; when the bottom catches it shakes and asks to be stirred
+    const a = sl.stuck ? Math.sin(now * 18) * 0.12 : Math.sin(now * 2) * 0.05; g.save(); g.translate(cx + 6, 258); g.rotate(0.35 + a); frr(-1, -16, 2, 18, 1, '#C8A070'); fov(0, 2, 2.4, 1.4, '#B08858'); g.restore();
+    if (sl.stuck) { bubble(cx, 248, ZE('要搅！', 'Stir!'), 5, '#FFE27A'); if ((sl.burn || 0) > 0.6) for (let f = 0; f < 3; f++) { const t = (now * 0.8 + f / 3) % 1; fov(cx - 6 + f * 6, 254 - t * 12, 1.6 + t * 2, 1.4 + t * 1.6, `rgba(60,50,46,${0.5 * (1 - t)})`); } }
+    else if (!tim) { const f = clamp((sl.stir || 0) / SK_STIR, 0, 1); frr(cx - 11, 245, 22, 1.6, 0.8, 'rgba(10,10,14,.45)'); frr(cx - 11, 245, 22 * f, 1.6, 0.8, f > 0.75 ? '#F0A04A' : 'rgba(255,240,200,.7)'); }
+  }
+  if (i === 1) { const [a, b] = skinWin(); const inW = !sl.skin && sl.m >= a && sl.m <= b;
+    if (sl.skin) txt(ZE('皮 ✓', 'Skin ✓'), cx, 247, 4, '#BDF5C8', 'center', 900);
+    else if (inW && !tim) { bubble(cx, 248, ZE('起皮！', 'Skin!'), 5, '#FFE27A'); }
+    else if (!tim && sl.m < a) txt(ZE('等结皮…', 'Wait for skin…'), cx, 247, 3.6, 'rgba(255,246,228,.75)', 'center', 900);
+  }
+  if (i === 2) { // thermometer in the milk pan
+    const C = Math.min(100, gingerC(sl.m)), lo = gingerC(SWEETS.ginger.lo), hi = gingerC(SWEETS.ginger.hi), tx = cx - 22, ty = 252;
+    frr(tx - 1.6, ty - 14, 3.2, 17, 1.6, '#F8F8F8'); fov(tx, ty + 3, 2.6, 2.6, '#E0392B');
+    const f = clamp((C - 20) / 80, 0, 1); frr(tx - 0.8, ty + 1 - 14 * f, 1.6, 14 * f, 0.8, '#E0392B');
+    const yl = ty + 1 - 14 * (lo - 20) / 80, yh = ty + 1 - 14 * (hi - 20) / 80; R(tx + 1.7, yh, 1.4, yl - yh, '#5CD06A');
+    txt(C >= 100 ? ZE('滚咗', 'Boiled') : C + '°C', cx + 2, 247, 4.2, C >= lo && C <= hi ? '#BDF5C8' : C > hi ? '#FF8A7A' : '#FFF6E4', 'center', 900);
+  }
+}
 function readyIn(k) {
   const sts = [['steam', S.steam], ['clay', S.clay], ['pot', S.pot.slots]];
   for (const [st, slots] of sts) for (let i = k; i < k + 2; i++) { const sl = slots[i]; if (!sl) continue; const [lo, hi] = stationWin(st, sl); if (sl.m >= lo && sl.m <= hi) return true; }
+  const jk = S.jook[k / 2]; if (jk) { const [lo, hi] = stationWin('jook', jk); if (jk.m >= lo && jk.m <= hi) return true; }
   return k === 0 ? (S.wok.phase === 'done') : false;
 }
 
@@ -2632,6 +2981,7 @@ function tap(wp, sp) {
     for (let i = 0; i < 2; i++) if (inBox(lp, L.steam(i))) return steamTap(i + 2);
     for (let i = 0; i < 2; i++) if (inBox(lp, L.clay(i))) return clayTap(i + 2);
     if (inBox(lp, L.jar)) { if (!S.pot.seasoned) { S.pot.seasoned = true; toast(T('seasoned')); sfx('tap'); } return; }
+    if (inBox(lp, L.jook)) return jookTap(1);
     for (let i = 0; i < 2; i++) if (inBox(lp, L.potSlot(i))) return potTap(i + 2);
     for (let i = 0; i < passMax(); i++) if (inBox(lp, L.pass(i))) return passTap(i);
     for (let j = 0; j < STAFF_MAX.cook[S.shop]; j++) if (inBox(lp, { x: COOK_FX[j] - 42, y: 206, w: 84, h: 76 })) { const ck = staffN('cook') > j && S.cks[j]; toast(ck && ck.dish ? T('cookBusy', T('names').cook[j]) : T('cookIdle')); return; }
@@ -2647,6 +2997,7 @@ function tap(wp, sp) {
     for (let i = 0; i < 2; i++) if (inBox(wp, L.steam(i))) return steamTap(i);
     for (let i = 0; i < 2; i++) if (inBox(wp, L.clay(i))) return clayTap(i);
     if (inBox(wp, L.jar)) { if (!S.pot.seasoned) { S.pot.seasoned = true; toast(T('seasoned')); sfx('tap'); } return; }
+    if (inBox(wp, L.jook)) return jookTap(0);
     for (let i = 0; i < 2; i++) if (inBox(wp, L.potSlot(i))) return potTap(i);
     for (let i = 0; i < passMax(); i++) if (inBox(wp, L.pass(i))) return passTap(i);
     if (inBox(wp, L.bin)) return binTap();
@@ -2656,6 +3007,8 @@ function tap(wp, sp) {
     if (inBox(wp, L.tabF)) return goScene('kitchen');
     if (hasBack() && S.scene === 'front' && inBox(wp, L.tabB)) return goScene('back');
     if (S.scene === 'back' && inBox(wp, L.tabB2)) return goScene('front');
+    if (S.scene === 'front' && mixAlive() && wp.x >= L.cooler.x - 3 && wp.x <= L.cooler.x + L.cooler.w + 3 && wp.y >= L.cooler.y - 2 && wp.y <= L.cooler.y + 60) return mixTap(wp);
+    if (S.scene === 'front' && S.sig8 && canopyUp() && wp.y >= 174 && wp.y <= 200) return canopyTap();
     { const vk = vipHit(wp); if (vk) return vipTap(vk.c, vk.k); }
     { const pk = pickHit(wp); if (pk) return pickTap(pk.c, pk.k); }
     for (let i = 0; i < L.tables.length; i++) if (inBox(wp, L.tableBox(i))) return tableTap(i);
@@ -2941,7 +3294,7 @@ function drawTickets(now) {
     if (sel) srr(b.x - 0.6, y + 1.4, b.w + 1.2, b.h - 0.8, 1.5, '#D8322A', 1);
     txt(LANG === 'zh' ? `${tk.table + 1}号台` : `T${tk.table + 1}`, b.x + b.w / 2, y + 7.6, 5, '#9A2A1C', 'center', 900);
     fitTxt(dshort(tk.dish), b.x + b.w / 2, y + 15, LANG === 'zh' ? 6.5 : 5, 25, '#2A1C12', 'center', 900);
-    fitTxt(tk.boss ? T('bossTk') : stName(DISHES[tk.dish].st), b.x + b.w / 2, y + 22.5, 4.8, 25, tk.boss ? '#9A2A1C' : '#7A6656', 'center', tk.boss ? 900 : 700);
+    fitTxt(tk.boss ? T('bossTk') : tk.dish === 'congee' ? T('stJook') : stName(DISHES[tk.dish].st), b.x + b.w / 2, y + 22.5, 4.8, 25, tk.boss ? '#9A2A1C' : '#7A6656', 'center', tk.boss ? 900 : 700);
     if (tk.started) flameIcon(b.x + b.w - 4, y + 7.6, 2.4);
     if (c) patBar(b.x + 2, y + b.h - 4.2, b.w - 4, c.pat / c.patMax);
     g.restore();
@@ -2951,41 +3304,72 @@ function drawTickets(now) {
   if (S.tickets.length > 6) { frr(166, 50, 12, 9, 4.5, '#C8352B'); txt('+' + (S.tickets.length - 6), 172, 54.6, 5.5, '#FFF', 'center', 900); }
 }
 function drawStations(now, k) {
-  // ---- noodle pot ----
-  soft(34, 147, 32, 4, [0, 0, 0], 0.45);
-  g.beginPath(); g.moveTo(6, 113); g.lineTo(62, 113); g.lineTo(61, 144); g.quadraticCurveTo(61, 147, 58, 147); g.lineTo(10, 147); g.quadraticCurveTo(7, 147, 7, 144); g.closePath();
-  g.fillStyle = lin(6, 0, 62, 0, [[0, '#7E8890'], [0.22, '#E8EDF0'], [0.45, '#B4BDC4'], [0.8, '#D2D8DC'], [1, '#6E7880']]); g.fill();
-  R(6.5, 121, 55, 1.4, 'rgba(0,0,0,.18)'); R(6.5, 140, 55, 1.4, 'rgba(0,0,0,.18)');
-  fov(34, 113, 28, 3.6, lin(0, 109, 0, 117, [[0, '#F4F7F9'], [1, '#8A949C']]));
-  fov(34, 113.4, 26.4, 2.8, lin(0, 110, 0, 116, [[0, '#9ECFE0'], [1, '#D8EEF4']]));
-  for (let i = 0; i < 7; i++) { const t = (now * 2 + hash(i) * 7) % 1; fov(12 + hash(i * 5) * 44, 113 + (hash(i * 9) - 0.5) * 2.4, 0.6 + t * 0.6, 0.35 + t * 0.3, `rgba(255,255,255,${0.7 * (1 - t)})`); }
-  frr(1.5, 124, 6, 2.4, 1.2, '#59616B'); frr(60.5, 124, 6, 2.4, 1.2, '#59616B');
-  steamPuffs(34, 110, 44, 6, now, 22, 0.45, 3.2, 3);
+  // ---- noodle pot (noodles, wontons, greens) ----
+  soft(28, 147, 26, 4, [0, 0, 0], 0.45);
+  g.beginPath(); g.moveTo(6, 113); g.lineTo(50, 113); g.lineTo(49, 144); g.quadraticCurveTo(49, 147, 46, 147); g.lineTo(10, 147); g.quadraticCurveTo(7, 147, 7, 144); g.closePath();
+  g.fillStyle = lin(6, 0, 50, 0, [[0, '#7E8890'], [0.22, '#E8EDF0'], [0.45, '#B4BDC4'], [0.8, '#D2D8DC'], [1, '#6E7880']]); g.fill();
+  R(6.5, 121, 43, 1.4, 'rgba(0,0,0,.18)'); R(6.5, 140, 43, 1.4, 'rgba(0,0,0,.18)');
+  fov(28, 113, 22, 3.4, lin(0, 109, 0, 117, [[0, '#F4F7F9'], [1, '#8A949C']]));
+  fov(28, 113.4, 20.4, 2.6, lin(0, 110, 0, 116, [[0, '#9ECFE0'], [1, '#D8EEF4']]));
+  for (let i = 0; i < 6; i++) { const t = (now * 2 + hash(i) * 7) % 1; fov(10 + hash(i * 5) * 36, 113 + (hash(i * 9) - 0.5) * 2.2, 0.6 + t * 0.6, 0.35 + t * 0.3, `rgba(255,255,255,${0.7 * (1 - t)})`); }
+  frr(1.5, 124, 6, 2.4, 1.2, '#59616B'); frr(48.5, 124, 3, 2.4, 1.2, '#59616B');
+  steamPuffs(28, 110, 36, 6, now, 22, 0.45, 3.2, 3);
   for (let i = 0; i < 2; i++) {
-    const b = L.potSlot(i), sl = S.pot.slots[i + k], cx = b.x + 13;
+    const b = L.potSlot(i), sl = S.pot.slots[i + k], cx = b.x + 11;
     // bamboo-handled noodle strainer
     g.lineCap = 'round'; g.beginPath(); g.moveTo(cx, 112.5); g.lineTo(cx - 3, 101); g.strokeStyle = '#C89A5A'; g.lineWidth = 1.5; g.stroke(); g.lineCap = 'butt';
     fov(cx - 3.1, 100.6, 0.9, 0.9, '#8A6030');
-    oval(cx, 113, 7.4, 2.2); g.strokeStyle = '#C8CED4'; g.lineWidth = 0.7; g.stroke();
+    oval(cx, 113, 6.6, 2); g.strokeStyle = '#C8CED4'; g.lineWidth = 0.7; g.stroke();
     if (sl) {
-      g.save(); g.beginPath(); g.ellipse(cx, 113, 7, 2, 0, 0, TAU); g.clip();
-      if (sl.dish === 'wonton') { strandsAt(cx, 113, 6, 1.6, sl.phase === 'noodle' ? ['#F2D27A', '#E8C060'] : ['#F2E4CC', '#E8C8B0'], 1); }
-      else if (sl.dish === 'congee') { fov(cx, 113, 6.6, 1.8, '#F4EEDC'); strandsAt(cx, 113, 5, 1.3, ['#F8F2E4', '#F0D8C8'], 3); }
-      else if (sl.dish === 'shrimp') { for (let k = 0; k < 5; k++) { g.save(); g.translate(cx - 4.5 + k * 2.2, 113 + (k % 2) * 0.6 - 0.3); g.beginPath(); g.arc(0, 0, 0.9 + 0.2 * (k % 2), Math.PI * 0.15, Math.PI * 1.6); g.strokeStyle = sl.m > 0.6 ? '#F07A4A' : '#C8B8A8'; g.lineWidth = 0.8; g.stroke(); g.restore(); } }
-      else { strandsAt(cx, 113, 6, 1.6, ['#3E9A4A', '#6CC86A'], 2); }
+      g.save(); g.beginPath(); g.ellipse(cx, 113, 6.2, 1.8, 0, 0, TAU); g.clip();
+      if (sl.dish === 'wonton') { strandsAt(cx, 113, 5.4, 1.5, sl.phase === 'noodle' ? ['#F2D27A', '#E8C060'] : ['#F2E4CC', '#E8C8B0'], 1); }
+      else if (sl.dish === 'shrimp') { for (let k = 0; k < 4; k++) { g.save(); g.translate(cx - 3.6 + k * 2.4, 113 + (k % 2) * 0.6 - 0.3); g.beginPath(); g.arc(0, 0, 0.9 + 0.2 * (k % 2), Math.PI * 0.15, Math.PI * 1.6); g.strokeStyle = sl.m > 0.6 ? '#F07A4A' : '#D8C8C0'; g.lineWidth = 0.9; g.stroke(); g.restore(); } }
+      else { strandsAt(cx, 113, 5.4, 1.5, ['#3E9A4A', '#6CC86A'], 2); }
       g.restore();
       const d = DISHES[sl.dish]; const [lo, hi] = sl.phase === 'noodle' ? [d.nlo, d.nhi] : [d.lo, d.hi];
-      gauge(b.x + 2, 103.5, 22, sl.m, lo, hi);
-      frr(b.x + 3, 123.2, 20, 6.4, 1.2, 'rgba(255,253,244,.92)'); fitTxt(dshort(sl.dish), cx, 126.5, 4.8, 18.5, '#2A1C12', 'center', 900);
-      if (sl.m >= lo && sl.m <= hi) glow(b.x + 1, 100, 24, 30, now);
-    } else if (nextTicketFor('pot')) glow(b.x + 4, 108, 18, 10, now);
+      gauge(b.x + 2, 103.5, 18, sl.m, lo, hi);
+      frr(b.x + 2, 123.2, 18, 6.4, 1.2, 'rgba(255,253,244,.92)'); fitTxt(dshort(sl.dish), cx, 126.5, 4.6, 16.5, '#2A1C12', 'center', 900);
+      if (sl.m >= lo && sl.m <= hi) glow(b.x + 1, 100, 20, 30, now);
+    } else if (nextTicketFor('pot', potF)) glow(b.x + 3, 108, 16, 10, now);
   }
-  // salt + oil jar
-  soft(67.5, 147, 7, 1.5, [0, 0, 0], 0.4);
-  frr(62.5, 129, 10, 17, 2.5, lin(62, 0, 73, 0, [[0, 'rgba(200,180,120,.85)'], [0.4, 'rgba(255,240,190,.95)'], [1, 'rgba(170,140,80,.85)']]));
-  R(63, 137, 9, 8.5, S.pot.seasoned ? 'rgba(200,150,60,.25)' : 'rgba(220,170,60,.55)');
-  frr(62, 126.2, 11, 3.4, 1.3, '#C8352B'); frr(64, 131.5, 7, 5, 0.8, '#FFF6E4'); txt(LANG === 'zh' ? '盐油' : 'S+O', 67.5, 134, LANG === 'zh' ? 3.6 : 3.3, '#9A2A1C', 'center', 900);
-  if (!S.pot.seasoned && S.tickets.some(t => t.dish === 'choysum')) glow(62, 126, 11, 20, now);
+  // ---- 生滚 congee: the big claypot of base behind, the small pot on its own flame in front ----
+  { const b = L.jook, sl = S.jook[k / 2], cx = b.x + 13;
+    // big pot of congee base, always on a low simmer
+    soft(cx, 121, 12, 2.4, [0, 0, 0], 0.4);
+    g.beginPath(); g.moveTo(b.x + 2, 106); g.quadraticCurveTo(b.x + 1, 119, b.x + 6, 121); g.lineTo(b.x + 20, 121); g.quadraticCurveTo(b.x + 25, 119, b.x + 24, 106); g.closePath();
+    g.fillStyle = lin(b.x, 0, b.x + 26, 0, [[0, '#4A2410'], [0.3, '#8A4A22'], [0.55, '#6A3418'], [1, '#3A1A0A']]); g.fill();
+    R(b.x + 2.5, 110, 21, 0.9, 'rgba(240,210,160,.35)');
+    fov(cx, 106, 11.4, 2.6, '#3A1A0A'); fov(cx, 106.2, 10.2, 2, '#F2ECDC');
+    for (let i = 0; i < 3; i++) { const t = (now * 0.9 + hash(i * 3) * 5) % 1; fov(cx - 6 + hash(i * 7) * 12, 106.2, 0.5 + t * 0.7, 0.25 + t * 0.3, `rgba(255,255,255,${0.8 * (1 - t)})`); }
+    g.lineCap = 'round'; g.beginPath(); g.moveTo(cx + 5, 106); g.lineTo(cx + 9, 98); g.strokeStyle = '#B8C0C6'; g.lineWidth = 1.2; g.stroke(); g.lineCap = 'butt';
+    steamPuffs(cx, 104, 16, 4, now, 18, 0.3, 2.6, 2);
+    // small pot on the burner
+    frr(b.x + 3, 139.5, 20, 6.5, 1.5, lin(0, 139, 0, 146, [[0, '#3A3F46'], [1, '#16181B']]));
+    for (let f = 0; f < 4; f++) { const fl = REDUCED ? 0.6 : hash(Math.floor(now * 14) + f * 7 + 91); g.save(); g.globalCompositeOperation = 'lighter'; fov(b.x + 7 + f * 4, 139.4 - fl * 1.2, 1.1, 1.4 + fl * 1.2, sl ? 'rgba(90,140,255,.85)' : 'rgba(90,140,255,.35)'); g.restore(); }
+    g.beginPath(); g.moveTo(b.x + 5, 128); g.lineTo(b.x + 6, 138.5); g.lineTo(b.x + 20, 138.5); g.lineTo(b.x + 21, 128); g.closePath();
+    g.fillStyle = lin(b.x + 5, 0, b.x + 21, 0, [[0, '#7E8890'], [0.3, '#E8EDF0'], [0.6, '#B4BDC4'], [1, '#6E7880']]); g.fill();
+    frr(b.x + 21, 129.5, 5, 1.6, 0.8, '#2A2A2A');
+    fov(cx, 128, 8, 2.1, '#C8D0D6');
+    if (sl) {
+      const d = DISHES.congee, fish = sl.phase === 'fish', [lo, hi] = fish ? [d.flo, d.fhi] : [d.lo, d.hi], boil = fish || sl.m >= d.lo * 0.8;
+      fov(cx, 128.2, 7.2, 1.7, '#F4EEDC');
+      if (boil) for (let i = 0; i < 4; i++) { const t = (now * 3 + hash(i * 11) * 5) % 1; fov(cx - 5 + hash(i * 13) * 10, 128.2, 0.4 + t * 0.6, 0.2 + t * 0.25, `rgba(255,255,255,${0.9 * (1 - t)})`); }
+      if (fish) { const wh = Math.min(1, sl.m / d.flo); for (let i = 0; i < 4; i++) fov(cx - 4.5 + i * 3, 128 + (i % 2) * 0.5 - 0.2, 1.6, 0.75, `rgb(${Math.round(232 + 20 * wh)},${Math.round(196 + 52 * wh)},${Math.round(184 + 60 * wh)})`);
+        R(cx - 2, 127.6, 2.4, 0.4, '#E8B84A'); R(cx + 2.4, 128.4, 2, 0.4, '#E8B84A'); }
+      if (boil) steamPuffs(cx, 126, 10, 3, now, 16, 0.35, 2.4, 2);
+      gauge(b.x + 3, 101, 20, sl.m, lo, hi);
+      frr(b.x + 3, 140.2, 20, 6, 1.2, 'rgba(255,253,244,.92)'); fitTxt(fish ? (LANG === 'zh' ? '鱼片' : 'fish') : (LANG === 'zh' ? '粥底' : 'base'), cx, 143.3, 4.4, 18, '#2A1C12', 'center', 900);
+      if (sl.m >= lo && sl.m <= hi) glow(b.x + 1, 99, 24, 48, now);
+    } else if (nextTicketFor('pot', jookF)) glow(b.x + 4, 124, 18, 16, now);
+  }
+  // salt + oil jar, on its little wall shelf
+  { const jx = L.jar.x + 7;
+    frr(jx - 9, 95.5, 18, 1.8, 0.6, '#9AA3AA'); R(jx - 7, 97.3, 1, 2.4, '#6E7880'); R(jx + 6, 97.3, 1, 2.4, '#6E7880');
+    soft(jx, 95.5, 6, 1.2, [0, 0, 0], 0.35);
+    frr(jx - 5, 78.5, 10, 17, 2.5, lin(jx - 5, 0, jx + 6, 0, [[0, 'rgba(200,180,120,.85)'], [0.4, 'rgba(255,240,190,.95)'], [1, 'rgba(170,140,80,.85)']]));
+    R(jx - 4.5, 86.5, 9, 8.5, S.pot.seasoned ? 'rgba(200,150,60,.25)' : 'rgba(220,170,60,.55)');
+    frr(jx - 5.5, 75.7, 11, 3.4, 1.3, '#C8352B'); frr(jx - 3.5, 81, 7, 5, 0.8, '#FFF6E4'); txt(LANG === 'zh' ? '盐油' : 'S+O', jx, 83.5, LANG === 'zh' ? 3.6 : 3.3, '#9A2A1C', 'center', 900);
+    if (!S.pot.seasoned && S.tickets.some(t => t.dish === 'choysum')) glow(jx - 6, 75, 12, 21, now); }
   // ---- claypots ----
   for (let i = 0; i < 2; i++) {
     const b = L.clay(i), sl = S.clay[i + k], cx = b.x + 12;
@@ -3055,6 +3439,7 @@ function drawKitchen(now) {
   soft(64, 246, 70, 46, [255, 140, 50], fireA);
   drawTickets(now);
   drawStations(now, 0);
+  drawWalkers(now, 'kitchen');
   // ---- wok station ----
   if (w.dish) {
     ticketPaper(24, 163.5, 82, 15.5, lin(0, 163, 0, 179, [[0, '#FFFEF8'], [1, '#F1EBDB']])); R(24, 163.5, 82, 1.2, '#C8352B');
@@ -3213,6 +3598,58 @@ function stool(x, y) {
   g.fillStyle = lin(x - 6, 0, x + 6, 0, [[0, '#8E1A12'], [0.4, '#D8392C'], [1, '#7A140E']]); g.fill();
   fov(x, y + 0.6, 5.4, 1.8, lin(0, y - 1, 0, y + 2, [[0, '#FF6A58'], [1, '#C8281E']])); fov(x, y + 0.5, 1.2, 0.4, '#7A140E');
 }
+function flipStool(x, y) {   // a stool turned upside down on a closed table
+  g.beginPath(); g.moveTo(x - 4.6, y - 1); g.lineTo(x - 6, y - 9); g.lineTo(x - 4, y - 9); g.lineTo(x - 2.6, y - 3); g.lineTo(x + 2.6, y - 3); g.lineTo(x + 4, y - 9); g.lineTo(x + 6, y - 9); g.lineTo(x + 4.6, y - 1); g.closePath();
+  g.fillStyle = lin(x - 6, 0, x + 6, 0, [[0, '#8E1A12'], [0.4, '#D8392C'], [1, '#7A140E']]); g.fill();
+  fov(x, y - 0.6, 5.4, 1.8, lin(0, y - 2, 0, y + 1, [[0, '#C8281E'], [1, '#8E1A12']]));
+}
+function umbrella(x, y, now) {   // a big street umbrella over a table in the rain
+  const ty = S.event === 'typhoon', sw = REDUCED ? 0 : Math.sin(now * (ty ? 7 : 1.6) + x) * (ty ? 1.8 : 0.4), cx = x + sw, cy = y - 44;
+  line(x, y - 30, cx, cy, '#B8BCC0', 0.9);
+  g.save(); g.beginPath(); g.ellipse(cx, cy + 4, 25, 11, 0, Math.PI, 0); g.closePath(); g.clip();
+  for (let k = -4; k < 4; k++) R(cx + k * 7, cy - 9, 7, 14, k % 2 ? '#F2EEE4' : '#C8352B');
+  R(cx - 26, cy + 1, 52, 3, 'rgba(0,0,0,.18)'); g.restore();
+  for (let k = -3; k <= 3; k++) fov(cx + k * 7, cy + 4, 3.6, 1.3, k % 2 ? '#F2EEE4' : '#C8352B');
+  fov(cx, cy - 7, 1.2, 1, '#EEE');
+}
+function cameraCrew(t, now) {
+  const sd = t.x > W * 1.6 ? -1 : 1, x = t.x + sd * 25;
+  personWalk(x, t.y + 12, PALS[3], 0, sd > 0);
+  frr(x - 5 + sd * 1, t.y - 22, 10, 6.5, 1.2, '#2A2C32'); fov(x - sd * 5.5, t.y - 18.8, 2.2, 2.2, '#5A6E88'); fov(x - sd * 5.5, t.y - 18.8, 1.2, 1.2, '#9AD0FF'); R(x - 3, t.y - 24, 4, 2, '#3A3C42');
+  const on = REDUCED || Math.sin(now * 5) > -0.3, lb = ZE('录影中', 'REC'), w0 = tw(lb, 3.8, 900) + 10;
+  frr(x - w0 / 2, t.y - 33, w0, 6.4, 3.2, 'rgba(14,16,28,.85)'); if (on) fov(x - w0 / 2 + 3.6, t.y - 29.8, 1.4, 1.4, '#FF3A3A'); txt(lb, x + 1.8, t.y - 29.7, 3.8, '#FFF6E4', 'center', 900);
+  const hy = t.y - 33 - (S.customers.some(c => c.table === L.tables.indexOf(t) && c.state === 'ordered') ? 30 : 0), nm = ZE('主持人', 'TV host'), w1 = tw(nm, 3.8, 900) + 8;
+  frr(t.x - w1 / 2, hy, w1, 6, 3, 'rgba(120,30,90,.9)'); txt(nm, t.x, hy + 3, 3.8, '#FFE0F0', 'center', 900);
+}
+function tourFlag(t, now) {
+  const x = t.x - (t.big ? 37 : 23), y = t.y + 10, wv = REDUCED ? 0 : Math.sin(now * 4) * 0.8;
+  line(x, y, x, y - 40, '#8A8A90', 0.7);
+  g.beginPath(); g.moveTo(x, y - 40); g.lineTo(x + 12, y - 37 + wv); g.lineTo(x, y - 33); g.closePath(); g.fillStyle = '#F4CE4A'; g.fill();
+  txt(ZE('团', 'T'), x + 4.2, y - 36.6, 3.6, '#8E1E16', 'center', 900);
+  const nm = ZE('旅行团', 'Tour group'), w0 = tw(nm, 3.8, 900) + 8; frr(t.x - w0 / 2, t.y + (t.big ? 24 : 12), w0, 6, 3, 'rgba(20,50,90,.88)'); txt(nm, t.x, t.y + (t.big ? 27 : 15), 3.8, '#CFE8FF', 'center', 900);
+}
+// screens for football nights, lanterns, the moon on Mid-Autumn night, and the signature dish in neon
+function pitch(x, y, w, h, now) {
+  R(x, y, w, h, lin(0, y, 0, y + h, [[0, '#3E9A4E'], [1, '#2C7A3A']])); for (let k = 0; k < 6; k++) if (k % 2) R(x + k * w / 6, y, w / 6, h, 'rgba(255,255,255,.06)');
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); srr(x + 1, y + 1, w - 2, h - 2, 0, 'rgba(255,255,255,.7)', 0.3); line(x + w / 2, y + 1, x + w / 2, y + h - 1, 'rgba(255,255,255,.7)', 0.3); oval(x + w / 2, y + h / 2, h * 0.22, h * 0.22); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 0.3; g.stroke();
+  for (let k = 0; k < 8; k++) { const px = x + w * (0.15 + 0.7 * ((Math.sin(now * (0.6 + k * 0.13) + k * 2) + 1) / 2)), py = y + h * (0.2 + 0.6 * ((Math.cos(now * (0.5 + k * 0.11) + k) + 1) / 2)); fov(px, py, Math.max(0.5, w / 90), Math.max(0.5, w / 90), k < 4 ? '#FF4A4A' : '#F4F4FF'); }
+  fov(x + w * (0.5 + 0.35 * Math.sin(now * 0.9)), y + h * (0.5 + 0.3 * Math.cos(now * 1.3)), Math.max(0.4, w / 120), Math.max(0.4, w / 120), '#FFF');
+  if (S.goalFx > 0 && Math.sin(now * 20) > 0) R(x, y, w, h, 'rgba(255,240,150,.35)'); g.restore();
+}
+function drawProps(now) {
+  const o = W, sc = (S.props && S.props.screen) || 0, live = S.event === 'match';
+  const show = (x, y, w, h) => { if (live) pitch(x, y, w, h, now); else { R(x, y, w, h, lin(0, y, 0, y + h, [[0, '#2A3E6A'], [1, '#18264A']])); fitTxt(ZE('新闻', 'NEWS'), x + w / 2, y + h / 2, Math.min(5, h * 0.35), w - 2, 'rgba(220,235,255,.7)', 'center', 900); } };
+  if (sc === 1) { line(o + 76, 82, o + 76, 87, '#2A2C32', 1); frr(o + 64, 87, 24, 17, 1.5, '#1A1A1E'); show(o + 66, 89, 20, 13, now); frr(o + 72, 104, 8, 1.6, 0.5, '#2A2C32'); }
+  if (sc === 2) { line(o + 94, 74, o + 94, 79, '#5A5A60', 0.5); line(o + 144, 74, o + 144, 79, '#5A5A60', 0.5); R(o + 92, 78, 54, 2, '#3A3A40'); R(o + 93, 80, 52, 30, '#EEE'); show(o + 94, 81, 50, 28, now); R(o + 92, 110, 54, 1.6, '#3A3A40'); }
+  if (sc === 3) { frr(o + 92, 68, 86, 52, 2, '#101014'); show(o + 95, 71, 80, 44, now); R(o + 92, 120, 86, 3, '#2A2C32'); txt(ZE('兴记 · 直播', 'HING KEE · LIVE'), o + 135, 121.5, 2.6, '#FFE27A', 'center', 800); }
+  if (hasProp('lantern')) for (let k = 0; k < 7; k += 2) {
+    const u = (k + 0.5) / 7, bx = o + 60 + u * 120, by = (1 - u) * (1 - u) * 34 + 2 * (1 - u) * u * 62 + u * u * 30 + 2.5, sw = REDUCED ? 0 : Math.sin(now * 1.4 + k) * 0.8;
+    line(bx, by + 2, bx + sw, by + 6, '#2A1C12', 0.35); fov(bx + sw, by + 10, 4, 4.6, rad(bx + sw - 1, by + 9, 0.4, 5, [[0, '#FFB08A'], [1, '#D8281E']])); R(bx + sw - 1.8, by + 5.4, 3.6, 1.1, '#E8B040'); R(bx + sw - 1.8, by + 14, 3.6, 1.1, '#E8B040');
+    g.save(); g.globalCompositeOperation = 'lighter'; soft(bx + sw, by + 10, 9, 9, [255, 120, 80], 0.22); g.restore(); }
+  if (S.event === 'moon') { soft(o + 108, 25, 14, 12, [255, 240, 190], 0.3); fov(o + 108, 25, 6, 6, rad(o + 106, 23, 0.5, 6, [[0, '#FFFBEA'], [1, '#F4DC8A']])); }
+  const sg = S.fame && S.fame.sign; if (sg && DISHES[sg]) { const nm = (LANG === 'zh' ? '招牌 ' + DISHES[sg].zh : 'SIGNATURE ' + DISHES[sg].en.toUpperCase()), fl = REDUCED ? 1 : 0.85 + 0.15 * Math.sin(now * 9);
+    g.save(); frr(o + 91, 54, 32, 12, 2, '#140A14'); glowOn(`rgba(255,120,200,${0.9 * fl})`, 4); srr(o + 92, 55, 30, 10, 1.6, '#FF7AC8', 0.6); fitTxt(nm, o + 107, 60.2, 4, 28, '#FFE0F4', 'center', 900); g.restore(); }
+}
 function backStool(x, y) { fov(x, y, 5, 1.6, '#B8281E'); R(x - 4.2, y, 8.4, 3, '#8E1A12'); }
 function touristHat(x, y) {
   fov(x, y - 3.4, 7.6, 1.9, '#CDAF6A'); fov(x, y - 5.8, 4.6, 3.1, '#E8D29A'); frr(x - 4.6, y - 4.6, 9.2, 1.2, 0.5, '#C0453A');
@@ -3271,6 +3708,8 @@ function drawSeating(now, lo, hi) {
     const i = it.i, t = L.tables[i];
     const c = S.customers.find(c => c.table === i && c.state !== 'walk' && c.state !== 'leave' && c.state !== 'gone');
     if (t.big) { drawBigTable(t, i, c, over, now); continue; }
+    if (i < 2 && wet() && !canopyUp()) { line(t.x, t.y, t.x, t.y - 32, '#B8BCC0', 0.9); over.unshift(() => umbrella(t.x, t.y, now)); }
+    if (!c && !S.coins[i] && !tableOpen(i)) { soft(t.x, t.y + 17, 24, 4, [0, 0, 0], 0.45); tableTop(t, i); flipStool(t.x - 8, t.y - 0.5); flipStool(t.x + 8, t.y - 0.5); fov(t.x, t.y + 1, 20, 6.5, 'rgba(140,180,230,.14)'); continue; }
     soft(t.x, t.y + 17, 24, 4, [0, 0, 0], 0.45);
     backStool(t.x - 12, t.y - 4); backStool(t.x + 12, t.y - 4);
     let p = null;
@@ -3278,7 +3717,7 @@ function drawSeating(now, lo, hi) {
     if (c) { p = palOf(c); const mood = c.state === 'eating' ? 2 : (c.state === 'ordered' && c.pat / c.patMax < 0.25) ? -1 : 0;
       if (party) seats.back.forEach((dx, k) => personSeated(t.x + dx, t.y, k ? pp(k) : p, mood));
       else (c.fat ? personFat : personSeated)(t.x, t.y, p, mood);
-      if (c.lang === 'en' && !c.reg) touristHat(t.x, t.y - (c.fat ? 22.5 : 19.5)); }
+      if (c.lang === 'en' && !c.reg) touristHat(t.x, t.y - (c.fat ? 22.5 : 19.5)); if (c.tour) seats.back.forEach(dx => touristHat(t.x + dx, t.y - 19.5)); }
     tableTop(t, i);
     if (c) {
       if (party) seats.back.forEach((dx, k) => personHands(t.x + dx, t.y - 7.2, k ? pp(k) : p));
@@ -3300,9 +3739,12 @@ function drawSeating(now, lo, hi) {
         if (c.multi) orderCardBig(t, c); else orderCard(t, c);
         if (S.hands.some(h => (h.kind === 'dish' && wants(c, h.dish)) || (h.kind === 'roast' && roWants(c, h)) || (h.kind === 'drink' && h.drink === c.drink && !c.drinkServed))) glow(t.x - 21, t.y - 30, 42, 38, now);
       });
+      if (c.state === 'eating' && c.drink && !c.drinkServed) over.push(() => wantChip(t, c, t.y - 57, now));
       if (party && c.state !== 'gone') over.push(() => { const tg = T('party', c.n), w0 = tw(tg, 4, 900) + 6; frr(t.x + 21 - w0, t.y + 12, w0, 6, 3, 'rgba(14,16,28,.78)'); txt(tg, t.x + 21 - w0 / 2, t.y + 15, 4, '#FFE27A', 'center', 900); });
       if (c.fat && c.state !== 'gone') over.push(() => { const hy = t.y + 12, tg = T('fatTag'), w0 = tw(tg, 4, 900) + 6; frr(t.x - w0 / 2, hy, w0, 6, 3, 'rgba(14,16,28,.78)'); txt(tg, t.x, hy + 3, 4, '#FFB37A', 'center', 900); });
       if (c.reg && c.state !== 'gone') over.push(() => { const hy = c.state === 'ordered' ? t.y - 63 : t.y - 33, nm = regName(c.reg), w0 = tw(nm, 3.8, 900) + 8; frr(t.x - w0 / 2, hy, w0, 6, 3, 'rgba(20,60,40,.85)'); txt(nm, t.x, hy + 3, 3.8, '#BDF5C8', 'center', 900); });
+      if (c.host && c.state !== 'gone') over.push(() => cameraCrew(t, now));
+      if (c.tour && c.state !== 'gone') over.push(() => tourFlag(t, now));
       if (c.hai && c.state !== 'gone') over.push(() => { const hy = c.state === 'ordered' ? t.y - 63 : t.y - 33; frr(t.x - 13, hy, 26, 6, 3, 'rgba(14,16,28,.75)'); txt(LANG === 'zh' ? '海叔' : 'Uncle Hoi', t.x, hy + 3, 3.8, '#FFE27A', 'center', 900); });
       if (c.sayT > 0 && c.sayMsg) over.push(() => bubble(t.x, c.state === 'ordered' ? t.y - 58 : t.y - 26, c.sayMsg, 5.5));
     }
@@ -3312,9 +3754,9 @@ function drawSeating(now, lo, hi) {
 function drawBigTable(t, i, c, over, now) {
   const offs = [-21, -7, 7, 21], ppl = c ? Math.min(c.n || 1, 4) : 0;
   soft(t.x, t.y + 19, 38, 5, [0, 0, 0], 0.45);
-  offs.forEach(k => backStool(t.x + k, t.y - 6));
+  const closed = !c && !S.coins[i] && !tableOpen(i); if (!closed) offs.forEach(k => backStool(t.x + k, t.y - 6));
   const mood = c ? (c.state === 'eating' ? 2 : (c.state === 'ordered' && c.pat / c.patMax < 0.25) ? -1 : 0) : 0;
-  for (let j = 0; j < ppl; j++) { personSeated(t.x + offs[j], t.y - 2, PALS[c.pals ? c.pals[j] : c.pal], mood); if (c.lang === 'en') touristHat(t.x + offs[j], t.y - 21.5); }
+  for (let j = 0; j < ppl; j++) { personSeated(t.x + offs[j], t.y - 2, PALS[c.pals ? c.pals[j] : c.pal], mood); if (c.lang === 'en' || c.tour) touristHat(t.x + offs[j], t.y - 21.5); }
   g.lineCap = 'round'; [[-16, 8], [16, -8]].forEach(([a, b]) => { g.beginPath(); g.moveTo(t.x + a, t.y + 4); g.lineTo(t.x + b, t.y + 19); g.strokeStyle = '#7C868E'; g.lineWidth = 1.2; g.stroke(); }); g.lineCap = 'butt';
   fov(t.x, t.y + 2.6, 33, 9.8, '#B9B2A2');
   fov(t.x, t.y, 33, 9.6, lin(0, t.y - 9, 0, t.y + 9, [[0, '#FFFDF7'], [1, '#E7E0D0']]));
@@ -3327,9 +3769,11 @@ function drawBigTable(t, i, c, over, now) {
     if (c.drinkServed) { drawFood(c.drink, t.x + 6, t.y - 1.6, 0.7); drawFood(c.drink, t.x - 6, t.y + 2.2, 0.7); }
   }
   if (S.coins[i]) { for (let k = 0; k < 4; k++) { fov(t.x - 4 + k * 3, t.y - 1.4 - (k % 2) * 0.6, 1.6, 0.8, '#B8901E'); fov(t.x - 4 + k * 3, t.y - 2 - (k % 2) * 0.6, 1.6, 0.8, '#F4CE4A'); } frr(t.x - 5, t.y - 6, 9, 3.4, 0.5, '#6AB86A'); over.push(() => glow(t.x - 10, t.y - 9, 20, 10, now)); }
+  if (closed) { offs.forEach(k => flipStool(t.x + k, t.y + 0.5)); fov(t.x, t.y + 1, 32, 9, 'rgba(140,180,230,.14)'); return; }
   stool(t.x - 30, t.y + 11); stool(t.x + 30, t.y + 11); stool(t.x - 10, t.y + 14); stool(t.x + 10, t.y + 14);
   if (c && (c.n || 1) > 4) [-25, 25, -9, 9].slice(0, Math.min(4, c.n - 4)).forEach((dx, k) => personBack(t.x + dx, t.y + 22, PALS[c.pals ? c.pals[4 + k] : c.pal]));
   if (!c) return;
+  if (c.tour) over.push(() => tourFlag(t, now));
   over.push(() => { const tg = T('party', c.n), tw0 = tw(tg, 4.2, 900) + 6; frr(t.x + 33 - tw0, t.y + 12, tw0, 6.4, 3, 'rgba(14,16,28,.8)'); txt(tg, t.x + 33 - tw0 / 2, t.y + 15.2, 4.2, '#FFE27A', 'center', 900); });
   if (c.state === 'seated') over.push(() => { bubble(t.x, t.y - 31, '？', 7); glow(t.x - 34, t.y - 34, 68, 42, now); patBar(t.x - 15, t.y + 20.5, 30, c.pat / c.patMax); });
   if (c.state === 'ordered') over.push(() => {
@@ -3337,6 +3781,7 @@ function drawBigTable(t, i, c, over, now) {
     orderCardBig(t, c);
     if (S.hands.some(h => (h.kind === 'dish' && wants(c, h.dish)) || (h.kind === 'roast' && roWants(c, h)) || (h.kind === 'drink' && h.drink === c.drink && !c.drinkServed))) glow(t.x - 34, t.y - 34, 68, 42, now);
   });
+  if (c.state === 'eating' && c.drink && !c.drinkServed) over.push(() => wantChip(t, c, t.y - 58, now));
   if (c.sayT > 0 && c.sayMsg) over.push(() => bubble(t.x, c.state === 'ordered' ? t.y - 70 : t.y - 30, c.sayMsg, 5.5));
 }
 function orderCardBig(t, c) {
@@ -3353,11 +3798,37 @@ function orderCardBig(t, c) {
   if (c.drink && !c.drinkServed) { fov(x + w - 2, y + 1, 5.6, 5.6, '#FFF8EC'); drawFood(c.drink, x + w - 2, y + 3.4, 0.6); }
   roChip(c, x + 2, y + 1);
 }
+function drawRain(o, y0, y1, now, wind) {
+  g.save(); g.beginPath(); g.rect(o, y0, W, y1 - y0); g.clip();
+  R(o, y0, W, y1 - y0, 'rgba(40,60,110,.16)');
+  if (!REDUCED) {
+    const n = wind ? 110 : 70, lean = wind ? 0.5 : 0.12, h = y1 - y0;
+    g.beginPath();
+    for (let i = 0; i < n; i++) { const sp = 150 + hash(i * 7 + 1) * 90, len = 5 + hash(i * 3) * 4, y = y0 + ((hash(i * 11) * h + now * sp) % h), x = o - 10 + ((hash(i * 13 + 5) * (W + 30) + now * sp * lean) % (W + 30));
+      g.moveTo(x, y); g.lineTo(x - len * lean, y - len); }
+    g.strokeStyle = 'rgba(200,220,250,.42)'; g.lineWidth = 0.45; g.stroke();
+    for (let i = 0; i < 14; i++) { const p = (now * 1.7 + hash(i * 17)) % 1, x = o + hash(i * 29 + Math.floor(now * 1.7 + hash(i * 17))) * W, y = Math.max(y0 + 30, 186) + hash(i * 31 + 3) * (y1 - Math.max(y0 + 30, 186));
+      if (y < y1) { oval(x, y, 1 + p * 3, 0.4 + p * 1.1); g.strokeStyle = `rgba(200,220,250,${0.45 * (1 - p)})`; g.lineWidth = 0.35; g.stroke(); } }
+  }
+  g.restore();
+}
+function drawCanopy(now) {
+  if (!hasProp('canopy')) return;
+  const o = W;
+  if (S.canopyDown) { frr(o + 62, 175, W - 63, 4.4, 2.2, lin(0, 175, 0, 179.4, [[0, '#3E8A58'], [1, '#1E5A38']])); for (let x = o + 72; x < o + W; x += 22) R(x, 174.6, 1.2, 5.2, S.canopyTorn ? '#8A7A60' : '#E8E0D0'); return; }
+  const flap = S.sig8 && !REDUCED ? Math.sin(now * 16) * 1.6 : 0;
+  [o + 3, o + W - 3].forEach(px => { R(px - 0.8, 186, 1.6, 150, lin(px - 1, 0, px + 1, 0, [[0, '#6A7078'], [0.5, '#C8CED4'], [1, '#5A6068']])); fov(px, 336, 2.4, 0.9, 'rgba(0,0,0,.4)'); });
+  R(o, 176, W, 7, 'rgba(24,70,48,.75)');
+  for (let k = 0; k < 12; k++) { const x = o + k * 15, col = k % 2 ? '#F2EEE4' : '#2C7A52', d = flap * (k % 2 ? 1 : -1);
+    frr(x, 182, 15, 7 + d * 0.4, 0.4, col); fov(x + 7.5, 189 + d * 0.4, 7.5, 2.2, col); }
+  line(o, 182, o + W, 182, 'rgba(0,0,0,.35)', 0.5);
+  if (S.canopyT > 0) { glow(o + 2, 176, W - 4, 20, now); bubble(o + 90, 201, ZE(`点棚收起！${Math.ceil(S.canopyT)}`, `Tap to take it down! ${Math.ceil(S.canopyT)}`), 6, '#FFE27A'); }
+}
 function drawBack(now) {
-  if (!bgB) bgB = offscreen(bgBack, W * 2);
+  if (!bgB) bgB = offscreen(hallOn() ? bgHall : bgBack, W * 2);
   blit(bgB, W * 2);
   const o = W * 2;
-  for (let k = 0; k < 8; k++) {
+  for (let k = 0; k < (hallOn() ? 0 : 8); k++) {
     const u = (k + 0.5) / 8, bx = o + u * W, by = 100 + Math.sin(u * Math.PI) * 14;
     const fl = REDUCED ? 1 : 0.85 + 0.15 * Math.sin(now * 2.2 + k * 1.7);
     g.save(); g.globalCompositeOperation = 'lighter'; soft(bx, by + 1, 14, 12, [255, 190, 110], 0.28 * fl); g.restore();
@@ -3365,8 +3836,36 @@ function drawBack(now) {
   }
   drawSeating(now, W * 2 - 0.1, W * 3 + 20);
   drawWaiter(W * 2 - 12, W * 3 + 20);
+  if (wet() && !hallOn()) drawRain(o, 16, H, now, S.event === 'typhoon');
   R(o, 16, W, H - 16, rad(o + 90, 210, 90, 230, [[0, 'rgba(8,6,18,0)'], [1, 'rgba(8,6,18,.5)']]));
   drawTab(L.tabB2, -1, now, S.customers.some(c => !L.tables[c.table].big && c.state === 'seated') || S.pass.length > 0);
+}
+function bgHall() {   // the side street turned into an air-conditioned room
+  const o = W * 2;
+  R(o, 0, W, H, '#20242C');
+  R(o, 0, W, 50, lin(0, 0, 0, 50, [[0, '#CFCBBE'], [1, '#B8B2A2']]));
+  for (let x = 0; x < W; x += 20) line(o + x, 0, o + x, 50, 'rgba(0,0,0,.08)', 0.4);
+  for (const x of [26, 90, 154]) { soft(o + x, 30, 34, 18, [220, 245, 255], 0.35); frr(o + x - 17, 26, 34, 3.4, 1.7, '#F4FFFF'); R(o + x - 18, 25, 36, 1, '#9AA0A4'); }
+  R(o, 50, W, 92, lin(0, 50, 0, 142, [[0, '#EDE6D2'], [1, '#DCD3BC']]));
+  for (let y = 58; y < 142; y += 8) line(o, y, o + W, y, 'rgba(120,100,70,.12)', 0.35);
+  for (let x = 4; x < W; x += 8) line(o + x, 50, o + x, 142, 'rgba(120,100,70,.08)', 0.35);
+  R(o, 140, W, 36, lin(0, 140, 0, 176, [[0, '#3E7A5E'], [1, '#2C5A44']])); R(o, 139, W, 2, '#C8A848');
+  // two wall air conditioners
+  for (const x of [22, 136]) { frr(o + x, 62, 30, 13, 2, lin(0, 62, 0, 75, [[0, '#FAFAF6'], [1, '#D8DAD6']])); for (let k = 0; k < 4; k++) line(o + x + 3, 70 + k * 1.3, o + x + 27, 70 + k * 1.3, '#A8ACB0', 0.35); fov(o + x + 26, 65, 0.8, 0.8, '#5AE6FF');
+    for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(o + x + 6 + k * 9, 77); g.quadraticCurveTo(o + x + 3 + k * 9, 82, o + x + 7 + k * 9, 88); g.strokeStyle = 'rgba(170,220,255,.35)'; g.lineWidth = 0.5; g.stroke(); } }
+  // sign
+  frr(o + 58, 84, 64, 26, 2, lin(0, 84, 0, 110, [[0, '#C8352B'], [1, '#8E1E16']])); srr(o + 59.2, 85.2, 61.6, 23.6, 1.6, '#F4CE4A', 0.6);
+  otxt(LANG === 'zh' ? '兴记冷气厅' : 'HING KEE A/C', o + 90, 93.5, LANG === 'zh' ? 7.4 : 5.6, '#FFE9A8', '#5A1008', 1);
+  fitTxt(LANG === 'zh' ? '冷气开放 · 风雨不改' : 'AIR-CONDITIONED', o + 90, 103.5, 4.4, 58, '#FFE0B0', 'center', 800);
+  // a fish tank and a clock
+  frr(o + 8, 100, 26, 30, 1.5, lin(0, 100, 0, 130, [[0, '#7AC8E0'], [1, '#2A6E8A']])); srr(o + 8, 100, 26, 30, 1.5, '#5A6068', 0.8); fov(o + 18, 114, 3, 1.5, '#F08A3A'); fov(o + 26, 121, 2.6, 1.3, '#E8D25A');
+  fov(o + 160, 112, 7, 7, '#F8F4EA'); oval(o + 160, 112, 7, 7); g.strokeStyle = '#5A4A3A'; g.lineWidth = 0.7; g.stroke(); line(o + 160, 112, o + 160, 107, '#2A1C12', 0.6); line(o + 160, 112, o + 163.5, 113, '#2A1C12', 0.6);
+  // mosaic floor
+  R(o, 176, W, 184, '#E8E0D0');
+  for (let y = 176; y < H; y += 6) for (let x = (y / 6) % 2 ? 0 : 3; x < W; x += 6) R(o + x, y, 3, 3, hash(x * 7 + y) > 0.85 ? '#2C7A52' : '#C8352B');
+  R(o, 176, W, 184, 'rgba(40,30,30,.35)');
+  L.tables.forEach(t => { if (t.big) soft(t.x, t.y + 8, 64, 28, [230, 245, 255], 0.22); });
+  BACK_LAYOUT.forEach(([x, y]) => { if (!L.tables.some(t => t.big && Math.abs(t.x - (o + x)) < 1 && t.y === y)) { oval(o + x, y + 6, 30, 9); g.setLineDash([2, 2]); g.strokeStyle = 'rgba(60,50,40,.35)'; g.lineWidth = 0.6; g.stroke(); g.setLineDash([]); } });
 }
 function bgBack() {
   const o = W * 2;
@@ -3428,10 +3927,14 @@ function drawFront(now) {
     txt('$' + priceOf(k), x + sw / 2, y0 + rh - 3.6, Math.min(3.6, sw * 0.48), '#2A1C12', 'center', 900);
   });
   if (S.customers.some(c => (c.state === 'ordered' || c.state === 'eating') && c.drink && !c.drinkServed)) glow(o + 62, 112, 26, 60, now);
+  drawProps(now);
+  drawCanopy(now);
   drawSeating(now, W - 0.1, W * 2 - 0.1);
   drawWaiter(W - 12, W * 2 + 12);
+  if (wet()) drawRain(o, 16, canopyUp() ? 182 : H, now, S.event === 'typhoon');
   // vignette
   R(o, 16, W, H - 16, rad(o + 90, 210, 90, 230, [[0, 'rgba(8,6,18,0)'], [1, 'rgba(8,6,18,.5)']]));
+  drawMix(now);
   drawTab(L.tabF, -1, now, S.pass.length > 0 || S.tickets.some(t => !t.started));
   if (hasRoast()) drawDownTab(now);
   if (hasBack()) drawTab(L.tabB, 1, now, S.customers.some(c => L.tables[c.table] && L.tables[c.table].big && (c.state === 'seated' || (c.state === 'ordered' && S.hands.some(h => h.kind === 'dish' && wants(c, h.dish))))) || L.tables.some((t, i) => t.big && S.coins[i]));
@@ -3449,6 +3952,18 @@ function orderCard(t, c) {
   if (dr) { frr(x + w - 13, y + 2, 11.5, 16, 3, 'rgba(42,28,18,.07)'); drawFood(c.drink, x + w - 7.2, y + 12.5, 0.9); txt('+', x + w - 14.5, y + 10.5, 5, '#9A2A1C', 'center', 900); }
   roChip(c, x + 2, y + 1);
 }
+function wantChip(t, c, y, now) {
+  if (c.state !== 'eating' || !c.drink || c.drinkServed) return;
+  const x = t.x, by = y + (REDUCED ? 0 : Math.sin(now * 4) * 0.6);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 2 * s; frr(x - 8, by, 16, 13, 4, '#FFF8EC'); g.restore();
+  g.beginPath(); g.moveTo(x - 2.4, by + 12.8); g.lineTo(x + 2.4, by + 12.8); g.lineTo(x, by + 15.2); g.closePath(); g.fillStyle = '#FFF8EC'; g.fill();
+  drawFood(c.drink, x, by + 8.4, 0.85);
+  if (c.afterSweet) { const f = clamp(1 - (S.real - c.sweetT0) / SWEET_TIP_S, 0, 1);
+    fov(x + 7.6, by + 0.6, 3.2, 3.2, f > 0 ? '#3A2A18' : 'rgba(58,42,24,.5)');
+    if (f > 0) { g.beginPath(); g.moveTo(x + 7.6, by + 0.6); g.arc(x + 7.6, by + 0.6, 2.6, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); g.closePath(); g.fillStyle = '#FFD24A'; g.fill(); }
+    else txt('$', x + 7.6, by + 0.8, 3.4, 'rgba(255,240,200,.6)', 'center', 900); }
+  if (S.hands.some(h => h.kind === 'drink' && h.drink === c.drink)) glow(x - 10, by - 2, 20, 17, now);
+}
 function roChip(c, x, y) { if (!c.roast || c.roastServed) return; fov(x, y, 6, 6, '#FFF8EC'); oval(x, y, 6, 6); g.strokeStyle = '#C8352B'; g.lineWidth = 0.6; g.stroke(); drawFood(c.roast, x, y + 1.6, 0.55, c.id); }
 function drawHUD(now) {
   view(0);
@@ -3461,7 +3976,17 @@ function drawHUD(now) {
   fitTxt(money(S.cash), 110, 8.8, 6.6, 30, S.cash < 0 ? '#FF8A7A' : '#B8F5C6', 'center', 800);
   const hn = handsMax(), hr = hn > 2 ? 5.4 : 6.4; for (let i = 0; i < hn; i++) { const x = hn > 2 ? 135 + i * 11.2 : 140 + i * 13.5; fov(x, 8.5, hr, hr, 'rgba(255,255,255,.1)'); oval(x, 8.5, hr, hr); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 0.5; g.stroke(); const it = S.hands[i]; if (it) { const k = it.kind === 'dish' ? it.dish : it.kind === 'roast' ? it.k : it.drink; drawFood(k, x, it.kind !== 'drink' ? 9 : 11.5, it.kind !== 'drink' ? 0.58 : 0.7, it.id || 1); frr(x - 7.5, 16.6, 15, 6.4, 2, 'rgba(200,53,43,.95)'); fitTxt(dshort(k), x, 19.9, 4.6, 14, '#FFF6E4', 'center', 900); } }
   frr(164.5, 4, 2.8, 9, 1.4, '#FFF6E4'); frr(170, 4, 2.8, 9, 1.4, '#FFF6E4');
-  otxt(S.scene === 'roast' ? T('roastSc') : S.scene === 'sweetk' ? T('sweetk') : S.scene === 'kitchen2' ? T('kitchen2') : S.scene === 'kitchen' ? T('kitchen') : S.scene === 'back' ? T('back') : T('front'), 90, 24.5, 5.4, '#FFF6E4', 'rgba(20,10,10,.6)', 1.4);
+  otxt(S.scene === 'roast' ? T('roastSc') : S.scene === 'sweetk' ? T('sweetk') : S.scene === 'kitchen2' ? T('kitchen2') : S.scene === 'kitchen' ? T('kitchen') : S.scene === 'back' ? (hallOn() ? ZE('冷气厅', 'A/C room') : T('back')) : T('front'), 90, 24.5, 5.4, '#FFF6E4', 'rgba(20,10,10,.6)', 1.4);
+  drawWeatherHUD(now);
+}
+function drawWeatherHUD(now) {
+  const gd = EV_GOAL[S.event], eg = S.evGoal;
+  if (gd && eg && S.phase === 'play') { const met = eg.met, tx = `${gd.chip[LANG === 'zh' ? 0 : 1]} ${Math.min(eg.prog, eg.n)}/${eg.n}${met ? ' ✓' : ''}`;
+    frr(133, 19, 45, 8.6, 4.3, met ? 'rgba(62,138,88,.92)' : 'rgba(14,16,28,.82)'); srr(133, 19, 45, 8.6, 4.3, 'rgba(255,226,122,.6)', 0.4); fitTxt(tx, 155.5, 23.5, 4.6, 42, met ? '#FFF6E4' : '#FFE27A', 'center', 900); }
+  if (S.goalFx > 0) { const a = Math.min(1, S.goalFx); g.save(); g.globalAlpha = a; otxt(ZE('入波！', 'GOAL!'), 90, 60 - (2.5 - S.goalFx) * 6, 16, '#FFE27A', '#C8281E', 2); g.restore(); }
+  if (!(S.canopyT > 0)) return;
+  const a = REDUCED ? 1 : 0.75 + 0.25 * Math.sin(now * 8), m = ZE(`八号风球！去前厅收帆布棚 ${Math.ceil(S.canopyT)}`, `Signal 8! Take the canopy down ${Math.ceil(S.canopyT)}`);
+  g.save(); g.globalAlpha = a; frr(22, 30, 136, 10, 5, '#C8281E'); g.restore(); fitTxt(m, 90, 35.3, 5, 130, '#FFF6E4', 'center', 900);
 }
 function currentHint() {
   if (!S.hints || S.phase !== 'play') return null;
@@ -3476,6 +4001,7 @@ function currentHint() {
   if (w.dish && st && w.phase === 'need') { if (st.k === 'off' && S.fire > 0) return K(18, 210, T('hOff')); if (st.k !== 'off' && w.step === 0 && S.heat < 0.5) { return S.fire < 3 ? K(18, 210, T('hLever')) : K(64, 240, T('hHeat')); } return K(127, 178, T('hIng', ingName(st))); }
   const pi = S.pass.findIndex(p => p.needsFinish); if (pi >= 0) return K(L.pass(pi).x + 20, 322, T('hFinish'));
   if (S.pass.length && S.hands.length < handsMax() && S.customers.some(c => S.pass.some(p => wants(c, p.dish)))) return K(L.pass(0).x + 20, 322, T('hPass'));
+  { const jk = S.jook[0]; if (jk) { const [lo, hi] = stationWin('jook', jk); if (jk.m >= lo && jk.m <= hi) return K(64, 126, jk.phase === 'boil' ? T('hFish') : T('hReady')); } }
   for (let i = 0; i < 2; i++) { const sl = S.steam[i]; if (sl && sl.m >= DISHES[sl.dish].lo && sl.m <= DISHES[sl.dish].hi) return K(153, L.steam(i).y + 2, T('hReady')); const cl = S.clay[i]; if (cl) { const ph = DISHES[cl.dish].phases[cl.ph]; if (cl.m >= ph.lo && cl.m <= ph.hi) return K(L.clay(i).x + 12, 102, T('hReady')); } const pt = S.pot.slots[i]; if (pt) { const d = DISHES[pt.dish]; const [lo, hi] = pt.phase === 'noodle' ? [d.nlo, d.nhi] : [d.lo, d.hi]; if (pt.m >= lo && pt.m <= hi) return K(L.potSlot(i).x + 13, 100, T('hReady')); } }
   if (rh && (S.ro.cur || (S.ro.out.length && !staffN('waiter')) || S.ro.q.some(o => !o.by && o.pat < o.patMax * 0.6))) return rh;
   const ci = Object.keys(S.coins).find(i => S.coins[i]); if (ci != null && !inK) { const t = L.tables[+ci]; return F(t.x, t.y - 10, T('hCoins')); }
@@ -3484,8 +4010,8 @@ function currentHint() {
   const pk = S.customers.find(c => c.state === 'pick'); if (pk) { const t = L.tables[pk.table]; return F(t.x, t.y - 70, T('hPick')); }
   const seated = S.customers.find(c => c.state === 'seated'); if (seated) { const t = L.tables[seated.table]; return F(t.x, t.y - 34, T('hTake')); }
   const dr = S.customers.find(c => (c.state === 'ordered' || c.state === 'eating') && c.drink && !c.drinkServed && !S.hands.some(h => h.for === c.id)); if (dr && !inK) return F(W + 75, 110, T('hCooler'));
-  if (S.tickets.some(t => t.dish === 'choysum' && !t.started) && !S.pot.seasoned) return K(67, 124, T('hSeason'));
-  const un = S.tickets.find(t => !t.started); if (un) { const stn = DISHES[un.dish].st; const pos = { wok: [64, 240], steam: [153, 92], clay: [L.clay(0).x + 12, 118], pot: [21, 106] }[stn]; return K(pos[0], pos[1], T('hStart')); }
+  if (S.tickets.some(t => t.dish === 'choysum' && !t.started) && !S.pot.seasoned) return K(39, 80, T('hSeason'));
+  const un = S.tickets.find(t => !t.started); if (un) { const stn = DISHES[un.dish].st; const pos = un.dish === 'congee' ? [64, 126] : { wok: [64, 240], steam: [153, 92], clay: [L.clay(0).x + 12, 118], pot: [17, 106] }[stn]; return K(pos[0], pos[1], T('hStart')); }
   if (ci != null) { const t = L.tables[+ci]; return F(t.x, t.y - 10, T('hCoins')); }
   if (dr) return F(W + 75, 110, T('hCooler'));
   return null;
@@ -3567,7 +4093,7 @@ function learnState(k) {
   return { cost, rep, why, type };
 }
 function langState(k) { const u = LANG_UPS[k]; if (hasUp(k)) return 'have'; if (u.staff && !staffN('waiter')) return T('needWaiter'); if (S.cash < u.cost) return T('needCash'); return ''; }
-function typeState(t) { const ty = TYPES[t]; if (S.types.includes(t)) return 'have'; if (ty.shop) return T('needShop'); if (ty.need && !S.types.includes(ty.need)) return T('needType', TYPES[ty.need][LANG]); if (S.rep < ty.rep - 1e-9) return T('needRep', ty.rep); if (S.cash < ty.cost) return T('needCash'); return ''; }
+function typeState(t) { const ty = TYPES[t]; if (S.types.includes(t)) return 'have'; if (t === 'sweet' && (S.nightCount || 1) < 5) return ZE('第 5 晚起', 'From night 5'); if (ty.shop) return T('needShop'); if (ty.need && !S.types.includes(ty.need)) return T('needType', TYPES[ty.need][LANG]); if (S.rep < ty.rep - 1e-9) return T('needRep', ty.rep); if (S.cash < ty.cost) return T('needCash'); return ''; }
 function shopState() { const nx = SHOPS[S.shop + 1]; if (!nx) return 'have'; if (S.rep < nx.rep - 1e-9) return T('needRep', nx.rep); if (S.cash < nx.cost) return T('needCash'); return ''; }
 function staffState(k) { const n = staffN(k); if (n >= STAFF_MAX[k][3]) return 'have'; if (n >= STAFF_MAX[k][S.shop]) return T('needBigger'); return S.cash < STAFF[k].cost ? T('needCash') : ''; }
 function trainState(k) { if (!staffN(k)) return 'none'; const l = slvOf(k); if (l >= TRAIN_MAX) return 'have'; return S.cash < TRAIN_COST[k][l + 1] ? T('needCash') : ''; }
@@ -3575,7 +4101,7 @@ function aideState(h) { const ad = AIDES[h]; if (aideLv(h)) return 'have'; if (a
 function aideTrainState(h) { const l = aideLv(h); if (!l) return 'none'; if (l >= TRAIN_MAX) return 'have'; return S.cash < TRAIN_COST.aide[l + 1] ? T('needCash') : ''; }
 function tableState() { if (S.tables >= TABLE_MAX) return 'have'; if (S.tables >= SHOP_TABLES[S.shop]) return T('needBigger'); return S.cash < TABLE_COST[S.tables + 1] ? T('needCash') : ''; }
 function lvState(k) { const l = lvOf(k); if (l >= LV_MAX) return 'have'; return (S.skill || 0) < LV_COST[l + 1] ? T('needSkill') : ''; }
-function somethingNew() { return tableState() === '' || ['waiter', 'cook'].some(k => staffState(k) === '' || trainState(k) === '') || AIDE_ORDER.some(h => aideState(h) === '' || aideTrainState(h) === '') || S.learned.some(k => DISHES[k] && lvState(k) === '') || shopState() === '' || ['steam', 'clay', 'sweet', 'sweetk', 'roast'].some(t => typeState(t) === '') || ITEM_ORDER().some(k => learnState(k).why === ''); }
+function somethingNew() { return tableState() === '' || PROP_ORDER.some(k => propState(k) === '') || ['waiter', 'cook'].some(k => staffState(k) === '' || statOpen(k)) || AIDE_ORDER.some(h => aideState(h) === '' || statOpen(h)) || S.learned.some(k => DISHES[k] && lvState(k) === '') || shopState() === '' || ['steam', 'clay', 'sweet', 'sweetk', 'roast'].some(t => typeState(t) === '') || ITEM_ORDER().some(k => learnState(k).why === ''); }
 const toLearn = () => ITEM_ORDER().filter(k => !S.learned.includes(k) && itemDef(k).learn > 0);
 const unlearnedCount = () => toLearn().length;
 function upRow(name, lines, btnLabel, act, k, why) {
@@ -3595,7 +4121,7 @@ const cardsH = items => items.length ? `<div class="cards">${items.sort((a, b) =
 function hubMenu() {
   const nl = unlearnedCount();
   return { dot: false, h: `<p class="sub">${T('menuSub', S.menu.length)} ${ZE('沿用昨晚的菜牌，想换才点。', 'Last night’s boards stay up; tap only to change.')}</p>
-    <div class="strips">${Object.keys(DISHES).filter(k => S.learned.includes(k)).map(k => `<button class="strip" data-act="toggleDish" data-k="${k}" aria-pressed="${S.menu.includes(k)}"><b>${dn(k)}</b><span class="p">$${priceOf(k)}</span><span class="st">${stIcon(DISHES[k].st)} · ${LANG === 'zh' ? '成本' : 'cost'} $${DISHES[k].cost}${k === 'beefho' ? (LANG === 'zh' ? ' · 海叔' : ' · Uncle Hoi') : ''}</span></button>`).join('')}</div>
+    <div class="strips">${Object.keys(DISHES).filter(k => S.learned.includes(k)).map(k => `<button class="strip" data-act="toggleDish" data-k="${k}" aria-pressed="${S.menu.includes(k)}"><b>${dn(k)}</b><span class="p">$${priceOf(k)}</span><span class="st">${k === 'congee' ? T('jookSt') : stIcon(DISHES[k].st)} · ${LANG === 'zh' ? '成本' : 'cost'} $${DISHES[k].cost}${k === 'beefho' ? (LANG === 'zh' ? ' · 海叔' : ' · Uncle Hoi') : ''}</span></button>`).join('')}</div>
     ${S.types.includes('sweet') ? `<p class="sub">${T('stSweet')}${LANG === 'zh' ? '：' : ': '}${Object.keys(SWEETS).filter(k => S.learned.includes(k)).map(dn).join('、')}</p>` : ''}${hasRoast() ? `<p class="sub">${T('stRoast')}${LANG === 'zh' ? '：' : ': '}${roLearned().map(dn).join(LANG === 'zh' ? '、' : ', ')}</p>` : ''}${nl ? `<p class="sub">${T('menuLocked', nl)}</p>` : ''}` };
 }
 function hubShop() {
@@ -3609,36 +4135,53 @@ function hubShop() {
   if (nx) { const w = shopState();
     if (!cashOnly(w)) locks.push(`${nx[LANG]}（${w}）`);
     else items.push({ w, h: cardH(nx[LANG], [nx.desc[i], `${T('rentIs', nx.rent)} · ${T('priceUp', nx.mult)}`], `${T('move')} ${money(nx.cost)}`, 'buyShop', '', w, true) }); }
-  const owned = S.types.filter(t => TYPES[t] && t !== 'sea').map(t => TYPES[t][LANG]);
+  PROP_ORDER.forEach(k => { const p = PROPS[k], w = propState(k); if (w === 'have' || w === 'later') return;
+    if (!cashOnly(w)) { locks.push(`${p[LANG]}（${w}）`); return; }
+    items.push({ w, h: cardH(p[LANG], [p.desc[i]], `${T('buyIt')} ${money(p.cost)}`, 'buyProp', k, w) }); });
+  const owned = S.types.filter(t => TYPES[t] && t !== 'sea').map(t => TYPES[t][LANG]).concat(propsOwned());
   return { dot: items.some(x => x.w === ''), h: haveH([cur[LANG], T('rentIs', cur.rent), ZE(`${S.tables} 张台`, `${S.tables} tables`), ...owned]) + ((S.nightCount || 1) <= 3 ? `<p class="sub">${T('upWarn')}</p>` : '') + cardsH(items) + lockH(locks) + (items.length || locks.length ? '' : `<p class="lock">${ZE('台、炉具、店面都齐了。', 'Tables, stations and stall are all done.')}</p>`) };
 }
+function statRow(who, k) {
+  const l = statLv(who, k), tx = STAT_TXT[k], i = LANG === 'zh' ? 0 : 1, dots = '●'.repeat(l) + '○'.repeat(TRAIN_MAX - l);
+  if (l >= TRAIN_MAX) return { w: 'have', h: `<div class="srow"><span class="sn">${tx[0][i]}</span><span class="dots">${dots}</span><span class="sd">${tx[2][i]}</span></div>` };
+  const c = statCostOf(who)[l + 1], w = S.cash < c ? T('needCash') : '';
+  return { w, h: `<div class="srow"><span class="sn">${tx[0][i]}</span><span class="dots">${dots}</span><span class="sd">${tx[l][i]}</span><button class="btn${w ? '' : ' go'}" data-act="trainStat" data-k="${who}.${k}" ${w ? 'disabled' : ''}>${ZE(`${l + 1}级`, `Lv${l + 1}`)} ${money(c)}</button></div>` };
+}
+function langRows() {
+  return LANG_UP_ORDER.filter(k => hasUp(k) || (S.seen || {})[k === 'waiterEn' ? 'en' : 'pu']).map(k => { const u = LANG_UPS[k];
+    if (hasUp(k)) return { w: 'have', h: `<div class="srow"><span class="sn">${u[LANG]}</span><span class="dots">✓</span><span class="sd">${ZE('学会了', 'Done')}</span></div>` };
+    const w = langState(k); return { w, h: `<div class="srow"><span class="sn">${u[LANG]}</span><span class="dots"></span><span class="sd">${u.desc[LANG === 'zh' ? 0 : 1]}</span><button class="btn${w ? '' : ' go'}" data-act="buyLang" data-k="${k}" ${w ? 'disabled' : ''}>${money(u.cost)}</button></div>` }; });
+}
+function staffCard(who, title, extra = []) {
+  const rows = STAT_KEYS[who].map(k => statRow(who, k)).concat(extra);
+  const w = rows.some(r => r.w === '') ? '' : rows.some(r => r.w !== 'have') ? T('needCash') : 'have';
+  return { w, h: `<div class="card wide staff"><b>${title} <small>${T('wage', Math.round((who === 'waiter' || who === 'cook' ? STAFF[who].wage * staffN(who) : AIDES[who].wage) * wageMult(who)))}</small></b>${rows.map(r => r.h).join('')}</div>` };
+}
 function hubStaff() {
-  const items = [], locks = [], have = [];
-  ['waiter', 'cook'].forEach(k => { const st = STAFF[k], n = staffN(k), nm = T('names')[k], role = T('role')[k], lv = slvOf(k);
-    if (n) { have.push(`${role} ${nm.slice(0, n).join(LANG === 'zh' ? '、' : ', ')} ${T('lvTag', lv)}`);
-      const tw = trainState(k); if (tw !== 'none' && tw !== 'have') { const c = TRAIN_COST[k][lv + 1]; items.push({ w: tw, h: cardH(T('trainRow', role, lv), [T('trainD')[k][lv - 1], T('trainWage', Math.round(st.wage * n * 0.25))], `${T('train')} ${money(c)}`, 'trainStaff', k, tw) }); } }
+  const items = [], locks = [], have = []; let hired = false;
+  ['waiter', 'cook'].forEach(k => { const st = STAFF[k], n = staffN(k), nm = T('names')[k], role = T('role')[k];
+    if (n) { hired = true; const title = `${role} ${nm.slice(0, n).join(LANG === 'zh' ? '、' : ', ')}`, cd = staffCard(k, title, k === 'waiter' ? langRows() : []);
+      if (cd.w === 'have') have.push(title + ZE('（满级）', ' (maxed)')); else items.push(cd); }
     const w = staffState(k); if (w === 'have') return;
     if (w === T('needBigger')) { locks.push(ZE(`再请${role}要换大店`, `another ${role.toLowerCase()} needs a bigger stall`)); return; }
     items.push({ w, h: cardH(`${role} ${nm[n]}`, [T('roleD')[k], T('wage', st.wage)], `${T('hire')} ${money(st.cost)}`, 'hireStaff', k, w) }); });
-  AIDE_ORDER.forEach(a => { const ad = AIDES[a], lv = aideLv(a), nm = `${T('aideRole')[a]} ${T('aideName')[a]}`;
-    if (lv) { have.push(`${nm} ${T('lvTag', lv)}`);
-      const tw = aideTrainState(a); if (tw !== 'have') { const c = TRAIN_COST.aide[lv + 1]; items.push({ w: tw, h: cardH(`${T('train')} ${T('aideName')[a]}${LANG === 'zh' ? '：' : ': '}${T('lvTag', lv)} → ${T('lvTag', lv + 1)}`, [(a === 'tim' ? T('timTrain') : a === 'kwong' ? T('roTrain') : T('aideTrain'))[lv - 1]], `${T('train')} ${money(c)}`, 'trainAide', a, tw) }); }
-      return; }
+  AIDE_ORDER.forEach(a => { const ad = AIDES[a], nm = `${T('aideRole')[a]} ${T('aideName')[a]}`;
+    if (aideLv(a)) { hired = true; const cd = staffCard(a, nm); if (cd.w === 'have') have.push(nm + ZE('（满级）', ' (maxed)')); else items.push(cd); return; }
     const w = aideState(a); if (!cashOnly(w)) return;   // shows up once its station is open
     items.push({ w, h: cardH(nm, [T('aideSpec')[a], T('wage', ad.wage)], `${T('hire')} ${money(ad.cost)}`, 'hireAide', a, w) }); });
-  LANG_UP_ORDER.forEach(k => { const u = LANG_UPS[k], d = u.desc[LANG === 'zh' ? 0 : 1];
+  if (!staffN('waiter')) LANG_UP_ORDER.forEach(k => { const u = LANG_UPS[k], d = u.desc[LANG === 'zh' ? 0 : 1];
     if (hasUp(k)) { have.push(u[LANG]); return; }
     if (!(S.seen || {})[k === 'waiterEn' ? 'en' : 'pu']) return;   // offered once that kind of guest has come
     const w = langState(k); items.push({ w, h: cardH(u[LANG], [d], `${T('buyIt')} ${money(u.cost)}`, 'buyLang', k, w) }); });
   const wage = staffWage();
-  return { dot: items.some(x => x.w === ''), h: haveH([...have, wage ? T('wage', wage) : '']) + (have.length ? '' : `<p class="sub">${T('canTrain')}</p>`) + cardsH(items) + lockH(locks) };
+  return { dot: items.some(x => x.w === ''), h: haveH([...have, wage ? ZE(`人工合共每晚 $${wage}`, `Wages $${wage} a night`) : '']) + (hired ? `<p class="sub">${ZE('每样本事分开培训，最高 3 级。', 'Each skill trains on its own, up to level 3.')}</p>` : `<p class="sub">${T('canTrain')}</p>`) + cardsH(items) + lockH(locks) };
 }
 function hubLearn() {
   const items = [], locks = {};
   toLearn().forEach(k => { const st = learnState(k);
     if (st.why && st.why !== T('needSkill')) { locks[st.why] = (locks[st.why] || 0) + 1; return; }
     const price = DISHES[k] ? priceOf(k) : ROASTS[k] ? roPrice(k, 'plate') : Math.round(DRINKS[k].price * SHOPS[S.shop].mult);
-    const where = DISHES[k] ? stIcon(DISHES[k].st) : ROASTS[k] ? T('stRoast') : T('stSweet');
+    const where = k === 'congee' ? T('jookSt') : DISHES[k] ? stIcon(DISHES[k].st) : ROASTS[k] ? T('stRoast') : T('stSweet');
     items.push({ w: st.why, h: cardH(dn(k), [`$${price} · ${where}`], st.cost ? `${T('learn')} ${T('pts', st.cost)}` : T('learn'), 'learnDish', k, st.why) }); });
   const lv = [], off = Object.keys(DISHES).filter(k => S.learned.includes(k) && lvOf(k) < LV_MAX && !S.menu.includes(k)).length;
   let lvLater = 0;
@@ -3810,7 +4353,18 @@ function showDexGift() {
       <div class="row"><button class="btn primary" data-act="dexOpen" data-focus>${ZE('打开看看', 'Open it')}</button><button class="btn" data-act="toMenu">${ZE('等会再看', 'Later')}</button></div>`);
   });
 }
-function evHtml() { const e = S.event && EVENTS[S.event]; return e ? `<p class="evt" role="status"><b>${ZE('今晚：', 'Tonight: ')}${e[LANG]}</b>　${e.d[LANG === 'zh' ? 0 : 1]}</p>` : ''; }
+function evHtml() {
+  const e = S.event && EVENTS[S.event]; if (!e) return '';
+  const i = LANG === 'zh' ? 0 : 1, gd = EV_GOAL[S.event];
+  const tip = S.event === 'rain' && !hasProp('canopy') ? ZE('买了帆布棚，前面的台落雨照开（加台装修）。', 'A canopy keeps the front tables open in rain (Stall tab).')
+    : S.event === 'typhoon' && hasProp('canopy') ? ZE('挂八号时记得去前厅点帆布棚收起，不然会被吹烂。', 'When signal 8 goes up, tap the canopy to take it down or the wind tears it.')
+    : S.event === 'match' && !((S.props && S.props.screen) || 0) ? ZE('买电视机会多些球迷（加台装修）。', 'A TV brings more fans (Stall tab).')
+    : S.event === 'moon' && !hasProp('lantern') ? ZE('挂灯笼会多些一家人来（加台装修）。', 'Lanterns bring more families (Stall tab).') : '';
+  let pick = '';
+  if (S.event === 'tv') { const ch = sigChoices(); if (!(S.sig && ch.includes(S.sig))) S.sig = ch[0] || null;
+    pick = ch.length ? `<span class="sigpick">${ZE('招牌菜：', 'Signature: ')}${ch.map(k => `<button class="btn sm" data-act="pickSig" data-k="${k}" aria-pressed="${k === S.sig}">${dn(k)}</button>`).join('')}</span>` : ZE('（菜牌上要有镬炒菜）', ' (you need a wok dish on the menu)'); }
+  return `<div class="evt" role="status"><b>${ZE('今晚：', 'Tonight: ')}${e[LANG]}</b>　${e.d[i]}${gd ? `<br><b>${ZE('目标：', 'Goal: ')}</b>${gd.txt(gd.n())}${ZE('　', ' · ')}<b>${ZE('奖励：', 'Reward: ')}</b>${gd.rew[i]}` : ''}${tip ? `<br><small>${tip}</small>` : ''}${pick}</div>`;
+}
 function fameLine() {
   const n = fameSteps(), news = (S.fameNews || []).map(x => `<p class="evt"><b>${x}</b></p>`).join('');
   const now = n ? ZE(`名声 ${(+S.rep).toFixed(1)} 星：菜价 +${n * 4}%，客人多等 ${n * 6}%。`, `Fame ${(+S.rep).toFixed(1)}★: prices +${n * 4}%, guests wait ${n * 6}% longer.`)
@@ -3857,6 +4411,7 @@ function endNight() {
   { const f = S.fame = Object.assign({ tv: 0, guide: false }, S.fame);
     if (!f.tv && S.rep >= 4.5) { f.tv = 1; S.fameNews.push(ZE('电视台听说兴记好食，下一晚会来拍！', 'A TV crew has heard about Hing Kee and will film here next night!')); }
     if (!f.guide && S.rep >= 4.9) { f.guide = true; bgF = null; S.fameNews.push(ZE('兴记上了街头美食推介！门口挂上牌匾，以后熟客和点名要老板亲手炒的客人会来得更勤。', 'Hing Kee made the street food guide! A plaque goes up by the stall, and regulars and boss’s-dish guests come more often from now on.')); } }
+  evFinish();
   if (S.rentOK) saveGame();
   const st = S.stats, avg = st.served ? st.qSum / st.served : 0;
   sfx(!S.rentOK || st.walked >= 3 ? 'fail' : avg >= 2.6 && !st.walked ? 'five' : 'clap'); showLedger();
@@ -3869,10 +4424,10 @@ function showLedger() {
     const weekEnd = S.night === 7; const RENT = rentNow(); const ok = S.rentOK !== false; const up = ok && somethingNew();
     const coms = st.comments.slice(-6);
     setPanel(`<h2 id="pt">${T('ledgerTitle', S.night)}</h2><p class="sub">${T('week', S.week, S.night)}</p>
-      <table class="ledger"><tr><td>${T('income')}</td><td>${money(st.income)}</td></tr><tr><td>${T('costs')}</td><td>−${money(st.cost)}</td></tr><tr><td>${T('waste')}</td><td>${money(st.waste)}</td></tr><tr><td><b>${T('net')}</b></td><td><b>${money(S.lastNet)}</b></td></tr><tr><td>${T('served')}</td><td>${st.served}</td></tr><tr><td>${T('walked')}</td><td>${st.walked}</td></tr><tr><td>${T('stars')}</td><td>${avg} ★</td></tr><tr><td><b>${T('skillNight')}</b></td><td><b>+${st.skill} · ${T('pts', S.skill || 0)}</b></td></tr></table>
+      <table class="ledger"><tr><td>${T('income')}</td><td>${money(st.income)}</td></tr><tr><td>${T('costs')}</td><td>−${money(st.cost)}</td></tr><tr><td>${T('waste')}</td><td>${money(st.waste)}</td></tr><tr><td><b>${T('net')}</b></td><td><b>${money(S.lastNet)}</b></td></tr><tr><td>${T('served')}</td><td>${st.served}</td></tr><tr><td>${T('walked')}</td><td>${st.walked}</td></tr>${st.sweet ? `<tr><td>${ZE('饭后糖水', 'After-meal desserts')}</td><td>${ZE(st.sweet + ' 碗', st.sweet + ' bowls')} · ${money(st.sweetInc || 0)}</td></tr>` : ''}<tr><td>${T('stars')}</td><td>${avg} ★</td></tr><tr><td><b>${T('skillNight')}</b></td><td><b>+${st.skill} · ${T('pts', S.skill || 0)}</b></td></tr></table>
       <h3>${T('rentLine', RENT, ok, S.wageNow || 0)}</h3>
       ${weekEnd && ok ? `<p><b>${T('weekDone', S.week)}</b></p>` : ''}
-      ${fameLine()}<h3>${T('regulars')}</h3>${regsTonightLine()}
+      ${S.evRes ? `<p class="evt"><b>${S.evRes}</b></p>` : ''}${fameLine()}<h3>${T('regulars')}</h3>${regsTonightLine()}
       <h3>${T('comments')}</h3><ul>${coms.length ? coms.map(c => `<li>${c}</li>`).join('') : `<li>${T('noComments')}</li>`}</ul>
       <div class="row"><button class="btn go${up ? ' dot' : ''}" data-act="nextNight" data-focus>${ok ? T('nextNight') : (LANG === 'zh' ? '看结果' : 'See what happens')}</button></div>
       <div class="row"><button class="btn" data-act="recipes">${T('recipes')}</button>${dexBtn()}${langBtn()}</div>`);
@@ -3903,7 +4458,7 @@ const actions = {
   back() { sfx('back'); const f = backFn; backFn = null; if (f) f(); else panelHistory(); },
   lang() { LANG = LANG === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('sfbf-lang', LANG); } catch (e) {} bgK = bgF = bgB = null; if (panelFn) panelFn(); },
   toggleDish(el) { const k = el.dataset.k; if (!S.learned.includes(k)) return; const i = S.menu.indexOf(k); if (i >= 0) S.menu.splice(i, 1); else if (S.menu.length < menuMax()) S.menu.push(k); else return; S.menu.sort((a, b) => Object.keys(DISHES).indexOf(a) - Object.keys(DISHES).indexOf(b)); showMenuPick(); const again = $(`#panel [data-k="${k}"]`); if (again) again.focus({ preventScroll: true }); },
-  openUp() { if (S.menu.length < MENU_MIN) return; { const b = document.getElementById('updbar'); if (b) b.hidden = true; } S.phase = 'play'; S.paused = false; S.scene = 'front'; S.cam = S.camTo = W; S.camY = S.camYTo = 0; closePanel(); audioResume(); sfx('gong'); if (S.event && EVENTS[S.event]) toast(ZE('今晚：', 'Tonight: ') + EVENTS[S.event][LANG]); },
+  openUp() { if (S.menu.length < MENU_MIN) return; { const b = document.getElementById('updbar'); if (b) b.hidden = true; } S.phase = 'play'; S.paused = false; S.scene = 'front'; S.cam = S.camTo = W; S.camY = S.camYTo = 0; closePanel(); audioResume(); sfx('gong'); evStart(); if (S.event && EVENTS[S.event]) toast(ZE('今晚：', 'Tonight: ') + EVENTS[S.event][LANG]); },
   resume() { S.paused = false; closePanel(); },
   hints() { S.hints = !S.hints; showPause(); },
   sound() { MUTE = !MUTE; try { localStorage.setItem('sfbf-mute', MUTE ? '1' : '0'); } catch (e) {} if (!MUTE) audioResume(); if (panelFn) panelFn(); },
@@ -3917,10 +4472,17 @@ const actions = {
   tab(el) { const t = el.dataset.k; if (!HUB[t]) return; HUB_TAB = t; S.upMsg = ''; if (panelFn) panelFn(); const p = $('#panel'); if (p) p.scrollTop = 0; const b = $(`#panel [data-act="tab"][data-k="${t}"]`); if (b) b.focus({ preventScroll: true }); },
   buyShop() { const nx = SHOPS[S.shop + 1]; if (!nx || S.cash < nx.cost || S.rep < nx.rep) return; S.cash -= nx.cost; S.shop++; if (S.shop >= 2 && !S.types.includes('sea')) { S.types.push('sea'); learnFree(TYPES.sea.first); } bgK = bgF = bgB = null; S.upMsg = T('gotShop', SHOPS[S.shop][LANG]); saveGame(); showUpgrades(); },
   buyLang(el) { const k = el.dataset.k, u = LANG_UPS[k]; if (!u || langState(k) !== '') return; S.cash -= u.cost; S.ups = Object.assign({ picmenu: false, waiterEn: false, waiterPu: false }, S.ups, { [k]: true }); S.upMsg = T('gotLang', u[LANG]); saveGame(); showUpgrades(); },
+  pickSig(el) { const k = el.dataset.k; if (!sigChoices().includes(k)) return; S.sig = k; if (panelFn) panelFn(); },
+  buyProp(el) { const k = el.dataset.k, p = PROPS[k]; if (!p || propState(k) !== '') return; S.cash -= p.cost; const pr = Object.assign({ canopy: false, screen: 0, lantern: false, hall: false }, S.props); if (k.startsWith('screen')) pr.screen = +k.slice(6); else pr[k] = true; S.props = pr; bgF = bgB = null; S.upMsg = ZE(`买了${p.zh}`, `Bought: ${p.en}`); saveGame(); showUpgrades(); },
   buyType(el) { const t = el.dataset.k, ty = TYPES[t]; if (!ty || typeState(t) !== '') return; S.cash -= ty.cost; S.types.push(t); learnFree(ty.first); bgK = bgF = bgB = null; S.upMsg = T('gotType', ty[LANG]); saveGame(); showUpgrades(); },
   hireAide(el) { const h = el.dataset.k; if (!AIDES[h] || aideState(h) !== '') return; S.cash -= AIDES[h].cost; S.aides = Object.assign({ cung: 0, fan: 0, chan: 0, tim: 0 }, S.aides, { [h]: 1 }); S.upMsg = T('gotAide', `${T('aideRole')[h]} ${T('aideName')[h]}`); saveGame(); showUpgrades(); },
   trainAide(el) { const h = el.dataset.k; if (!AIDES[h] || aideTrainState(h) !== '') return; const l = aideLv(h) + 1; S.cash -= TRAIN_COST.aide[l]; S.aides = Object.assign({}, S.aides, { [h]: l }); S.upMsg = T('gotTrain', T('aideName')[h], l); saveGame(); showUpgrades(); },
   trainStaff(el) { const k = el.dataset.k; if (!STAFF[k] || trainState(k) !== '') return; const l = slvOf(k) + 1; S.cash -= TRAIN_COST[k][l]; S.slv = Object.assign({ waiter: 1, cook: 1 }, S.slv, { [k]: l }); S.upMsg = T('gotTrain', T('role')[k], l); saveGame(); showUpgrades(); },
+  trainStat(el) { const [who, k] = String(el.dataset.k || '').split('.'); if (!STAT_KEYS[who] || !STAT_KEYS[who].includes(k) || !statHired(who)) return;
+    const l = statLv(who, k); if (l >= TRAIN_MAX) return; const c = statCostOf(who)[l + 1]; if (S.cash < c) return;
+    S.cash -= c; S.stat = Object.assign({}, S.stat, { [who]: Object.assign({}, (S.stat || {})[who], { [k]: l + 1 }) });
+    const nm = who === 'waiter' || who === 'cook' ? T('role')[who] : T('aideName')[who], sk = STAT_TXT[k][0][LANG === 'zh' ? 0 : 1];
+    S.upMsg = ZE(`${nm}的${sk}升到 ${l + 1} 级`, `${nm}: ${sk} up to level ${l + 1}`); saveGame(); showUpgrades(); },
   hireStaff(el) { const k = el.dataset.k; if (!STAFF[k] || staffState(k) !== '') return; S.cash -= STAFF[k].cost; const n0 = staffN(k); S.staff[k] = n0 + 1; S.upMsg = T('gotStaff', `${T('role')[k]} ${T('names')[k][n0]}`); saveGame(); showUpgrades(); },
   buyTable() { if (tableState() !== '') return; S.cash -= TABLE_COST[S.tables + 1]; S.tables++; setTables(S.tables); S.upMsg = T('gotTable', S.tables); saveGame(); showUpgrades(); },
   lvDish(el) { const k = el.dataset.k; if (!DISHES[k] || !S.learned.includes(k) || lvState(k) !== '') return; const l = lvOf(k) + 1; S.skill -= LV_COST[l]; S.lv = Object.assign({}, S.lv, { [k]: l }); S.upMsg = T('gotLv', dn(k), l); saveGame(); showUpgrades(); },
@@ -3944,7 +4506,7 @@ $('#panel').addEventListener('click', e => { audioResume(); const el = e.target.
    sw.js keeps a copy of the game and its sounds, so the home-screen app opens with no network.
    Online, every launch gets the newest game. While the game stays open, a new version is
    offered between nights only (title, before opening, ledger), never during a night. */
-const BUILD = '20261218012524';
+const BUILD = '20261218022656';
 const SITE = /(^|\.)github\.io$/.test(location.hostname);
 const STANDALONE = (() => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } })();
 let NEWBUILD = false;
