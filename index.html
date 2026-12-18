@@ -134,8 +134,8 @@ html.big .tabs{top:-22px;margin:10px -22px 8px}
 /* ================= constants ================= */
 const W = 180, H = 360;
 const SEC_PER_MIN = 2, NIGHT_MIN = 90, LAST_ARRIVAL = 80, WEEK_RENT = 3000, WEEKS = 4, MENU_MAX = 20, MENU_MIN = 3;
-const TABLE_COST = [0, 0, 0, 250, 400, 600, 850, 1000, 1300, 1700, 2100], TABLE_GAP = [0, 0, 19, 15, 12, 10.5, 9, 9.5, 10, 10.5, 11], TABLE_MAX = 10, FRONT_MAX = 6, SHOP_TABLES = [0, 6, 8, 10],
-  STAFF = { waiter: { cost: 500, wage: 40 }, cook: { cost: 1200, wage: 90 } }, STAFF_MAX = { waiter: [0, 2, 3, 4], cook: [0, 0, 1, 2] }, LV_COST = [0, 0, 10, 20], LV_MAX = 3,
+const TABLE_COST = [0, 0, 0, 250, 400, 600, 850, 1000, 1300, 1700, 2100], TABLE_GAP = [0, 0, 19, 15, 12, 10.5, 9, 9.5, 10, 10.5, 11], TABLE_MAX = 10, FRONT_MAX = 6, SHOP_TABLES = [0, 6, 8, 10, 10],
+  STAFF = { waiter: { cost: 500, wage: 40 }, cook: { cost: 1200, wage: 90 } }, STAFF_MAX = { waiter: [0, 2, 3, 4, 4], cook: [0, 0, 1, 2, 2] }, LV_COST = [0, 0, 10, 20], LV_MAX = 3,
   TRAIN_COST = { waiter: [0, 0, 400, 900], cook: [0, 0, 900, 1800], aide: [0, 0, 600, 1200] },
   AIDES = { cung: { st: 'pot', need: null, cost: 800, wage: 60 }, fan: { st: 'steam', need: 'steam', cost: 800, wage: 60 }, chan: { st: 'clay', need: 'clay', cost: 900, wage: 70 }, tim: { st: 'sweet', need: 'sweetk', cost: 700, wage: 50 }, kwong: { st: 'roast', need: 'roast', cost: 900, wage: 70 } }, AIDE_ORDER = ['cung', 'fan', 'chan', 'tim', 'kwong'],
   SK_ITEMS = ['sesame', 'shuangpi', 'ginger'], SK_BATCH = [4, 4, 5, 6], TRAIN_WAGE = [0, 1, 1.25, 1.5], TRAIN_MAX = 3;
@@ -183,7 +183,7 @@ const STR = {
     hSeat: '点排头的客人带位', qNoTable: '还没有空台，等有台空出来再带位', qNoBig: '这围人要等横街的大圆台', qCoins: '台上的钱还没收，收了才能带位', qFull: '门口排满了，有客人见到就走了',
     howIntro: '不用先看说明，游戏自带指引：开档之后，画面上的提示气泡会告诉你下一步点哪里、往哪边扫，跟着做就会。暂停里可以开关教学提示。',
     howMore: '看详细说明 ▾',
-    how: ['<b>左右扫</b>：后厨 ⇄ 前厅 ⇄ 横街（换了大店才有横街）。<b>上下扫</b>：后厨下面是糖水厨房，前厅下面是斩料档（开了才有）。', '<b>斩料档</b>：点客人或堂食单开斩，菜刀到记号就点；烧味饭淋卤水汁，烧鹅配酸梅酱、白切鸡配姜蓉、烧肉配芥辣，再点出餐。堂食那份放出餐位，拿上去给客人。', '<b>排队</b>：坐满了，新客人会在门口排队，头顶有耐心条。有台空出来就点排头带位，请了企堂会自动带位。等太久会走。', '<b>外国游客、讲普通话的客人</b>：戴草帽的是外国游客，看不懂菜牌。点他落单时，他会举起想吃的菜的相片，点对菜名才落到单。企堂不会英文，接不了他们的单，要你亲自去；在「开档前」的请人培训一页让企堂学英文（连相片菜牌）之后，企堂就会接。也可以让企堂学普通话。', '<b>老板亲手菜</b>：请了厨师或者换了大档之后，每晚会来几位食评家、老街坊、大老板，点名要老板亲手炒。点「接」，单据变金色，厨师唔会做，要你自己炒；炒得好赏钱翻倍、名气大涨，炒砸了掉名声。唔想做就点「唔接」，不扣分。', '<b>大圆台</b>：一围人一次点齐，大约人数减两道（8 位 6 道），每个菜都上齐了先埋单。大台比较肯等，每上一道菜耐心又回一些。', '<b>请人</b>：企堂帮手落单、送菜、收钱；帮厨每人只管一样：阿聪管面锅，芬姐管蒸笼，陈伯管瓦煲；甜姐管糖水厨房。', '<b>前厅</b>：点客人落单，拿着菜点他的桌子上菜，点桌上的钱收钱。点红色雪柜拿饮品。', '<b>后厨</b>：点单据或者发光的炉具开始煮。拉左边的燃气掣调火。点发光的料碗落料。', '<b>兜镬</b>：在镬上向上一扫。火越猛越要快兜，不兜会燶。', '<b>蒸笼、瓦煲、面锅</b>：看小格子，指针到绿色时点它。', '<b>出菜台</b>：点碟拿起来，一次最多拿两样。点垃圾桶可以丢掉手上的东西，空手点就倒掉镬里的。', '<b>开档前</b>：做出三星菜得 3 个厨艺点、两星得 1 个，用来学新菜、精进菜谱。赚的钱用来加台、开蒸笼和瓦煲、加糖水、换店面。台越多，客人越多。', '<b>熟客和客人簿</b>：陈师奶、的士佬华哥这些熟客会戴绿色名牌，各有钟意的菜。来满 3、6、10 次会送你心意，第 4 晚九叔会把他的客人簿交给你。有些晚上会有特别事件，例如打风、中秋、球赛。名声到 4 星起，每半颗星菜价高一点、客人更肯等；4.5 星电视台会来拍，4.9 星上街头美食推介。', '<b>糖水</b>：第 5 晚起可以开。客人吃完会叫一碗糖水（头上冒出糖水小图），快手送到有小费，送不到也不扣分。杨枝甘露要你在雪柜按「西米→芒果→西柚」装碗；糖水厨房里芝麻糊要不时点一下搅匀，双皮奶要在「起皮！」时点一下结第一层皮，姜汁撞奶看温度计到绿色再点。请了甜姐这些她会帮你做。', '<b>天气和特别晚</b>：落雨夜外面的台只有两张有伞，搭帆布棚才全部开得到；打风挂八号风球时要点棚收起，否则会吹烂。冷气厅风雨照坐，大台多收一成。球赛、电视台、中秋、旅行团各有目标卡，开档前看清楚；电视、投影幕、灯笼这些摆设会帮到对应的晚上。', '电脑：拖鼠标和手指一样；空格兜镬，0–3 调火，←→↑↓ 换场景，P 暂停。'],
+    how: ['<b>左右扫</b>：后厨 ⇄ 前厅 ⇄ 横街（换了大店才有横街）。<b>上下扫</b>：后厨下面是糖水厨房，前厅下面是斩料档（开了才有），开了海鲜酒家，酒家大厅下面是海鲜池。', '<b>海鲜池</b>：海鲜酒家才有。客人点清蒸老虎斑、上汤龙虾、白灼象拔蚌，会说要几斤，单据写着「待捞」。去海鲜池点缸里一只捞上秤，够秤就点「就要佢」，单据才可以开煮。按斤计钱，每晚时价不同；跟客人要的差不多（相差二两半内）有赏钱，细好多或大好多会掉名声。鱼越大蒸越耐。', '<b>斩料档</b>：点客人或堂食单开斩，菜刀到记号就点；烧味饭淋卤水汁，烧鹅配酸梅酱、白切鸡配姜蓉、烧肉配芥辣，再点出餐。堂食那份放出餐位，拿上去给客人。', '<b>排队</b>：坐满了，新客人会在门口排队，头顶有耐心条。有台空出来就点排头带位，请了企堂会自动带位。等太久会走。', '<b>外国游客、讲普通话的客人</b>：戴草帽的是外国游客，看不懂菜牌。点他落单时，他会举起想吃的菜的相片，点对菜名才落到单。企堂不会英文，接不了他们的单，要你亲自去；在「开档前」的请人培训一页让企堂学英文（连相片菜牌）之后，企堂就会接。也可以让企堂学普通话。', '<b>老板亲手菜</b>：请了厨师或者换了大档之后，每晚会来几位食评家、老街坊、大老板，点名要老板亲手炒。点「接」，单据变金色，厨师唔会做，要你自己炒；炒得好赏钱翻倍、名气大涨，炒砸了掉名声。唔想做就点「唔接」，不扣分。', '<b>大圆台</b>：一围人一次点齐，大约人数减两道（8 位 6 道），每个菜都上齐了先埋单。大台比较肯等，每上一道菜耐心又回一些。', '<b>请人</b>：企堂帮手落单、送菜、收钱；帮厨每人只管一样：阿聪管面锅，芬姐管蒸笼，陈伯管瓦煲；甜姐管糖水厨房。', '<b>前厅</b>：点客人落单，拿着菜点他的桌子上菜，点桌上的钱收钱。点红色雪柜拿饮品。', '<b>后厨</b>：点单据或者发光的炉具开始煮。拉左边的燃气掣调火。点发光的料碗落料。', '<b>兜镬</b>：在镬上向上一扫。火越猛越要快兜，不兜会燶。', '<b>蒸笼、瓦煲、面锅</b>：看小格子，指针到绿色时点它。', '<b>出菜台</b>：点碟拿起来，一次最多拿两样。点垃圾桶可以丢掉手上的东西，空手点就倒掉镬里的。', '<b>开档前</b>：做出三星菜得 3 个厨艺点、两星得 1 个，用来学新菜、精进菜谱。赚的钱用来加台、开蒸笼和瓦煲、加糖水、换店面。台越多，客人越多。', '<b>熟客和客人簿</b>：陈师奶、的士佬华哥这些熟客会戴绿色名牌，各有钟意的菜。来满 3、6、10 次会送你心意，第 4 晚九叔会把他的客人簿交给你。有些晚上会有特别事件，例如打风、中秋、球赛。名声到 4 星起，每半颗星菜价高一点、客人更肯等；4.5 星电视台会来拍，4.9 星上街头美食推介。', '<b>糖水</b>：第 5 晚起可以开。客人吃完会叫一碗糖水（头上冒出糖水小图），快手送到有小费，送不到也不扣分。杨枝甘露要你在雪柜按「西米→芒果→西柚」装碗；糖水厨房里芝麻糊要不时点一下搅匀，双皮奶要在「起皮！」时点一下结第一层皮，姜汁撞奶看温度计到绿色再点。请了甜姐这些她会帮你做。', '<b>天气和特别晚</b>：落雨夜外面的台只有两张有伞，搭帆布棚才全部开得到；打风挂八号风球时要点棚收起，否则会吹烂。冷气厅风雨照坐，大台多收一成。球赛、电视台、中秋、旅行团各有目标卡，开档前看清楚；电视、投影幕、灯笼这些摆设会帮到对应的晚上。', '电脑：拖鼠标和手指一样；空格兜镬，0–3 调火，←→↑↓ 换场景，P 暂停。'],
     week: (w, n) => `第${w}周 第${n}晚`, kitchen: '后厨', front: '前厅',
     ledgerTitle: n => `第${n}晚收档`, income: '收入', costs: '材料成本', waste: '其中浪费', net: '今晚净赚', served: '上了几多碟', walked: '走了的客人', stars: '平均评分',
     rentLine: (r, ok, w) => ok ? `今晚交租 ${money(r)}${w ? `、人工 ${money(w)}` : ''}，交完还有 ${money(S.cash)}` : `今晚要交租 ${money(r)}${w ? `加人工 ${money(w)}` : ''}，钱不够…`, regulars: '熟客簿', comments: '客人说', nextNight: '下一晚', weekDone: w => `第${w}周做完了。${S.endless ? '' : w >= WEEKS ? '租约做满了！' : `还剩 ${WEEKS - w} 个星期。`}`, lose: '交不起今晚的租，业主收回了档口。再试一次？',
@@ -248,7 +248,7 @@ const STR = {
     hSeat: 'Tap the first in line to seat them', qNoTable: 'No free table yet: seat them when one clears', qNoBig: 'This group needs a big table on the side street', qCoins: 'Collect the money on the table first, then seat them', qFull: 'The line is full: people saw it and walked on',
     howIntro: 'No need to read first: the game guides you. Once you open, hint bubbles show what to tap next and which way to swipe. Turn tutorial hints on or off from pause.',
     howMore: 'Show the full guide ▾',
-    how: ['<b>Swipe left or right</b>: kitchen ⇄ street tables ⇄ side street (the side street comes with a bigger stall). <b>Swipe up or down</b>: the dessert kitchen is below the kitchen and the roast stall below the tables, once you open them.', '<b>Roast stall</b>: tap a customer or a table ticket to start, and tap each time the cleaver reaches a mark. Rice boxes get the soy glaze; goose takes plum sauce, white-cut chicken ginger oil, roast pork mustard. Then tap Send. Diners\' plates wait on the shelf for you to carry up.', '<b>The line</b>: when every table is full, new customers wait at the door with a patience bar. Tap the first in line when a table frees up; waiters seat them by themselves. They walk off if they wait too long.', '<b>Visitors</b>: guests in straw hats are tourists who can\'t read the board. When you take their order they hold up a photo of the dish: tap its right name. Waiters without English can\'t take their order, so you have to go yourself; once you send waiters to English lessons (with a picture menu) on the Staff page before opening, they take it. You can also send them to Mandarin lessons.', '<b>Boss\'s dishes</b>: once you hire a cook or move to a bigger stall, a few critics, old regulars and big spenders come each night asking for the boss to cook. Tap Take and their ticket turns gold: your cooks won\'t touch it, so you cook it yourself. A great plate pays double or more and lifts your name; a bad one costs reputation. Tap Pass if you\'d rather not, at no cost.', '<b>Big round tables</b>: a group orders everything at once, about one dish per person less two (6 dishes for 8), and pays once every dish has arrived. They wait longer, and each dish served tops up their patience.', '<b>Staff</b>: waiters take orders, carry dishes and collect money. Each kitchen hand minds one station: Chung the noodle pot, Fan the steamer, Uncle Chan the claypots; Auntie Tim runs the dessert kitchen.', '<b>Street tables</b>: tap a customer to take the order, tap their table while holding the dish to serve, tap the money to collect it. Tap the red fridge for drinks.', '<b>Kitchen</b>: tap a ticket or a glowing station to start cooking. Slide the gas lever on the left for heat. Tap the glowing bowl to add the next ingredient.', '<b>Toss the wok</b>: flick up on the wok. The bigger the fire, the more you must toss, or it burns.', '<b>Steamer, claypots, noodle pot</b>: watch the small gauge and tap when the needle is in the green.', '<b>Pass</b>: tap a plate to pick it up; you can hold two things. Tap the bin to throw away what you hold, or with empty hands to empty the wok.', '<b>Before opening</b>: a 3-star dish earns 3 skill points and a 2-star dish earns 1; spend them to learn and improve recipes. Spend cash on more tables, the steamer and claypots, desserts and a bigger stall. More tables bring more customers.', '<b>Regulars and the guest book</b>: regulars such as Mrs Chan and Wah the cabbie wear green name tags and have favourite dishes. At 3, 6 and 10 visits they give you a gift, and on the 4th night Uncle Kau hands you his guest book. Some nights bring a special event, like a typhoon, Mid-Autumn or a big match. From 4 stars, every half star raises prices a little and makes guests wait longer; at 4.5 stars a TV crew comes, and at 4.9 you make the street food guide.', '<b>Desserts</b>: open from night 5. Diners who finish may ask for a bowl (a dessert picture pops up over them); bring it fast for a tip, and there is no penalty if you miss. Mango sago is layered at the fridge, sago then mango then pomelo; in the dessert kitchen, tap the sesame pot to stir when it asks, tap the double-skin milk at "Skin!" to set the first skin, and lift the ginger milk when the thermometer is green. Tim does these for you once hired.', '<b>Weather and special nights</b>: on rainy nights only the two street tables with umbrellas are open until you buy the canopy; at typhoon signal 8, tap the canopy to roll it up or it tears. The air-con hall seats the big tables in any weather and charges 10% more. Match, TV crew, Mid-Autumn and tour group nights each show a goal card before opening; the TV, projector screen and lanterns help on those nights.', 'Computer: drag with the mouse like a finger; Space tosses, 0–3 set the fire, ← → ↑ ↓ switch scenes, P pauses.'],
+    how: ['<b>Swipe left or right</b>: kitchen ⇄ street tables ⇄ side street (the side street comes with a bigger stall). <b>Swipe up or down</b>: the dessert kitchen is below the kitchen and the roast stall below the tables, once you open them; in the seafood restaurant, the live tanks are below the banquet hall.', '<b>Live tanks</b>: only in the seafood restaurant. Guests who order grouper, lobster or geoduck say how many catties they want, and the ticket says "Net". Go to the tanks, tap one to put it on the scale, and tap Keep when the weight is close; only then can it be cooked. It is sold by weight at tonight\'s price. Within a quarter catty of what they asked earns a tip; far smaller or bigger costs reputation. A bigger fish steams longer.', '<b>Roast stall</b>: tap a customer or a table ticket to start, and tap each time the cleaver reaches a mark. Rice boxes get the soy glaze; goose takes plum sauce, white-cut chicken ginger oil, roast pork mustard. Then tap Send. Diners\' plates wait on the shelf for you to carry up.', '<b>The line</b>: when every table is full, new customers wait at the door with a patience bar. Tap the first in line when a table frees up; waiters seat them by themselves. They walk off if they wait too long.', '<b>Visitors</b>: guests in straw hats are tourists who can\'t read the board. When you take their order they hold up a photo of the dish: tap its right name. Waiters without English can\'t take their order, so you have to go yourself; once you send waiters to English lessons (with a picture menu) on the Staff page before opening, they take it. You can also send them to Mandarin lessons.', '<b>Boss\'s dishes</b>: once you hire a cook or move to a bigger stall, a few critics, old regulars and big spenders come each night asking for the boss to cook. Tap Take and their ticket turns gold: your cooks won\'t touch it, so you cook it yourself. A great plate pays double or more and lifts your name; a bad one costs reputation. Tap Pass if you\'d rather not, at no cost.', '<b>Big round tables</b>: a group orders everything at once, about one dish per person less two (6 dishes for 8), and pays once every dish has arrived. They wait longer, and each dish served tops up their patience.', '<b>Staff</b>: waiters take orders, carry dishes and collect money. Each kitchen hand minds one station: Chung the noodle pot, Fan the steamer, Uncle Chan the claypots; Auntie Tim runs the dessert kitchen.', '<b>Street tables</b>: tap a customer to take the order, tap their table while holding the dish to serve, tap the money to collect it. Tap the red fridge for drinks.', '<b>Kitchen</b>: tap a ticket or a glowing station to start cooking. Slide the gas lever on the left for heat. Tap the glowing bowl to add the next ingredient.', '<b>Toss the wok</b>: flick up on the wok. The bigger the fire, the more you must toss, or it burns.', '<b>Steamer, claypots, noodle pot</b>: watch the small gauge and tap when the needle is in the green.', '<b>Pass</b>: tap a plate to pick it up; you can hold two things. Tap the bin to throw away what you hold, or with empty hands to empty the wok.', '<b>Before opening</b>: a 3-star dish earns 3 skill points and a 2-star dish earns 1; spend them to learn and improve recipes. Spend cash on more tables, the steamer and claypots, desserts and a bigger stall. More tables bring more customers.', '<b>Regulars and the guest book</b>: regulars such as Mrs Chan and Wah the cabbie wear green name tags and have favourite dishes. At 3, 6 and 10 visits they give you a gift, and on the 4th night Uncle Kau hands you his guest book. Some nights bring a special event, like a typhoon, Mid-Autumn or a big match. From 4 stars, every half star raises prices a little and makes guests wait longer; at 4.5 stars a TV crew comes, and at 4.9 you make the street food guide.', '<b>Desserts</b>: open from night 5. Diners who finish may ask for a bowl (a dessert picture pops up over them); bring it fast for a tip, and there is no penalty if you miss. Mango sago is layered at the fridge, sago then mango then pomelo; in the dessert kitchen, tap the sesame pot to stir when it asks, tap the double-skin milk at "Skin!" to set the first skin, and lift the ginger milk when the thermometer is green. Tim does these for you once hired.', '<b>Weather and special nights</b>: on rainy nights only the two street tables with umbrellas are open until you buy the canopy; at typhoon signal 8, tap the canopy to roll it up or it tears. The air-con hall seats the big tables in any weather and charges 10% more. Match, TV crew, Mid-Autumn and tour group nights each show a goal card before opening; the TV, projector screen and lanterns help on those nights.', 'Computer: drag with the mouse like a finger; Space tosses, 0–3 set the fire, ← → ↑ ↓ switch scenes, P pauses.'],
     week: (w, n) => `Wk ${w} · Night ${n}`, kitchen: 'Kitchen', front: 'Tables',
     ledgerTitle: n => `Night ${n} closed`, income: 'Takings', costs: 'Ingredients', waste: 'of which wasted', net: 'Profit tonight', served: 'Plates served', walked: 'Customers who left', stars: 'Average rating',
     rentLine: (r, ok, w) => ok ? `Paid tonight's ${money(r)} rent${w ? ` and ${money(w)} wages` : ''}; ${money(S.cash)} left` : `Tonight's rent is ${money(r)}${w ? ` plus ${money(w)} wages` : ''}, and the cash is short…`, regulars: 'Regulars', comments: 'Customers said', nextNight: 'Next night', weekDone: w => `Week ${w} is done. ${S.endless ? '' : w >= WEEKS ? 'The lease is complete!' : `${WEEKS - w} weeks to go.`}`, lose: "You couldn't pay tonight's rent, and the landlord took the stall back. Try again?",
@@ -384,6 +384,18 @@ const DISHES = {
     food: { base: 'plate', cols: ['#F08050', '#E86A3A', '#F4E0C8', '#6A4020', '#D03030'] }, finish: ['配豉油蘸料', 'Add the soy dip'] },
   scallop: { zh: '蒜蓉粉丝蒸扇贝', en: 'Garlic vermicelli scallops', sz: '扇贝', se: 'Scallops', st: 'steam', price: 128, cost: 40, w: 1.1, est: 18, lo: 5, hi: 6.5,
     food: { base: 'plate', cols: ['#F4E8D8', '#E8C070', '#F0EAD8', '#5A3A1A', '#4CAF50'] }, finish: ['淋蒸鱼豉油', 'Steamed-fish soy'] },
+  grouper: { zh: '清蒸老虎斑', en: 'Steamed tiger grouper', sz: '老虎斑', se: 'Grouper', st: 'steam', price: 180, cost: 70, w: 1.3, est: 30, lo: 8, hi: 10, live: true,
+    food: { base: 'fish', cols: ['#7A6A4A', '#5A4A30', '#4CAF50', '#6A4020', '#F0E0B0'] }, finish: ['铺葱丝·淋热油豉油', 'Scallion, hot oil, soy'] },
+  lobster: { zh: '上汤龙虾', en: 'Lobster in superior broth', sz: '龙虾', se: 'Lobster', st: 'wok', price: 220, cost: 90, w: 1, hei: true, est: 34, live: true,
+    food: { base: 'plate', cols: ['#E8602A', '#F2E2B8', '#4CAF50', '#F0D890', '#C8452A'] },
+    steps: [
+      { k: 'fry', zh: '龙虾件拍薄粉·走油', en: 'Floured lobster, quick fry', col: ['#E8602A', '#F2E8D0'], fire: [2, 3], lo: 3, hi: 5 },
+      { k: 'toss', zh: '牛油·乾葱·蒜·葱花', en: 'Butter, shallot, garlic, scallion', col: ['#F0D890', '#E8E0C8', '#5CBF5A'], fire: [2, 3], need: 2 },
+      { k: 'lid', zh: '花雕·上汤，龙虾滚两分钟', en: 'Shaoxing wine, broth; lobster in for two minutes', col: ['#E8602A', '#F2E2B8', '#C89040'], fire: [2, 3], lo: 3, hi: 5 },
+      { k: 'toss', zh: '生粉水埋芡', en: 'Thicken with starch', col: ['#F2E2B8'], fire: [2, 2], need: 2 },
+    ] },
+  geoduck: { zh: '白灼象拔蚌', en: 'Blanched geoduck', sz: '象拔蚌', se: 'Geoduck', st: 'pot', price: 240, cost: 100, w: 0.9, est: 10, lo: 0.5, hi: 0.85, live: true,
+    food: { base: 'plate', cols: ['#F4E8D0', '#E8D4B0', '#4CAF50', '#6A4020', '#F0E0B0'] }, finish: ['豉油·芥辣', 'Soy and wasabi'] },
   bfscrab: { zh: '避风塘炒蟹', en: 'Typhoon shelter crab', sz: '避风塘', se: 'Typhoon crab', st: 'wok', price: 288, cost: 100, w: 0.7, hei: true, est: 34,
     food: { base: 'plate', cols: ['#D8452A', '#E8B040', '#C88A2A', '#D03030', '#222222'] },
     steps: [
@@ -399,6 +411,7 @@ const DISH_META = {
   wonton: ['noodle', 0], choysum: ['noodle', 0], congee: ['noodle', 10, 3.2],
   ribs: ['steam', 0], meatcake: ['steam', 12],
   zhezhe: ['clay', 0], bzf: ['clay', 22, 3.6], dace: ['clay', 16],
+  grouper: ['live', 0], geoduck: ['live', 24], lobster: ['live', 36, 4.7],
   squid: ['sea', 0], mantis: ['sea', 20], shrimp: ['sea', 16], scallop: ['sea', 22], fish: ['sea', 28, 3.8], crab: ['sea', 34, 4], bfscrab: ['sea', 42, 4.3],
 };
 for (const k in DISH_META) { const [type, learn, rep] = DISH_META[k]; Object.assign(DISHES[k], { type, learn, rep: rep || 0 }); }
@@ -410,15 +423,17 @@ const TYPES = {
   sweet: { zh: '糖水', en: 'Desserts', cost: 350, rep: 3.1, first: 'mango', desc: ['雪柜摆糖水：客人吃完会叫一碗，快手送到有小费；送不到也不扣分', 'Desserts in the fridge: diners ask for a bowl after eating; bring it fast for a tip, no penalty if you miss'] },
   sweetk: { zh: '糖水厨房', en: 'Dessert kitchen', cost: 900, rep: 3.3, need: 'sweet', first: 'sesame', desc: ['后厨下面再开一间糖水厨房：自己煲芝麻糊、炖双皮奶、撞姜汁奶，一锅几碗放雪柜卖。可以请甜姐帮手。', 'A dessert kitchen below the kitchen: cook black sesame soup, double-skin milk and ginger milk curd by the pot and keep bowls in the fridge. Auntie Tim can run it for you.'] },
   roast: { zh: '斩料档', en: 'Roast meat stall', cost: 900, rep: 3.3, first: 'charsiu', desc: ['前厅下面开个斩料档：橱窗挂叉烧、烧鹅，街坊来斩料加餸，堂食客人也会加一碟。可以请光叔帮手斩。', 'A roast meat stall below the tables: char siu and goose in the window, neighbours buy take-away, and diners add a plate. Uncle Kwong can chop for you.'] },
+  live: { zh: '生猛海鲜', en: 'Live seafood', shop: 4, first: 'grouper', desc: ['海鲜池：客人揀几斤就几斤，时价计', 'The seafood tanks: sold by weight at market price'] },
   sea: { zh: '海鲜', en: 'Seafood', shop: 2, first: 'squid', desc: ['装了海鲜鱼缸就有，送椒盐鲜鱿', 'Comes with the seafood tank; starts with salt and pepper squid'] },
 };
 const SHOPS = [null,
   { zh: '街边铁皮档', en: 'Street stall', rent: 80, mult: 1, flow: 1, desc: ['九叔留下的绿色铁皮档，开局两张台，菜牌最多挂 10 道。', "Uncle Kau's green iron stall; starts with two tables and up to 10 dishes on the boards."] },
   { zh: '海鲜大排档', en: 'Seafood stall', rent: 150, mult: 1.1, flow: 0.9, cost: 1500, rep: 3.4, desc: ['门口装海鲜鱼缸，开海鲜类，菜价高一成。开横街加座，可以摆两围大圆台；托盘一次拿三样。后厨多开一间，多一组蒸笼、瓦煲、面锅，还可以请炒镬师傅；菜牌最多挂 14 道。', 'A seafood tank unlocks seafood; prices up 10%. Opens side-street seating for two big round tables; a tray lets you carry three. A second kitchen room adds another steamer, claypots and noodle pot, and you can hire a wok cook; up to 14 dishes on the boards.'] },
   { zh: '庙街大档', en: 'Temple Street pitch', rent: 260, mult: 1.25, flow: 0.78, cost: 3000, rep: 4, desc: ['搬到庙街夜市，人流多，菜价高两成半。横街可以摆四围大圆台；出菜台加长到五个位。第二间厨房再多一个炒镬，可以请两个炒镬师傅；全部 20 道菜都可以挂。', 'Move to the Temple Street night market: busier, prices up 25%. Room for four big round tables; the pass grows to five plates. The second kitchen gets another wok for a second cook; all 20 dishes can go on the boards.'] },
+  { zh: '海鲜酒家', en: 'Seafood restaurant', rent: 420, mult: 1.35, flow: 0.72, cost: 10000, rep: 4.6, desc: ['搬到海边码头开海鲜酒家：横街变成有冷气的酒家大厅，下面开海鲜池。客人揀石斑、龙虾、象拔蚌，几斤就几斤，按时价计；鱼越大蒸得越耐。菜价高三成半，菜牌最多挂 24 道。', 'Move to the pier and open a seafood restaurant: the side street becomes an air-conditioned dining hall, with seafood tanks below. Guests choose grouper, lobster or geoduck by weight at the day’s market price, and a bigger fish steams longer. Dishes cost 35% more; the menu board holds up to 24.'] },
 ];
 const rentNow = () => SHOPS[S.shop || 1].rent;
-const menuMax = () => [0, 10, 14, 20][S.shop || 1];
+const menuMax = () => [0, 10, 14, 20, 24][S.shop || 1];
 const hasK2 = () => (S.shop || 1) >= 2;
 const nSlots = () => hasK2() ? 4 : 2;
 const lvOf = k => (S.lv && S.lv[k]) || 1;
@@ -482,6 +497,9 @@ const SRC = {
   hk01clam: ['HK01：蚬食谱合集（豉椒炒蚬）', 'https://www.hk01.com/教煮/407193/蜆食譜合集-香茅-豉椒炒-蒸水蛋-中西日泰12款風味-吐沙5方法'],
   crab: ['苹果日报（存档）：张浪然师傅姜葱炒蟹', 'https://collection.news/appledaily/articles/EHGATWNCYBHTRIDI2JTDM7X2PU'],
   hk01gulou: ['HK01：菠萝咕噜肉食谱', 'https://global.hk01.com/教煮/60382277/菠萝咕噜肉食谱-做法5招外脆内嫩-加1材料煮出酒家酱汁'],
+  hk01grouper: ['HK01：清蒸石斑做法，蒸鱼要几耐', 'https://global.hk01.com/教煮/60383957/蒸鱼食谱-清蒸石斑做法大厨5招-蒸鱼豉油比例-蒸鱼要几耐时间'],
+  stLobster: ['星岛·香港情味：吴江桥师傅上汤龙虾煎米粉', 'https://www.stheadline.com/food/3349487/聚興家創辦人兼總廚吳江橋師傅-主理名廚飯堂-6大祕訣示範上湯龍蝦煎米粉香港情味'],
+  dachuGeoduck: ['大厨网：象拔蚌刺身（附处理小贴士）', 'https://www.dachu.co/recipe/180385'],
   michfry: ['米其林指南：厨房术语「炸」', 'https://guide.michelin.com/hk/zh_HK/article/features/jargon-deep-fried'],
   hk01mantis: ['HK01：濑尿虾处理（提到椒盐做法）', 'https://www.hk01.com/教煮/907006/海鮮食譜-花雕蛋白蒸瀨尿蝦3招蒸出完美蛋白-1把鉸剪起肉零難度'],
   ntd: ['新唐人：港式椒盐虾', 'https://ntdtv.com/b5/2018/01/25/a1360879.html'],
@@ -518,6 +536,9 @@ const RECIPES = {
   mantis: { zh: ['活濑尿虾先冰镇，用剪刀剪去头尾和两边。', '大排档做法：濑尿虾炸至金黄（拉油），最后猛火逼油。', '原镬爆香蒜蓉、干葱、指天椒。', '虾回镬，下盐、胡椒粉、少许糖兜匀。'], en: ['Chill the live mantis shrimp, then trim head, tail and sides with scissors.', 'Dai pai dong way: fry until golden, finishing on a high blast to drain the oil.', 'In the same wok, fry garlic, shallot and bird’s-eye chili.', 'Return the shrimp with salt, pepper and a little sugar; toss.'], src: ['hk01mantis', 'ntd', 'michfry'], note: ['HK01 只提到椒盐濑尿虾不宜用斑马濑尿虾；新唐人的家常版是炒而不是炸，炸法参考米其林的「拉油」。', 'HK01 only notes that striped mantis shrimp are too soft for salt and pepper; the NTD home version stir-fries rather than fries, so the frying step follows Michelin’s description of pre-frying.'] },
   zhezhe: { zh: ['鸡块用盐、生抽、料酒、淀粉腌 10–15 分钟。', '瓦煲小火烧至微热，别烧过头，会裂。', '下油，爆香姜片、葱段、蒜瓣。', '下鸡块大火快炒，盖盖转小火焗 5–10 分钟。', '开盖兜匀，原煲上桌。'], en: ['Marinate chicken in salt, soy, cooking wine and starch 10–15 minutes.', 'Warm the claypot on low; overheating can crack it.', 'Add oil, fry ginger, scallion and garlic.', 'Add the chicken on high, then cover and cook on low 5–10 minutes.', 'Open, stir and serve in the pot.'], src: ['maigoo', 'michqu'], note: ['米其林指出「生啫」是大排档几十年前从「煀」演变出来的瓦煲做法。', 'Michelin notes the claypot “sang je” method grew out of dai pai dongs decades ago.'] },
   bzf: { zh: ['丝苗米浸 15 分钟，沥干。', '米水约 1:1，煮至收水，期间搅拌免黐底。', '转小火铺上汆过水的腊肠、膶肠、腊肉。', '盖盖焖约 30 分钟（游戏里缩短）。', '转大火，转动煲底让它受热均匀，煮出饭焦。', '淋上调好的豉油。'], en: ['Soak silk-seedling rice 15 minutes; drain.', 'About 1:1 rice to water; cook until absorbed, stirring so it doesn’t stick.', 'On low, lay on blanched Chinese sausage, liver sausage and cured pork.', 'Cover and cook about 30 minutes (shortened in the game).', 'Turn to high and rotate the pot so the bottom crisps evenly.', 'Pour over the seasoned soy.'], src: ['bzf'] },
+  grouper: { zh: ['石斑肉厚，蒸前不要落盐；碟底垫葱段，鱼不黐碟、受热均匀。', '水滚先放鱼，大火蒸，中途不要开盖。时间跟重量走：大约一斤 6 分钟、两斤 12 分钟。', '倒掉蒸鱼水，铺葱丝。', '豉油、老抽、糖、水约 2:1:1:1 加油煮滚，同热油一齐淋上。'], en: ['Grouper is thick: no salt before steaming. Lay scallion lengths under the fish so it heats evenly and doesn’t stick.', 'Fish in once the water boils, high heat, lid on. Time follows weight: about 6 minutes for one catty, 12 for two.', 'Pour off the steaming liquid and lay on shredded scallion.', 'Boil soy, dark soy, sugar and water about 2:1:1:1 with oil, and pour it on with hot oil.'], src: ['hk01grouper'] },
+  lobster: { zh: ['龙虾去头斩件，铺一层薄生粉锁住肉汁。', '滚油走油至约八成熟，隔油。', '牛油爆香乾葱蓉、蒜蓉，落葱花，灒花雕，加上汤。', '汤滚落龙虾煮约两分钟，调味；隔起汤汁埋芡淋面。'], en: ['Take off the head and chop the lobster; give it a thin coat of starch to hold in the juices.', 'Pass it through hot oil until about eighty percent done; drain.', 'Fry shallot and garlic in butter, add scallion, splash in Shaoxing wine, then the broth.', 'Lobster in for about two minutes, season; thicken the sauce and pour it over.'], src: ['stLobster'], note: ['星岛的示范是上汤龙虾煎米粉，游戏里只做龙虾部分。', 'Sing Tao’s demo serves it on crispy rice noodles; the game makes just the lobster.'] },
+  geoduck: { zh: ['揀粗身的象拔蚌：粗细比长短重要，厚皮不能吃。', '刀贴住壳边剔开，切走圆形蚌肚。', '滚水飞水约 10 秒，外皮起泡就从底往上剥。', '冷水冲净，下半截切薄片，配豉油、芥辣。'], en: ['Choose a thick geoduck: girth matters more than length, and the thick skin isn’t eaten.', 'Run the knife along the shell to free it, and cut away the round belly.', 'Into boiling water for about 10 seconds; once the skin blisters, peel it from the base up.', 'Rinse in cold water, slice the lower part thin, and serve with soy and wasabi.'], src: ['dachuGeoduck'], note: ['大厨网这篇做的是刺身，只飞水 10 秒去皮；游戏里的白灼是把切片在滚水里快手灼一灼。', 'Dachu’s recipe is sashimi, blanched only 10 seconds to peel; the game’s version dips the slices in boiling water for a moment.'] },
   fish: { zh: ['鱼水滚后放入，大火蒸 8–10 分钟，中途不要开盖。', '倒掉蒸鱼水，铺葱丝。', '淋热油，再淋蒸鱼豉油。'], en: ['Steam on high 8–10 minutes once the water boils; don’t lift the lid.', 'Pour off the steaming liquid, lay on scallion.', 'Pour on hot oil, then the seasoned soy.'], src: ['hk01fish'] },
   ribs: { zh: ['排骨腌 30 分钟，豆豉先爆香更香。', '大火蒸 10–12 分钟。'], en: ['Marinate the ribs 30 minutes; frying the black beans first adds aroma.', 'Steam on high 10–12 minutes.'], src: ['hk01ribs'] },
   choysum: { zh: ['滚水加盐和少许油。', '菜心灼约 1 分钟，保持翠绿。', '淋热油和酱汁。'], en: ['Salt and a little oil in boiling water.', 'Blanch the choy sum about a minute so it stays green.', 'Finish with hot oil and sauce.'], src: ['srf'] },
@@ -599,15 +620,22 @@ function saveCodeOf(v) { return 'SFBF1:' + btoa(unescape(encodeURIComponent(JSON
    a full-width colon or invisible characters, so everything that can't be part of the code is dropped.
    Returns the save, or { err } saying what went wrong. The word LATE (or 后期) loads a late-game test save. */
 function lateTestSave() {
-  const skip = ['bfscrab', 'scallop', 'goose'], learned = ITEM_ORDER().filter(k => !skip.includes(k));
+  const skip = ['bfscrab', 'scallop', 'goose', 'grouper', 'lobster', 'geoduck'], learned = ITEM_ORDER().filter(k => !skip.includes(k));
   const menu = ['beefho', 'clams', 'crab', 'gulou', 'mantis', 'zhezhe', 'bzf', 'fish', 'ribs', 'choysum', 'wonton', 'soynoodle', 'friedrice', 'congee', 'meatcake', 'dace', 'squid', 'shrimp'].filter(k => learned.includes(k));
   const lv = {}; ['beefho', 'clams', 'gulou', 'crab', 'ribs', 'zhezhe', 'soynoodle', 'wonton'].forEach(k => { lv[k] = 3; }); ['fish', 'bzf', 'friedrice', 'choysum', 'mantis'].forEach(k => { lv[k] = 2; });
   return { ver: 2, week: 4, night: 1, cash: 8000, rep: 4.6, weekNet: 0, menu, hai: 3, hints: true, nightCount: 22, short: 0, shop: 3, learned, types: ['wok', 'noodle', 'steam', 'clay', 'sweet', 'sweetk', 'roast', 'sea'], endless: false, skill: 40, lv, tables: 10, staff: { waiter: 4, cook: 2 }, slv: { waiter: 3, cook: 2 }, aides: { cung: 3, fan: 3, chan: 2, tim: 2, kwong: 2 } };
+}
+// a test save already in the seafood restaurant, with all three live dishes
+function late4TestSave() {
+  const v = lateTestSave(); v.shop = 4; v.cash = 6000; v.rep = 4.7; v.nightCount = 30; v.week = 2;
+  v.types.push('live'); ['grouper', 'lobster', 'geoduck'].forEach(k => { v.learned.push(k); v.menu.push(k); });
+  return v;
 }
 function readSaveCode(t) {
   const raw = String(t || '').normalize('NFKC').trim();
   if (!raw) return { err: 'empty' };
   if (/^(late|后期)$/i.test(raw)) return lateTestSave();
+  if (/^(late4|酒家|海鲜)$/i.test(raw)) return late4TestSave();
   const at = raw.toUpperCase().indexOf('SFBF1');
   if (at < 0) return { err: 'nohead' };
   let b = raw.slice(at + 5).replace(/[^A-Za-z0-9+/=]/g, '').replace(/=+$/, '');
@@ -621,7 +649,7 @@ function loadSave() {
     const ls = localSave(), v0 = progressOf(cloud.save) > progressOf(ls) ? cloud.save : ls, v = v0 && !v0.cleared ? JSON.parse(JSON.stringify(v0)) : null;
     if (!v || typeof v.week !== 'number' || !Array.isArray(v.learned) || !Array.isArray(v.types)) return null;
     v.learned = v.learned.filter(k => itemDef(k)); v.types = v.types.filter(t => TYPES[t]);
-    v.menu = (Array.isArray(v.menu) ? v.menu : []).filter(k => DISHES[k] && v.learned.includes(k)).slice(0, MENU_MAX);
+    v.menu = (Array.isArray(v.menu) ? v.menu : []).filter(k => DISHES[k] && v.learned.includes(k)).slice(0, 24);
     v.shop = clamp(Math.round(v.shop || 1), 1, SHOPS.length - 1);
     v.tables = clamp(Math.round(+v.tables || 2), 2, SHOP_TABLES[v.shop]); { const s0 = v.staff || {}, nk = k => Math.min(STAFF_MAX[k][3], s0[k] === true ? 1 : (+s0[k] || 0)); const l0 = v.slv || {}, nl = k => clamp(Math.round(+l0[k] || 1), 1, TRAIN_MAX);
       if (!v.aides || typeof v.aides !== 'object') { // older saves counted kitchen hands; give them the stations this stall already has
@@ -754,13 +782,13 @@ const PROPS = {
   hall: { zh: '冷气厅', en: 'A/C room', cost: 2500, minN: 1, shop: 2, back: true, desc: ['横街改成有冷气的室内厅：落雨打风照样坐满，大台每单贵一成。', 'The side street becomes an air-conditioned room: open in any weather, and big tables pay 10% more.'] },
 };
 const PROP_ORDER = ['canopy', 'screen1', 'screen2', 'screen3', 'lantern', 'hall'];
-const hasProp = k => k.startsWith('screen') ? ((S.props && S.props.screen) || 0) >= +k.slice(6) : !!(S.props && S.props[k]);
+const hasProp = k => (k === 'hall' && (S.shop || 1) >= 4) || k.startsWith('screen') ? ((S.props && S.props.screen) || 0) >= +k.slice(6) : !!(S.props && S.props[k]);
 function propState(k) { const p = PROPS[k]; if (hasProp(k)) return 'have'; if ((S.nightCount || 1) < p.minN || (p.need && !hasProp(p.need))) return 'later'; if (p.shop && S.shop < p.shop) return T('needShop'); if (p.back && !hasBack()) return ZE('要先有横街大台', 'needs the side-street tables'); return S.cash < p.cost ? T('needCash') : ''; }
 const propsOwned = () => PROP_ORDER.filter(k => hasProp(k) && !(k.startsWith('screen') && hasProp('screen' + (+k.slice(6) + 1)))).map(k => PROPS[k][LANG]);
 // weather: rain closes the open-air tables; a canopy covers the front, the A/C room covers the big tables
 const wet = () => S.event === 'rain' || (S.event === 'typhoon' && !!S.sig8);
 const canopyUp = () => hasProp('canopy') && !S.canopyDown;
-const hallOn = () => hasProp('hall');
+const hallOn = () => hasProp('hall') || (S.shop || 1) >= 4;   // the seafood restaurant's hall has its own air-con
 function tableCovered(i) { const t = L.tables[i]; if (!t) return false; return t.big ? hallOn() : (i < 2 || canopyUp()); }
 const tableOpen = i => !wet() || tableCovered(i);
 function weatherUpdate(dt) {
@@ -888,10 +916,11 @@ function freshNight() {
     wok: { dish: null, ticket: null, step: 0, phase: 'idle', prog: 0, t: 0, burn: 0, burnCount: 0, hei: 0, weak: 0, tosses: 0, flags: [], fryQ: [], lastToss: -9, tossAnim: -9 },
     fire: 0, heat: 0,
     steam: [null, null, null, null], clay: [null, null, null, null], pot: { seasoned: false, slots: [null, null, null, null] }, jook: [null, null],
-    stats: { income: 0, cost: 0, waste: 0, served: 0, walked: 0, qSum: 0, skill: 0, sweet: 0, sweetInc: 0, comments: [] },
+    stats: { income: 0, cost: 0, waste: 0, served: 0, walked: 0, qSum: 0, skill: 0, sweet: 0, sweetInc: 0, live: 0, liveInc: 0, comments: [] },
     selTicket: null, ended: false, wt: null, wts: [], ht: 1, hts: {}, hp: {}, cks: [],
     sk: { slots: [null, null, null], by: [null, null, null], stock: { sesame: 2, shuangpi: 2, ginger: 2 } },
     ro: { init: false, stock: {}, q: [], tk: [], out: [], cur: null, aide: null, bye: [], nextQ: 5, n: 0 },
+    tank: { init: false, fish: {}, sel: null, net: null, respawn: [] }, mkt: null,
     queue: [], qFullT: 0, vipN: 0, regTonight: [], regMet: [], sig8: false, canopyDown: false, canopyT: 0, canopyTorn: false, evGoal: null, evRes: null, goalTs: null, goalN: 0, goalFx: 0, halfT: 0, hostCame: false, tourCame: false, hostQ: null, spTry: 0,
   };
 }
@@ -1256,6 +1285,27 @@ function drawFood(kind, x, y, sc = 1, seed = 1) {
       g.save(); g.translate(3.5, -2.6); g.rotate(0.4); g.beginPath(); g.moveTo(1, 1); g.quadraticCurveTo(1, -3, -2, -3.2); g.quadraticCurveTo(-0.6, -1.5, -2.4, -1.2); g.quadraticCurveTo(-1.4, 1.2, 1, 1); g.fillStyle = lin(-2, -3, 1, 1, [[0, '#F08050'], [1, '#B8321A']]); g.fill(); g.restore();
       bits(26, s0 + 3, 7, 2.4, ['#E8B040', '#D89A30', '#F2CC60', '#C88A2A'], 0.5, -0.8); bits(6, s0 + 5, 6.5, 2.2, ['#D03030', '#1E1A18'], 0.45, -0.8);
       break;
+    case 'grouper':
+      g.save(); g.scale(1.3, 1); plate(9.6, 3.8, true); g.restore(); fov(0, 0.4, 10, 2.8, 'rgba(90,55,25,.65)');
+      for (let i = 0; i < 6; i++) line(-6 + i * 2.2, 1.8, -5 + i * 2.2, 2.6, '#5CBF5A', 0.5);
+      g.beginPath(); g.moveTo(-9, -0.4); g.quadraticCurveTo(-2, -4.8, 6, -1.2); g.lineTo(9.6, -3.4); g.lineTo(9, 0.2); g.lineTo(9.8, 2.8); g.lineTo(6, 0.8); g.quadraticCurveTo(-2, 2.9, -9, -0.4); g.closePath();
+      g.fillStyle = lin(0, -4, 0, 2.4, [[0, '#6E6248'], [0.5, '#A89C7C'], [1, '#D8D0B8']]); g.fill();
+      for (let i = 0; i < 9; i++) fov(-5 + hs(s0, i) * 10, -2.4 + hs(s0, i + 9) * 2.6, 0.55, 0.45, 'rgba(50,38,24,.7)');
+      line(-3, -3.2, 4, -2.2, 'rgba(60,40,20,.5)', 0.4); fov(-6.8, -0.9, 0.65, 0.65, '#1E1E1E'); fov(-6.6, -1.1, 0.22, 0.22, '#FFF');
+      strands(14, s0, 6, 1.4, ['#6CC86A', '#3E9A4A', '#F4EEDC', '#F4EEDC'], 0.45, -1.6); bits(4, s0 + 2, 5, 1.2, ['#E8C860'], 0.5, -1.8);
+      break;
+    case 'lobster':
+      g.save(); g.scale(1.2, 1); plate(9.6, 3.8, true); g.restore(); fov(0, 0.2, 10, 3, 'rgba(242,214,150,.85)');
+      g.save(); g.translate(-7, -1.6); g.rotate(-0.25); fov(0, 0, 3.6, 2.4, lin(-3, -2, 3, 2, [[0, '#F0804A'], [1, '#B8321A']])); line(-2.6, -1.2, -9, -6, '#D8502A', 0.4); line(-2.2, -1.6, -7, -8, '#D8502A', 0.4); fov(-1.6, -0.8, 0.45, 0.45, '#1E1E1E'); g.restore();
+      for (let i = 0; i < 7; i++) piece(-2 + (hs(s0, i) - 0.3) * 12, (hs(s0, i + 7) - 0.5) * 3.6 - 0.6, 1.9, 1.3, i % 2 ? '#E8602A' : '#F08A50', hs(s0, i + 3) * 3);
+      for (let i = 0; i < 4; i++) fov(-1 + (hs(s0, i + 20) - 0.5) * 10, (hs(s0, i + 30) - 0.5) * 3 - 0.4, 1.2, 0.8, '#FBF3E2');
+      bits(8, s0 + 5, 7, 2.4, ['#5CBF5A', '#F0D890'], 0.45, -0.8);
+      break;
+    case 'geoduck':
+      plate(10, 3.9); fov(0, -0.4, 8.4, 2.8, 'rgba(220,236,246,.9)'); bits(14, s0, 7.6, 2.4, ['#FFFFFF', '#D8EEF8'], 0.7, -0.4);
+      for (let i = 0; i < 7; i++) { g.save(); g.translate(-5.4 + i * 1.8, -1 + Math.abs(i - 3) * 0.35); g.rotate(-0.6 + i * 0.2); fov(0, 0, 1.3, 2.6, lin(0, -2.6, 0, 2.6, [[0, '#FBF2E2'], [1, '#E8D2AE']])); fov(0, -1.6, 0.9, 0.7, 'rgba(210,150,110,.55)'); g.restore(); }
+      fov(7, 1.4, 2.2, 1, '#FFFFFF'); fov(7, 1.2, 1.7, 0.7, '#4A2A14'); fov(5.2, 2.4, 1.1, 0.6, '#8ACB5A');
+      break;
     default: plate();
   }
   g.restore();
@@ -1273,7 +1323,7 @@ const L = {
   wok: { x: 22, y: 206, w: 86, h: 76 },
   bin: { x: 142, y: 252, w: 34, h: 52 },
   pass: i => (passMax() > 4 ? { x: 4 + i * 34.4, y: 318, w: 33, h: 38 } : { x: 6 + i * 43, y: 318, w: 40, h: 38 }),
-  tabU: { x: 70, y: 30, w: 40, h: 10.5 }, tabRoL: { x: 0, y: 58, w: 12, h: 18 }, tabD: { x: W + 70, y: 345, w: 40, h: 13 }, tabDK: { x: 72, y: 301, w: 40, h: 12 },
+  tabU: { x: 70, y: 30, w: 40, h: 10.5 }, tabRoL: { x: 0, y: 58, w: 12, h: 18 }, tabRoR: { x: 168, y: 58, w: 12, h: 18 }, tabD2: { x: W * 2 + 70, y: 345, w: 40, h: 13 }, tabD: { x: W + 70, y: 345, w: 40, h: 13 }, tabDK: { x: 72, y: 301, w: 40, h: 12 },
   tabK: { x: 168, y: 152, w: 12, h: 18 }, tabK2: { x: 0, y: 152, w: 12, h: 18 }, tabR2: { x: 168, y: 152, w: 12, h: 18 }, tabF: { x: W, y: 152, w: 12, h: 18 }, tabB: { x: W * 2 - 12, y: 152, w: 12, h: 18 }, tabB2: { x: W * 2, y: 152, w: 12, h: 18 },
   board: { x: W + 4, y: 70, w: 54, h: 80 }, cooler: { x: W + 62, y: 112, w: 26, h: 60 },
   tables: [],
@@ -1590,7 +1640,7 @@ function freeTable(smallOnly) {
   return free.length ? free[Math.floor(Math.random() * free.length)] : -1;
 }
 function pickDish() {
-  const opts = S.menu.map(k => [k, DISHES[k].w * (S.fame && S.fame.sign === k ? 2 : 1)]); const tot = opts.reduce((a, b) => a + b[1], 0); let r = Math.random() * tot;
+  const opts = S.menu.filter(k => !isLive(k) || hasTank()).map(k => [k, DISHES[k].w * (S.fame && S.fame.sign === k ? 2 : 1) * (isLive(k) ? clamp(2.1 - mkt(k), 0.7, 1.3) : 1)]); const tot = opts.reduce((a, b) => a + b[1], 0); let r = Math.random() * tot;
   for (const [k, w] of opts) { if ((r -= w) <= 0) return k; } return opts[0][0];
 }
 // a dessert or a drink. Desserts from the dessert kitchen count even before the fridge desserts are open.
@@ -1601,7 +1651,7 @@ function pickExtra(party) {
 }
 /* Visitors. Some guests speak Mandarin, and tourists (in straw hats) speak English and can't read the board:
    to take a tourist's order you match the photo they show to the right dish name. More of both at the bigger stalls. */
-const LANG_MIX = [null, [0.08, 0.05], [0.12, 0.1], [0.14, 0.2]];   // [Mandarin, tourist] share at each stall
+const LANG_MIX = [null, [0.08, 0.05], [0.12, 0.1], [0.14, 0.2], [0.16, 0.22]];   // [Mandarin, tourist] share at each stall
 const FAMOUS = ['beefho', 'gulou', 'bfscrab', 'crab', 'clams', 'fish'];
 const LANG_UP_ORDER = ['waiterEn', 'waiterPu'];   // the picture menu now comes with English lessons
 const LANG_UPS = {
@@ -1843,15 +1893,15 @@ function takeOrder(c) {
   if (c.hai && !S.menu.includes('beefho')) { c.sayMsg = say('hiNoMenu'); c.sayT = 3; c.state = 'leave'; S.stats.comments.push(say('hiNoMenu')); if (S.hai < 1) S.hai = 1; toast(T('notOnMenu'), 'bad'); return; }
   roOrder(c);
   if (c.multi) {
-    c.tks = c.dishes.map(d => { const tk = { id: S.nextId++, table: c.table, dish: d, cust: c.id, started: false }; S.tickets.push(tk); return tk.id; });
-    c.state = 'ordered'; { const est = c.dishes.reduce((a, d) => a + DISHES[d].est, 0); c.patMax = c.pat = (c.big || c.tour ? 85 + est * 1.05 : 55 + est * 0.8) * langPat(c); }
+    c.tks = c.dishes.map(d => { const tk = { id: S.nextId++, table: c.table, dish: d, cust: c.id, started: false }; liveInit(tk, c); S.tickets.push(tk); return tk.id; });
+    c.state = 'ordered'; { const est = c.dishes.reduce((a, d) => a + DISHES[d].est + (isLive(d) ? 15 : 0), 0); c.patMax = c.pat = (c.big || c.tour ? 85 + est * 1.05 : 55 + est * 0.8) * langPat(c); }
     c.sayMsg = orderLine(c); c.sayT = c.fat ? 2.4 : 1.6; sfx('order'); if (c.fat) toast(T('fatCame', c.dishes.length));
     if (c.tour) { c.patMax = c.pat = c.pat * 1.2; c.sayMsg = ZE('导游：一团人，套餐照上，唔该快手！', 'Guide: set menu for the group, quick as you can!'); c.sayT = 2.4; }
     return;
   }
-  const tk = { id: S.nextId++, table: c.table, dish: c.dish, cust: c.id, started: false };
+  const tk = { id: S.nextId++, table: c.table, dish: c.dish, cust: c.id, started: false }; liveInit(tk, c);
   S.tickets.push(tk); c.ticket = tk.id; c.state = 'ordered';
-  c.patMax = c.pat = (48 + DISHES[c.dish].est * 1.2 + (S.night === 1 && S.week === 1 ? 25 : 0)) * langPat(c);
+  c.patMax = c.pat = (48 + DISHES[c.dish].est * 1.2 + (tk.live ? 20 : 0) + (S.night === 1 && S.week === 1 ? 25 : 0)) * langPat(c);
   c.sayMsg = c.hai ? say('hiUsual') : c.reg && c.favHit ? regHi(c) : orderLine(c); c.sayT = c.reg ? 2.2 : 1.6; sfx('order');
   if (c.host) { tk.boss = true; S.tickets.splice(S.tickets.indexOf(tk), 1); S.tickets.unshift(tk); c.patMax = c.pat = c.pat * 1.4; c.sayMsg = ZE(`老板，镜头前炒个${DISHES[c.dish].zh}嚟睇吓！`, `Boss, show us your ${DISHES[c.dish].en.toLowerCase()} on camera!`); c.sayT = 2.6; }
   if (c.hai && S.hai < 1) S.hai = 1;
@@ -1867,7 +1917,7 @@ function custLeave(c, angry) {
     if (L.tables[c.table] && tableScene(c.table) !== S.scene) toast(ZE(`${c.table + 1}号台的客人等太久，走了`, `Table ${c.table + 1} got tired of waiting and left`)); }
 }
 function nextTicketFor(st, slotFilter) {
-  const cand = S.tickets.filter(t => !t.started && DISHES[t.dish].st === st && (!slotFilter || slotFilter(t)));
+  const cand = S.tickets.filter(t => !t.started && liveOK(t) && DISHES[t.dish].st === st && (!slotFilter || slotFilter(t)));
   if (!cand.length) return null;
   const sel = cand.find(t => t.id === S.selTicket);
   return sel || cand[0];
@@ -1885,9 +1935,9 @@ function fireWin() {
   return [st.fire[0], st.fire[1], !!DISHES[w.dish].hei && st.fire[1] === 3];
 }
 function wokStart() {
-  const tk = nextTicketFor('wok'); if (!tk) { toast(T('noTicket', stName('wok'))); return; }
+  const tk = nextTicketFor('wok'); if (!tk) { noTk('wok', stName('wok')); return; }
   tk.started = true; if (S.selTicket === tk.id) S.selTicket = null;
-  spend(DISHES[tk.dish].cost); wokReset(); const w = S.wok; w.dish = tk.dish; w.ticket = tk.id;
+  spend(tkCost(tk)); wokReset(); const w = S.wok; w.dish = tk.dish; w.ticket = tk.id;
   w.phase = DISHES[tk.dish].steps[0].noIng ? 'cook' : 'need'; sfx('chop');
 }
 function wokAdd() {
@@ -1952,7 +2002,7 @@ function wokPlate() {
 function steamTap(i) {
   if (!S.types.includes('steam')) return toast(T('lockedSt', LANG === 'zh' ? stIcon('steam') : stIcon('steam').toLowerCase()));
   const sl = S.steam[i];
-  if (!sl) { const tk = nextTicketFor('steam'); if (!tk) return toast(T('noTicket', stName('steam'))); tk.started = true; spend(DISHES[tk.dish].cost); S.steam[i] = { dish: tk.dish, m: 0, ticket: tk.id }; sfx('lid'); return; }
+  if (!sl) { const tk = nextTicketFor('steam'); if (!tk) return noTk('steam', stName('steam')); tk.started = true; spend(tkCost(tk)); S.steam[i] = { dish: tk.dish, m: 0, ticket: tk.id, rate: liveRate(tk), w: tk.live ? tk.live.w : 0 }; sfx('lid'); return; }
   if (S.pass.length >= passMax()) return toast(T('passFull'), 'bad');
   const d = DISHES[sl.dish]; const [q, n] = grade(sl.m, d.lo, d.hi); S.steam[i] = null;
   if (q === 0) { unstart(sl.ticket); return waste(sl.dish, T('ruined', dn(sl.dish))); }
@@ -1988,7 +2038,7 @@ function jookTap(i) {
 }
 function potTap(i) {
   const sl = S.pot.slots[i];
-  if (!sl) { const tk = nextTicketFor('pot', potF); if (!tk) return toast(T('noTicket', stName('pot'))); tk.started = true; spend(DISHES[tk.dish].cost); S.pot.slots[i] = { dish: tk.dish, m: 0, phase: tk.dish === 'wonton' ? 'wonton' : 'veg', ticket: tk.id }; sfx('splash'); return; }
+  if (!sl) { const tk = nextTicketFor('pot', potF); if (!tk) return noTk('pot', stName('pot')); tk.started = true; spend(tkCost(tk)); S.pot.slots[i] = { dish: tk.dish, m: 0, phase: tk.dish === 'wonton' ? 'wonton' : 'veg', ticket: tk.id }; sfx('splash'); return; }
   const d = DISHES[sl.dish];
   if (sl.phase === 'wonton') { const [q, n] = grade(sl.m, d.lo, d.hi); if (q === 0) { S.pot.slots[i] = null; unstart(sl.ticket); return waste('wonton', T('ruined', dn('wonton'))); } sl.q1 = q; sl.n1 = n; sl.phase = 'noodle'; sl.m = 0; sfx('splash'); return; }
   if (S.pass.length >= passMax()) return toast(T('passFull'), 'bad');
@@ -2099,11 +2149,11 @@ function tableTap(i) {
 }
 function serveBig(c, it) {
   const j = c.dishes.findIndex((d, k) => d === it.dish && !c.done[k]); if (j < 0) return;
-  const tid = c.tks[j]; removeTicket(tid);
+  const tid = c.tks[j], lv = liveOf(it.ticket) || liveOf(tid); removeTicket(tid);
   if (it.ticket && it.ticket !== tid) { const other = S.tickets.find(t => t.id === it.ticket); if (other) other.started = false; }
   let q = it.q; if (c.pat / c.patMax < 0.15 && q > 1) q--;
-  const pr = priceOf(it.dish);
-  c.pay += Math.round(pr * (q === 3 ? 1 : q === 2 ? 0.9 : 0.7) + (it.hei ? pr * 0.1 : 0)); c.done[j] = true;
+  const pr = livePrice(it.dish, lv);
+  c.pay += Math.round(pr * (q === 3 ? 1 : q === 2 ? 0.9 : 0.7) + (it.hei ? pr * 0.1 : 0) + (lv && lv.fit === 2 ? pr * 0.08 : 0)); c.done[j] = true; if (lv) S.stats.liveInc = (S.stats.liveInc || 0) + pr;
   S.stats.served++; S.stats.qSum += q; S.firstServed = true;
   S.rep = clamp(S.rep + (q === 3 ? 0.08 : q === 2 ? 0.01 : -0.1), 0, 5);
   const sk = q === 3 ? 3 : q === 2 ? 1 : 0; const tt = L.tables[c.table]; if (sk) { S.skill = (S.skill || 0) + sk; S.stats.skill += sk; if (tt) floatFx(tt.x, tt.y - 48, T('skillGain', sk), '#9FE3FF'); }
@@ -2114,13 +2164,14 @@ function serveBig(c, it) {
   sfx('serve');
 }
 function serveDish(c, it) {
+  const lv = liveOf(it.ticket) || liveOf(c.ticket);
   removeTicket(c.ticket); c.ticket = null;
   if (it.ticket && it.ticket !== c.ticket) { /* plate cooked for another ticket served here: that other ticket goes back to unstarted */ const other = S.tickets.find(t => t.id === it.ticket); if (other) other.started = false; }
   const d = DISHES[c.dish]; const pf = c.pat / c.patMax;
   let q = it.q; if (pf < 0.15 && q > 1) q--;
-  const pr = priceOf(c.dish);
+  const pr = livePrice(c.dish, lv); if (lv) S.stats.liveInc = (S.stats.liveInc || 0) + pr;
   const base = pr * (q === 3 ? 1 : q === 2 ? 0.9 : 0.7) * evv('pay', 1);
-  const tip = it.hei ? Math.round(pr * 0.1) : 0;
+  const tip = (it.hei ? Math.round(pr * 0.1) : 0) + (lv && lv.fit === 2 ? Math.round(pr * 0.08) : 0);
   c.pay = Math.round(base + tip); c.served = true; c.state = 'eating'; c.eatT = 7; c.q = q;
   S.stats.served++; S.stats.qSum += q; S.firstServed = true;
   S.rep = clamp(S.rep + (q === 3 ? 0.12 : q === 2 ? 0.02 : -0.12), 0, 5);
@@ -2223,7 +2274,7 @@ function update(dt) {
   }
   // stations
   for (let i = 0; i < 4; i++) {
-    const st = S.steam[i]; if (st) { st.m += dm; if (st.m > DISHES[st.dish].hi * 1.8) { S.steam[i] = null; unstart(st.ticket); waste(st.dish, T('ruined', dn(st.dish))); } }
+    const st = S.steam[i]; if (st) { st.m += dm * (st.rate || 1); if (st.m > DISHES[st.dish].hi * 1.8) { S.steam[i] = null; unstart(st.ticket); waste(st.dish, T('ruined', dn(st.dish))); } }
     const cl = S.clay[i]; if (cl) { cl.m += dm; const ph = DISHES[cl.dish].phases[cl.ph]; if (cl.m > ph.hi * 1.7 + 0.6) { S.clay[i] = null; unstart(cl.ticket); waste(cl.dish, T('ruined', dn(cl.dish))); } }
     const jk = i < 2 && S.jook[i]; if (jk) { jk.m += dm; const hi = jk.phase === 'fish' ? DISHES.congee.fhi : DISHES.congee.hi; if (jk.m > hi * 1.7 + 0.6) { S.jook[i] = null; unstart(jk.ticket); waste('congee', T('ruined', dn('congee'))); } }
     const pt = S.pot.slots[i]; if (pt) { pt.m += dm; const d = DISHES[pt.dish]; const hi = pt.phase === 'noodle' ? d.nhi : d.hi; if (pt.m > hi * 1.7 + 0.6) { S.pot.slots[i] = null; unstart(pt.ticket); waste(pt.dish, T('ruined', dn(pt.dish))); } }
@@ -2248,7 +2299,7 @@ function update(dt) {
     } else if (c.state === 'leave') { c.walkT += dt; c.x += 50 * dt; if (c.x > entryX() + 6) c.state = 'gone'; }
   }
   S.customers = S.customers.filter(c => c.state !== 'gone');
-  weatherUpdate(dt); evUpdate(dt); qUpdate(dt); waiterUpdate(dt); helperUpdate(dt); cookUpdate(dt); roUpdate(dt);
+  weatherUpdate(dt); evUpdate(dt); qUpdate(dt); waiterUpdate(dt); helperUpdate(dt); cookUpdate(dt); roUpdate(dt); tankUpdate(dt);
   // spawns
   const tutorial = S.week === 1 && S.night === 1;
   if (S.t < LAST_ARRIVAL) {
@@ -2268,8 +2319,200 @@ function update(dt) {
   }
 }
 
+
+/* ================= live seafood (海鲜酒家) =================
+   Guests order a fish, lobster or geoduck "about one and a half catties". The order waits in the seafood tanks under the
+   dining hall until the boss nets one and weighs it; then it goes to the kitchen like any other ticket. It is sold by
+   its weight at the night's market price, and a grouper steams about 6 minutes a catty (HK01), so a big one takes longer. */
+const LIVE = {
+  grouper: { min: 0.8, max: 3.2, asks: [1, 1.5, 2], big: [2, 2.5, 3], tank: 0, n: 5 },
+  lobster: { min: 1.2, max: 3.4, asks: [1.5, 2, 2.5], big: [2, 2.5, 3], tank: 1, n: 4 },
+  geoduck: { min: 0.8, max: 2.4, asks: [1, 1.5, 2], big: [1.5, 2], tank: 2, n: 4 },
+};
+const isLive = k => !!(DISHES[k] && DISHES[k].live);
+const hasTank = () => (S.shop || 1) >= 4 && S.types.includes('live');
+const liveOK = t => !t.live || t.live.w != null;
+const liveOf = id => { const t = id != null && S.tickets.find(x => x.id === id); return t && t.live && t.live.w != null ? t.live : null; };
+const JIN_ZH = { 1: '一斤', 1.5: '一斤半', 2: '两斤', 2.5: '两斤半', 3: '三斤' };
+const jinAsk = w => LANG === 'zh' ? (JIN_ZH[w] || `${w} 斤`) : `${w} cat.`;
+const jinNum = w => LANG === 'zh' ? `${w.toFixed(1)} 斤` : `${w.toFixed(1)} cat.`;
+function mkt(k) { if (!S.mkt) S.mkt = {}; if (S.mkt[k] == null) S.mkt[k] = Math.round(rnd(0.85, 1.2) * 20) / 20; return S.mkt[k]; }
+const livePerJin = k => Math.round(priceOf(k) * mkt(k));
+const priceLbl = k => isLive(k) ? `$${livePerJin(k)}/${ZE('斤', 'cat.')}` : '$' + priceOf(k);
+function livePrice(k, lv) { return lv && lv.w ? Math.round(livePerJin(k) * lv.w) : priceOf(k); }
+function tkCost(tk) { const d = DISHES[tk.dish]; return tk.live && tk.live.w ? Math.round(d.cost * mkt(tk.dish) * tk.live.w) : d.cost; }
+// a steamed fish cooks at a rate set by its weight: a catty and a half is the dish's normal time
+const liveRate = tk => tk && tk.live && tk.live.w && DISHES[tk.dish].st === 'steam' ? clamp(1.5 / tk.live.w, 0.45, 1.8) : 1;
+function liveInit(tk, c) {
+  if (!isLive(tk.dish)) return;
+  const L0 = LIVE[tk.dish], opts = c && c.big ? L0.big : L0.asks;
+  tk.live = { w0: opts[Math.floor(Math.random() * opts.length)], w: null, fit: 1 };
+}
+function noTk(st, lbl) {
+  const lt = hasTank() && S.tickets.find(t => !t.started && !liveOK(t) && DISHES[t.dish].st === st);
+  return toast(lt ? ZE(`要先去海鲜池捞${dshort(lt.dish)}`, `Net the ${dshort(lt.dish).toLowerCase()} at the tanks first`) : T('noTicket', lbl), lt ? 'bad' : '');
+}
+// tank area (scene coordinates, below the dining hall)
+const TK_TANK = i => ({ x: 4 + i * 58, y: 120, w: 56, h: 128 });
+const TK_TICKET = i => ({ x: 4 + i * 35, y: 80, w: 33, h: 34 });
+const TK_KEEP = { x: 96, y: 264, w: 80, h: 30 }, TK_BACK = { x: 96, y: 300, w: 80, h: 22 }, TK_SCALE = { x: 6, y: 262, w: 84, h: 64 };
+const tankPending = () => S.tickets.filter(t => t.live && t.live.w == null);
+function tkFish(k, w) {
+  const L0 = LIVE[k], b = TK_TANK(L0.tank), geo = k === 'geoduck';
+  return { k, w: Math.round(w * 10) / 10, x: b.x + 10 + Math.random() * (b.w - 20), y: geo ? b.y + b.h - 18 : k === 'lobster' ? b.y + b.h - 22 - Math.random() * 10 : b.y + 34 + Math.random() * (b.h - 60),
+    vx: (geo ? 0 : rnd(4, 9)) * (Math.random() < 0.5 ? -1 : 1), ph: Math.random() * 6 };
+}
+function tankInit() {
+  const T0 = S.tank; if (T0.init) return; T0.init = true;
+  Object.keys(LIVE).forEach(k => { const L0 = LIVE[k]; T0.fish[k] = [];
+    for (let i = 0; i < L0.n; i++) { const u = (i + 0.2 + Math.random() * 0.6) / L0.n; T0.fish[k].push(tkFish(k, L0.min + (L0.max - L0.min) * u)); } });
+}
+const tankOpen = k => S.learned.includes(k);
+const fishScale = f => { const L0 = LIVE[f.k]; return 0.62 + 0.55 * (f.w - L0.min) / (L0.max - L0.min); };
+function tankTarget(k) {
+  const sel = S.tank.sel != null && S.tickets.find(t => t.id === S.tank.sel && t.live && t.live.w == null);
+  if (sel && sel.dish === k) return sel;
+  return tankPending().find(t => t.dish === k) || null;
+}
+function tankNet(f) {
+  const T0 = S.tank, tk = tankTarget(f.k);
+  if (!tk) return toast(ZE(`冇人叫${dshort(f.k)}`, `Nobody has ordered ${dshort(f.k).toLowerCase()}`));
+  if (T0.net) tankBack(true);
+  T0.fish[f.k] = T0.fish[f.k].filter(x => x !== f); T0.net = { f, t: 0.5 }; T0.sel = tk.id; sfx('splash');
+}
+function tankBack(quiet) {
+  const T0 = S.tank, n = T0.net; if (!n) return;
+  const L0 = LIVE[n.f.k], b = TK_TANK(L0.tank); n.f.x = b.x + b.w / 2; T0.fish[n.f.k].push(n.f); T0.net = null; if (!quiet) sfx('splash');
+}
+function tankKeep() {
+  const T0 = S.tank, n = T0.net; if (!n) return toast(ZE('先捞一只上秤', 'Net one onto the scale first'));
+  const tk = tankTarget(n.f.k); if (!tk) { tankBack(); return toast(ZE('张单已经冇咗，放返入缸', 'That order is gone; back in the tank')); }
+  const d = n.f.w - tk.live.w0, ad = Math.abs(d);
+  tk.live.w = n.f.w; tk.live.fit = ad <= 0.25 ? 2 : ad <= 0.6 ? 1 : 0;
+  T0.net = null; T0.sel = null; T0.respawn.push({ k: n.f.k, t: rnd(3, 6) }); S.stats.live = (S.stats.live || 0) + 1;
+  const pay = livePrice(tk.dish, tk.live), tb = TK_SCALE;
+  if (tk.live.fit === 2) { S.rep = clamp(S.rep + 0.02, 0, 5); S.fx.push({ x: tb.x + 42, y: tb.y + 4, msg: ZE('啱秤！', 'Spot on!'), col: '#BDF5C8', t: 1.4, tk: true }); }
+  else if (tk.live.fit === 0) { S.rep = clamp(S.rep - (d < 0 ? 0.05 : 0.03), 0, 5); toast(d < 0 ? ZE('细咗好多，客人未必满意', 'Much smaller than asked: the guest may not be pleased') : ZE('大咗好多，张单贵咗', 'Much bigger than asked: the bill goes up'), 'bad'); }
+  S.fx.push({ x: tb.x + 42, y: tb.y - 8, msg: '$' + pay, col: '#FFE45A', t: 1.4, tk: true }); sfx('ding');
+}
+function tankTap(p) {
+  if (inBox(p, L.tabU)) return goScene('back');
+  if (hasRoast() && inBox(p, L.tabRoL)) return goScene('roast');
+  const pend = tankPending();
+  for (let i = 0; i < Math.min(5, pend.length); i++) if (inBox(p, TK_TICKET(i))) { S.tank.sel = S.tank.sel === pend[i].id ? null : pend[i].id; sfx('paper'); return; }
+  if (inBox(p, TK_KEEP)) return tankKeep();
+  if (inBox(p, TK_BACK) || (S.tank.net && inBox(p, TK_SCALE))) { if (S.tank.net) return tankBack(); return; }
+  for (const k of Object.keys(LIVE)) { const b = TK_TANK(LIVE[k].tank); if (!inBox(p, b)) continue;
+    if (!tankOpen(k)) return toast(ZE(`未学${dn(k)}`, `${dn(k)} not learned yet`));
+    let best = null, bd = 1e9; S.tank.fish[k].forEach(f => { const dd = Math.hypot(f.x - p.x, (f.y - p.y) * 1.3); if (dd < bd) { bd = dd; best = f; } });
+    if (best && bd < 22) return tankNet(best);
+    const tk = tankTarget(k); return toast(tk ? ZE(`点一只${dshort(k)}捞上嚟`, `Tap a ${dshort(k).toLowerCase()} to net it`) : ZE(`冇人叫${dshort(k)}`, `Nobody has ordered ${dshort(k).toLowerCase()}`)); }
+}
+function tankUpdate(dt) {
+  if (!hasTank()) return; const T0 = S.tank; tankInit();
+  Object.keys(LIVE).forEach(k => { const b = TK_TANK(LIVE[k].tank);
+    T0.fish[k].forEach(f => { f.ph += dt; if (!f.vx) return; f.x += f.vx * dt * (k === 'lobster' ? 0.35 : 1);
+      if (f.x < b.x + 10) { f.x = b.x + 10; f.vx = Math.abs(f.vx); } if (f.x > b.x + b.w - 10) { f.x = b.x + b.w - 10; f.vx = -Math.abs(f.vx); }
+      if (k === 'grouper') f.y = clamp(f.y + Math.sin(f.ph * 0.9) * 2.4 * dt, b.y + 30, b.y + b.h - 26); }); });
+  T0.respawn.forEach(r => { r.t -= dt; }); T0.respawn = T0.respawn.filter(r => { if (r.t > 0) return true; const L0 = LIVE[r.k]; T0.fish[r.k].push(tkFish(r.k, rnd(L0.min, L0.max))); return false; });
+  if (T0.net) T0.net.t = Math.max(0, T0.net.t - dt);
+  if (T0.sel != null && !tankPending().some(t => t.id === T0.sel)) T0.sel = null;
+}
+
+// a live creature in a tank, on the scale or in the net (x, y is its middle; size by its weight)
+function liveArt(k, x, y, sc, dir, ph) {
+  g.save(); g.translate(x, y); g.scale(sc * (dir < 0 ? -1 : 1), sc);
+  if (k === 'grouper') {
+    const tail = Math.sin(ph * 6) * 1.6;
+    g.beginPath(); g.moveTo(9, 0); g.lineTo(15, -5 + tail); g.lineTo(14, 0); g.lineTo(15, 5 + tail); g.closePath(); g.fillStyle = '#6A5A3A'; g.fill();
+    g.beginPath(); g.moveTo(-4, -6); g.lineTo(-1, -9.5); g.lineTo(3, -9); g.lineTo(7, -6.4); g.closePath(); g.fillStyle = '#5A4A30'; g.fill();
+    fov(0, 0, 11, 6.4, lin(0, -6.4, 0, 6.4, [[0, '#5E5236'], [0.55, '#8E7E58'], [1, '#C8B890']]));
+    for (let i = 0; i < 14; i++) fov(-8 + hash(i * 7 + 1) * 16, -4.6 + hash(i * 3 + 2) * 8, 0.9, 0.75, 'rgba(36,26,14,.7)');
+    fov(-7.6, -1.6, 1.4, 1.4, '#E8D8A0'); fov(-7.8, -1.6, 0.8, 0.8, '#141414'); line(-11, 1, -8, 1.6, 'rgba(40,30,20,.6)', 0.6);
+    fov(1, 3.4, 3, 1.4, 'rgba(90,70,40,.8)');
+  } else if (k === 'lobster') {
+    const a = Math.sin(ph * 2) * 2;
+    line(-8, -2, -22, -10 + a, '#8A3A1A', 0.7); line(-8, 0, -22, -3 - a, '#8A3A1A', 0.7);
+    for (let i = 0; i < 4; i++) { line(-3 + i * 3, 2, -5 + i * 3, 6, '#6A2A14', 0.6); }
+    fov(-4, 0, 6, 3.6, lin(0, -3.6, 0, 3.6, [[0, '#4A3A6A'], [0.5, '#8A4A2A'], [1, '#C86A3A']]));
+    for (let i = 0; i < 4; i++) fov(4 + i * 3.2, 0.3, 2.2 - i * 0.2, 2.9 - i * 0.35, lin(0, -3, 0, 3, [[0, '#5A3A5A'], [1, '#B8582A']]));
+    g.beginPath(); g.moveTo(16, 0); g.lineTo(20, -3); g.lineTo(20, 3); g.closePath(); g.fillStyle = '#8A4A2A'; g.fill();
+    for (let i = 0; i < 6; i++) fov(-7 + hash(i * 5) * 8, -2 + hash(i * 9) * 3, 0.5, 0.5, 'rgba(255,210,120,.6)');
+    fov(-9.2, -1.6, 0.7, 0.7, '#141414');
+  } else {
+    const sw = Math.sin(ph * 1.3) * 1.4;
+    fov(0, 3, 8, 4, lin(-8, 0, 8, 0, [[0, '#D8CCB0'], [0.5, '#F2E8D0'], [1, '#B8AA8A']])); line(0, -1, 0, 7, 'rgba(120,100,70,.5)', 0.5);
+    g.beginPath(); g.moveTo(-3, 0); g.quadraticCurveTo(-4 + sw, -10, -2 + sw * 1.6, -18); g.lineTo(2 + sw * 1.6, -18); g.quadraticCurveTo(4 + sw, -10, 3, 0); g.closePath();
+    g.fillStyle = lin(-3, 0, 3, 0, [[0, '#B8946A'], [0.5, '#E8CEA4'], [1, '#A8845A']]); g.fill();
+    for (let i = 0; i < 6; i++) line(-2.6 + sw * i * 0.25, -2 - i * 2.7, 2.6 + sw * i * 0.25, -2.6 - i * 2.7, 'rgba(110,80,50,.45)', 0.4);
+    fov(sw * 1.6, -18, 2, 0.9, '#6A4A2A');
+  }
+  g.restore();
+}
+function drawTank(now) {
+  const T0 = S.tank, pend = tankPending(), net = T0.net;
+  // wall: blue tiles under the seafood sign
+  R(0, 0, W, H, lin(0, 0, 0, H, [[0, '#14283A'], [1, '#0E1A26']]));
+  for (let y = 44; y < 262; y += 8) for (let x = (y / 8) % 2 ? 0 : 4; x < W; x += 8) R(x, y, 7.4, 7.4, 'rgba(140,190,220,.06)');
+  frr(0, 28, W, 13, 0, lin(0, 28, 0, 41, [[0, '#C8302A'], [1, '#8A1A14']])); R(0, 40, W, 1, 'rgba(255,226,122,.6)');
+  otxt(ZE('生 猛 海 鲜', 'LIVE SEAFOOD'), 34, 34.6, 6, '#FFE27A', '#4A0A08', 1.2); otxt(ZE('游水·即捞即煮', 'From the tank'), 148, 34.6, 4.6, '#FFE27A', '#4A0A08', 1.1);
+  // market price board
+  frr(16, 44, 148, 33, 2, '#1C1A16'); srr(16, 44, 148, 33, 2, '#8A6A28', 0.8);
+  txt(ZE('今晚时价（每斤）', "Tonight's price (per catty)"), 90, 48.6, 4, '#E8D8B0', 'center', 900);
+  Object.keys(LIVE).forEach((k, i) => { const x = 40 + i * 50, open = tankOpen(k), m = mkt(k);
+    fitTxt(dshort(k), x, 56.5, 5, 44, open ? '#FFF6E4' : 'rgba(255,246,228,.35)', 'center', 900);
+    txt(open ? '$' + livePerJin(k) : ZE('未学', 'locked'), x, 65, 6, open ? '#FFE27A' : 'rgba(255,226,122,.3)', 'center', 900);
+    if (open) txt(m <= 0.95 ? ZE('今晚平', 'cheap') : m >= 1.1 ? ZE('今晚贵', 'dear') : '', x, 72, 3.8, m <= 0.95 ? '#7BE08A' : '#FF9A7A', 'center', 900); });
+  // orders waiting for the boss to net something
+  if (!pend.length) fitTxt(ZE('暂时冇人叫海鲜', 'No seafood orders yet'), 90, 97, 4.6, 160, 'rgba(255,246,228,.45)', 'center', 900);
+  pend.slice(0, 5).forEach((tk, i) => { const b = TK_TICKET(i), sel = T0.sel === tk.id || (T0.sel == null && i === 0 && tankTarget(tk.dish) === tk), c = S.customers.find(x => x.id === tk.cust);
+    frr(b.x, b.y, b.w, b.h, 2, sel ? '#FFF6D8' : '#FFF8EC'); R(b.x + 1, b.y + 1, b.w - 2, 1.2, '#C8352B'); if (sel) srr(b.x - 0.5, b.y - 0.5, b.w + 1, b.h + 1, 2.4, '#D8322A', 1);
+    txt(LANG === 'zh' ? `${tk.table + 1}号台` : `T${tk.table + 1}`, b.x + b.w / 2, b.y + 6, 3.8, '#9A2A1C', 'center', 900);
+    fitTxt(dshort(tk.dish), b.x + b.w / 2, b.y + 13, 5, b.w - 3, '#2A1C12', 'center', 900);
+    fitTxt(ZE('要' + jinAsk(tk.live.w0), jinAsk(tk.live.w0)), b.x + b.w / 2, b.y + 21, 4.4, b.w - 3, '#1E6A8A', 'center', 900);
+    if (c) patBar(b.x + 2, b.y + b.h - 4.5, b.w - 4, c.pat / c.patMax); });
+  if (pend.length > 5) txt('+' + (pend.length - 5), 176, 97, 5, '#FFE27A', 'right', 900);
+  // the three tanks
+  Object.keys(LIVE).forEach(k => { const L0 = LIVE[k], b = TK_TANK(L0.tank), open = tankOpen(k), want = open && pend.some(t => t.dish === k);
+    soft(b.x + b.w / 2, b.y + b.h + 2, b.w * 0.5, 3, [0, 0, 0], 0.5);
+    frr(b.x, b.y, b.w, b.h, 2, lin(0, b.y, 0, b.y + b.h, [[0, '#2A6A8A'], [0.5, '#1A4E6E'], [1, '#123A52']]));
+    R(b.x + 1, b.y + b.h - 10, b.w - 2, 9, lin(0, b.y + b.h - 10, 0, b.y + b.h, [[0, '#B8A880'], [1, '#7A6A4A']]));
+    for (let i = 0; i < 10; i++) fov(b.x + 4 + hash(i * 13 + L0.tank) * (b.w - 8), b.y + b.h - 5 + hash(i * 5) * 3, 1.2, 0.8, 'rgba(80,70,50,.6)');
+    if (open) {
+      g.save(); g.beginPath(); g.rect(b.x + 1, b.y + 6, b.w - 2, b.h - 7); g.clip();
+      (T0.fish[k] || []).forEach(f => liveArt(k, f.x, f.y, fishScale(f) * (k === 'geoduck' ? 0.9 : 1), f.vx > 0 ? -1 : 1, f.ph));
+      g.restore();
+      for (let i = 0; i < 5; i++) { const t = (now * 0.4 + hash(i * 7 + L0.tank)) % 1; fov(b.x + 6 + hash(i * 3 + L0.tank) * (b.w - 12), b.y + b.h - 12 - t * (b.h - 20), 0.9, 0.9, `rgba(220,240,255,${0.55 * (1 - t)})`); }
+    } else { R(b.x + 1, b.y + 6, b.w - 2, b.h - 17, 'rgba(10,14,20,.55)'); fitTxt(ZE('未学', 'Locked'), b.x + b.w / 2, b.y + b.h / 2, 5, b.w - 4, 'rgba(255,246,228,.5)', 'center', 900); }
+    R(b.x + 1, b.y + 5, b.w - 2, 1, 'rgba(200,240,255,.5)');
+    g.save(); g.globalAlpha = 0.1; R(b.x + 4, b.y + 8, 3, b.h - 20, '#FFFFFF'); g.restore();
+    srr(b.x, b.y, b.w, b.h, 2, '#9AB8C8', 1);
+    if (want && S.hints && !net) glow(b.x - 1, b.y - 1, b.w + 2, b.h + 2, now);
+    fitTxt(dn(k), b.x + b.w / 2, b.y + b.h + 7, 4.4, b.w, open ? '#E8F4FA' : 'rgba(232,244,250,.4)', 'center', 900); });
+  // the scale
+  const sb = TK_SCALE; R(0, 258, W, H - 258, lin(0, 258, 0, H, [[0, '#6A747C'], [0.06, '#4A5258'], [1, '#22282C']]));
+  frr(sb.x, sb.y + 20, sb.w, sb.h - 20, 3, lin(0, sb.y + 20, 0, sb.y + sb.h, [[0, '#D8DCE0'], [1, '#8A9094']]));
+  fov(sb.x + sb.w / 2, sb.y + 18, sb.w * 0.46, 5, lin(0, sb.y + 13, 0, sb.y + 23, [[0, '#F2F4F6'], [1, '#A8AEB2']]));
+  frr(sb.x + 8, sb.y + 32, sb.w - 16, 22, 2, '#1A2A1E');
+  if (net) {
+    const f = net.f, tk = tankTarget(f.k), d = tk ? f.w - tk.live.w0 : 0, ad = Math.abs(d), drop = net.t * 30;
+    liveArt(f.k, sb.x + sb.w / 2, sb.y + 12 - drop, fishScale(f) * 0.85, 1, now * 2);
+    txt(jinNum(f.w), sb.x + sb.w / 2, sb.y + 39, 6.4, '#7CF08A', 'center', 900);
+    txt('$' + Math.round(livePerJin(f.k) * f.w), sb.x + sb.w / 2, sb.y + 48, 5, '#7CF08A', 'center', 900);
+    if (tk) { const col = ad <= 0.25 ? '#7BE08A' : ad <= 0.6 ? '#FFE27A' : '#FF8A7A';
+      frr(sb.x + 4, sb.y + 56, sb.w - 8, 7.5, 3, 'rgba(14,16,28,.8)');
+      fitTxt(ZE(`要${jinAsk(tk.live.w0)} · ${ad <= 0.25 ? '啱秤' : d < 0 ? '细咗' : '大咗'}`, `Asked ${jinAsk(tk.live.w0)} · ${ad <= 0.25 ? 'spot on' : d < 0 ? 'small' : 'big'}`), sb.x + sb.w / 2, sb.y + 60, 4.2, sb.w - 10, col, 'center', 900); }
+  } else txt('0.0', sb.x + sb.w / 2, sb.y + 44, 7, 'rgba(124,240,138,.35)', 'center', 900);
+  { const b = TK_KEEP; frr(b.x, b.y, b.w, b.h, 5, net ? '#2E8A4A' : 'rgba(255,255,255,.1)'); txt(ZE('就要佢', 'Keep'), b.x + b.w / 2, b.y + b.h / 2 + 0.3, 7.5, net ? '#FFF6E4' : 'rgba(255,246,228,.4)', 'center', 900); if (net && S.hints) glow(b.x, b.y, b.w, b.h, now); }
+  { const b = TK_BACK; frr(b.x, b.y, b.w, b.h, 5, net ? 'rgba(14,16,28,.85)' : 'rgba(255,255,255,.06)'); srr(b.x + 0.4, b.y + 0.4, b.w - 0.8, b.h - 0.8, 4.6, net ? 'rgba(255,226,122,.7)' : 'rgba(255,226,122,.2)', 0.6); txt(ZE('放返入缸', 'Put back'), b.x + b.w / 2, b.y + b.h / 2 + 0.3, 5.4, net ? '#FFE27A' : 'rgba(255,226,122,.35)', 'center', 900); }
+  if (!net) fitTxt(pend.length ? ZE('点缸里一只捞上秤', 'Tap one in the tank to net it') : ZE('有人叫海鲜先嚟捞', 'Come back when someone orders'), 136, 334, 4.2, 84, 'rgba(255,246,228,.55)', 'center', 900);
+  R(0, 16, W, H - 16, rad(90, 220, 90, 240, [[0, 'rgba(10,8,20,0)'], [1, 'rgba(10,8,20,.3)']]));
+  vTab(L.tabU, '▲ ' + backName(), S.customers.some(cu => cu.state === 'seated'), now);
+  if (hasRoast()) drawTab(L.tabRoL, -1, now, S.ro.q.some(o => !o.by));
+}
+
 /* ================= roast meat stall (斩料档), below the street tables ================= */
-const RO_STOCK = [0, 6, 7, 8], RO_SAUCES = ['lushui', 'plum', 'jiang', 'mustard'], RO_SPOT = [38, 90, 142];
+const RO_STOCK = [0, 6, 7, 8, 9], RO_SAUCES = ['lushui', 'plum', 'jiang', 'mustard'], RO_SPOT = [38, 90, 142];
 const RO_M0 = 32, RO_M1 = 132, RO_C0 = 20, RO_C1 = 146, RO_MY = 236;
 const RO_BLOCK = { x: 6, y: 178, w: 150, h: 100 };
 const RO_TK = i => ({ x: 4 + i * 24, y: 134, w: 22, h: 36 });
@@ -2369,6 +2612,7 @@ function serveRoast(c, it) {
 function roTap(p) {
   if (inBox(p, L.tabU)) return goScene('front');
   if (hasSK() && inBox(p, L.tabRoL)) return goScene('sweetk');
+  if (hasTank() && hasBack() && inBox(p, L.tabRoR)) return goScene('tank');
   for (let i = 0; i < 3; i++) if (S.ro.out[i] && inBox(p, RO_OUT(i))) { if (S.hands.length >= handsMax()) return toast(T('handsFull'), 'bad'); const it = S.ro.out.splice(i, 1)[0]; S.hands.push({ kind: 'roast', ...it }); sfx('plate'); return; }
   const c = S.ro.cur;
   if (c && c.phase === 'chop') { if (p.y > 172 && p.y < 284) return roChop(); }
@@ -2646,8 +2890,8 @@ function cookUpdate(dt) {
     const ck = S.cks[j] || (S.cks[j] = { dish: null, ticket: null, t: 0, dur: 0, wait: 1 + j * 0.6 });
     if (!ck.dish) {
       ck.wait -= dt; if (ck.wait > 0) continue; ck.wait = 0.5;
-      const tk = S.tickets.find(t => !t.started && !t.boss && DISHES[t.dish].st === 'wok' && t.id !== S.selTicket); if (!tk) continue;
-      tk.started = true; spend(DISHES[tk.dish].cost); Object.assign(ck, { dish: tk.dish, ticket: tk.id, t: 0, dur: (5 + DISHES[tk.dish].steps.length * 2.2) * [1.4, 1.4, 0.88, 0.65][statLv('cook', 'spd')] }); continue;
+      const tk = S.tickets.find(t => !t.started && !t.boss && liveOK(t) && DISHES[t.dish].st === 'wok' && t.id !== S.selTicket); if (!tk) continue;
+      tk.started = true; spend(tkCost(tk)); Object.assign(ck, { dish: tk.dish, ticket: tk.id, t: 0, dur: (5 + DISHES[tk.dish].steps.length * 2.2) * [1.4, 1.4, 0.88, 0.65][statLv('cook', 'spd')] }); continue;
     }
     ck.t += dt;
     if (ck.t >= ck.dur && S.pass.length < passMax()) { { const top = Math.random() < [0, 0, 0.45, 1][statLv('cook', 'craft')], slip = !top && Math.random() < [0, 0.25, 0.08, 0][statLv('cook', 'fire')]; S.pass.push({ id: S.nextId++, dish: ck.dish, q: top ? 3 : slip ? 1 : 2, note: top ? '' : slip ? 'over' : 'weak', hei: false, ticket: ck.ticket, by: 'cook' }); } Object.assign(ck, { dish: null, ticket: null, wait: 0.8 }); sfx('ding'); }
@@ -2917,6 +3161,7 @@ function drawRoast(now) {
   // tabs: back up to the tables, and across to the dessert kitchen
   vTab(L.tabU, '▲ ' + T('front'), S.hands.some(h => h.kind === 'roast') || S.customers.some(cu => cu.state === 'seated'), now);
   if (hasSK()) { const b = L.tabRoL; drawTab(b, -1, now, skReady()); }
+  if (hasTank() && hasBack()) drawTab(L.tabRoR, 1, now, tankPending().length > 0);
 }
 function vTab(b, label, badge, now) {
   g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 3 * s; frr(b.x, b.y, b.w, b.h, 5, 'rgba(14,16,28,.85)'); g.restore(); srr(b.x + 0.4, b.y + 0.4, b.w - 0.8, b.h - 0.8, 4.6, 'rgba(255,226,122,.85)', 0.6);
@@ -2927,13 +3172,13 @@ function drawDownTab(now) { vTab(L.tabD, T('roTab') + ' ▼', S.ro.q.some(o => !
 
 /* ================= input ================= */
 let ptr = null;
-const GRID = { kitchen2: [-1, 0], kitchen: [0, 0], front: [1, 0], back: [2, 0], sweetk: [0, 1], roast: [1, 1] };
-const SCENES = () => (hasK2() ? ['kitchen2'] : []).concat(['kitchen', 'front'], hasBack() ? ['back'] : [], hasSK() ? ['sweetk'] : [], hasRoast() ? ['roast'] : []);
+const GRID = { kitchen2: [-1, 0], kitchen: [0, 0], front: [1, 0], back: [2, 0], sweetk: [0, 1], roast: [1, 1], tank: [2, 1] };
+const SCENES = () => (hasK2() ? ['kitchen2'] : []).concat(['kitchen', 'front'], hasBack() ? ['back'] : [], hasSK() ? ['sweetk'] : [], hasRoast() ? ['roast'] : [], hasTank() && hasBack() ? ['tank'] : []);
 const camX = sc => GRID[sc][0] * W, camY = sc => GRID[sc][1] * H, lowRow = sc => GRID[sc][1] === 1;
 function goScene(sc) { if (S.scene === sc || !SCENES().includes(sc)) return; S.scene = sc; S.camTo = camX(sc); S.camYTo = camY(sc); sfx('swish'); }
 function stepScene(d) { const row = GRID[S.scene][1], l = SCENES().filter(x => GRID[x][1] === row); goScene(l[clamp(l.indexOf(S.scene) + d, 0, l.length - 1)]); }
 // up and down: the dessert kitchen sits under the kitchen, the roast stall under the street tables
-function stepV(d) { if (d < 0) { if (S.scene === 'sweetk') goScene('kitchen'); else if (S.scene === 'roast') goScene('front'); return; } if (S.scene === 'kitchen') goScene('sweetk'); else if (S.scene === 'front') goScene('roast'); }
+function stepV(d) { if (d < 0) { if (S.scene === 'sweetk') goScene('kitchen'); else if (S.scene === 'roast') goScene('front'); else if (S.scene === 'tank') goScene('back'); return; } if (S.scene === 'kitchen') goScene('sweetk'); else if (S.scene === 'front') goScene('roast'); else if (S.scene === 'back') goScene('tank'); }
 function hintDir(from, to) { const a = GRID[from], b = GRID[to]; if (a[1] !== b[1]) return a[1] === 1 ? 'up' : a[0] === b[0] ? 'down' : b[0] > a[0] ? 'right' : 'left'; return b[0] > a[0] ? 'right' : 'left'; }
 function toWorld(p) { return { x: p.x + S.cam, y: p.y }; }
 function canvasPoint(e) { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) * dpr - ox) / s, y: ((e.clientY - r.top) * dpr - oy) / s }; }
@@ -2967,6 +3212,7 @@ function tap(wp, sp) {
   if (S.phase === 'play' && alertTap(sp)) return;
   if (Math.abs(S.cam - S.camTo) > 4 || Math.abs((S.camY || 0) - (S.camYTo || 0)) > 4) return;
   if (S.scene === 'roast') return roTap(sp);
+  if (S.scene === 'tank') return tankTap(sp);
   if (S.scene === 'sweetk') {
     const lp = sp;
     if (inBox(lp, L.tabU)) return goScene('kitchen');
@@ -3008,6 +3254,7 @@ function tap(wp, sp) {
     if (inBox(wp, L.tabF)) return goScene('kitchen');
     if (hasBack() && S.scene === 'front' && inBox(wp, L.tabB)) return goScene('back');
     if (S.scene === 'back' && inBox(wp, L.tabB2)) return goScene('front');
+    if (S.scene === 'back' && hasTank() && inBox(wp, L.tabD2)) return goScene('tank');
     if (S.scene === 'front' && mixAlive() && wp.x >= L.cooler.x - 3 && wp.x <= L.cooler.x + L.cooler.w + 3 && wp.y >= L.cooler.y - 2 && wp.y <= L.cooler.y + 60) return mixTap(wp);
     if (S.scene === 'front' && S.sig8 && canopyUp() && wp.y >= 174 && wp.y <= 200) return canopyTap();
     { const vk = vipHit(wp); if (vk) return vipTap(vk.c, vk.k); }
@@ -3129,10 +3376,36 @@ function bgKitchen() {
   // ticket rail
   steelBar(2, 38.6, W - 4, 2);
 }
+// the seafood restaurant sits on a pier: the harbour, the far hills and the fishing boats behind the tables
+function harborView(o) {
+  // far hills with a few village lights
+  g.beginPath(); g.moveTo(o, 92); [[16, 78], [38, 70], [60, 82], [84, 66], [110, 74], [134, 62], [158, 76], [180, 70]].forEach(([x, y]) => g.lineTo(o + x, y)); g.lineTo(o + W, 112); g.lineTo(o, 112); g.closePath(); g.fillStyle = '#141A2E'; g.fill();
+  for (let i = 0; i < 26; i++) { const x = hash(i * 19 + 4) * W, y = 84 + hash(i * 7 + 2) * 24; R(o + x, y, 1, 1, hash(i) > 0.4 ? 'rgba(255,210,140,.6)' : 'rgba(190,220,255,.45)'); }
+  // the moon
+  soft(o + 30, 42, 16, 16, [255, 240, 200], 0.2); fov(o + 30, 42, 5, 5, '#F8F0D8'); fov(o + 28.4, 41, 1.4, 1, 'rgba(200,190,160,.5)');
+  // sea
+  R(o, 104, W, 54, lin(0, 104, 0, 158, [[0, '#18284A'], [1, '#0C1628']]));
+  for (let i = 0; i < 40; i++) { const x = hash(i * 11) * W, y = 108 + hash(i * 23) * 48; line(o + x, y, o + x + 3 + hash(i * 3) * 6, y, `rgba(150,190,255,${0.08 + hash(i * 5) * 0.12})`, 0.5); }
+  soft(o + 30, 122, 8, 30, [255, 230, 180], 0.12);
+  // fishing boats with lamps
+  [[22, 118, 0.8], [118, 112, 0.6], [150, 128, 1]].forEach(([x, y, k], i) => {
+    g.beginPath(); g.moveTo(o + x - 12 * k, y); g.lineTo(o + x + 12 * k, y); g.lineTo(o + x + 9 * k, y + 4 * k); g.lineTo(o + x - 9 * k, y + 4 * k); g.closePath(); g.fillStyle = '#2A2028'; g.fill();
+    R(o + x - 6 * k, y - 5 * k, 9 * k, 5 * k, '#3A2C30'); line(o + x + 2 * k, y - 5 * k, o + x + 2 * k, y - 16 * k, '#4A3A3A', 0.5);
+    fov(o + x - 3 * k, y - 2.5 * k, 1.4 * k, 1.2 * k, '#FFD27A'); soft(o + x - 3 * k, y - 2 * k, 8 * k, 6 * k, [255, 200, 110], 0.3);
+    soft(o + x - 3 * k, y + 10 * k, 3 * k, 9 * k, [255, 200, 110], 0.14); });
+  // pier rail and lantern string
+  R(o, 150, W, 2, '#5A4A3A'); for (let x = 4; x < W; x += 14) R(o + x, 140, 1.6, 12, '#5A4A3A'); R(o, 140, W, 1.4, '#6A5A48');
+  g.beginPath(); g.moveTo(o, 44); g.quadraticCurveTo(o + 90, 64, o + W, 44); g.strokeStyle = 'rgba(60,40,30,.8)'; g.lineWidth = 0.5; g.stroke();
+  for (let i = 0; i < 9; i++) { const t = (i + 0.5) / 9, x = o + W * t, y = 44 + 40 * t * (1 - t) * 1; soft(x, y + 3, 6, 6, [255, 80, 60], 0.3); frr(x - 2, y, 4, 5.5, 2, '#D8322A'); R(x - 1, y - 0.6, 2, 0.8, '#E8C040'); }
+  // a big neon sign on the roof edge
+  g.save(); frr(o + 70, 14, 104, 22, 3, '#140A10'); glowOn('rgba(255,80,60,.95)', 5); srr(o + 71.5, 15.5, 101, 19, 2.4, '#FF5A48', 0.9);
+  otxt(LANG === 'zh' ? '兴记海鲜酒家' : 'HING KEE SEAFOOD', o + 122, 25.4, LANG === 'zh' ? 9 : 7, '#FFE8E0', '#FF3A30', 1.1); g.restore();
+}
 function bgFront() {
   const o = W;
   R(o, 0, W, H, '#0B0E1C');
   R(o, 0, W, 178, lin(0, 0, 0, 178, [[0, '#070A18'], [0.55, '#151634'], [1, '#3A2440']]));
+  if ((S.shop || 1) >= 4) harborView(o); else {
   // far skyline
   g.fillStyle = '#1A1B33';
   [[0, 40, 30], [26, 24, 22], [46, 48, 30], [74, 30, 26], [98, 52, 24], [120, 20, 30], [148, 44, 32]].forEach(([x, y, w]) => R(o + x, y, w, 178 - y));
@@ -3158,6 +3431,7 @@ function bgFront() {
   otxt('大', o + 135, 39, 10, '#FFE0EA', '#FF3A70', 1.2); otxt('押', o + 135, 58, 10, '#FFE0EA', '#FF3A70', 1.2); g.restore();
   g.save(); frr(o + 90, 36, 30, 15, 2, '#0A1418'); glowOn('rgba(70,220,255,.95)', 5); srr(o + 91.2, 37.2, 27.6, 12.6, 1.6, '#5AE6FF', 0.8);
   otxt(LANG === 'zh' ? '酒家' : 'WINE', o + 105, 43.6, 7.2, '#E8FCFF', '#2ACCF0', 1); g.restore();
+  }
   // pavement + road
   R(o, 158, W, 18, lin(0, 158, 0, 176, [[0, '#55525C'], [1, '#3E3B45']])); for (let x = 0; x < W; x += 12) line(o + x, 158, o + x - 3, 176, 'rgba(0,0,0,.25)', 0.4);
   R(o, 175, W, 2.5, '#6A6872');
@@ -3174,7 +3448,7 @@ function bgFront() {
   soft(o + 30, 52, 30, 14, [0, 0, 0], 0.25);
   frr(o + 4, 38, 52, 25, 2, lin(0, 38, 0, 63, [[0, '#FFF6D6'], [1, '#EEDBA8']])); srr(o + 5.2, 39.2, 49.6, 22.6, 1.5, '#B8241C', 0.8);
   otxt(LANG === 'zh' ? '兴记' : 'HING KEE', o + 30, 47.6, LANG === 'zh' ? 11.5 : 7.5, '#C4281E', '#FFF6D6', 0.6);
-  { const sub = LANG === 'zh' ? ['大 排 档', '海鲜大排档', '庙街大排档'][S.shop - 1] : ['DAI PAI DONG', 'SEAFOOD DAI PAI DONG', 'TEMPLE ST DAI PAI DONG'][S.shop - 1]; fitTxt(sub, o + 30, 57.6, 5.2, 46, '#1F6B44', 'center', 900); }
+  { const sub = LANG === 'zh' ? ['大 排 档', '海鲜大排档', '庙街大排档', '海 鲜 酒 家'][S.shop - 1] : ['DAI PAI DONG', 'SEAFOOD DAI PAI DONG', 'TEMPLE ST DAI PAI DONG', 'SEAFOOD RESTAURANT'][S.shop - 1]; fitTxt(sub, o + 30, 57.6, 5.2, 46, '#1F6B44', 'center', 900); }
   if (guideOn()) { soft(o + 74, 72, 13, 9, [255, 200, 90], 0.25); line(o + 68, 61, o + 70, 64, '#8A7A5A', 0.4); line(o + 80, 61, o + 78, 64, '#8A7A5A', 0.4);
     frr(o + 63, 64, 22, 16, 1.6, lin(0, 64, 0, 80, [[0, '#C8322C'], [1, '#8E1E18']])); srr(o + 64, 65, 20, 14, 1.2, '#F2C95A', 0.6);
     if (LANG === 'zh') { txt('街头美食', o + 74, 69.6, 3.9, '#FFE7A0', 'center', 900); txt('推 介', o + 74, 75.4, 4.4, '#FFE7A0', 'center', 900); }
@@ -3220,7 +3494,7 @@ function bgFront() {
     for (let k = 0; k < 4; k++) fov(o + 111 + k * 9.5, 158.6, 3.4, 1.1, '#5A6A3A');
     frr(o + 109, 120, 36, 8, 1.2, '#B8241C'); txt(LANG === 'zh' ? '生猛海鲜' : 'LIVE SEAFOOD', o + 127, 124.4, LANG === 'zh' ? 5.4 : 4.4, '#FFF6D6', 'center', 900);
   }
-  if (S.shop >= 3) { // Temple Street: lanterns + street sign
+  if (S.shop === 3) { // Temple Street: lanterns + street sign
     for (let k = 0; k < 6; k++) { const t = 0.1 + k * 0.16, u = 1 - t, x = u * u * 60 + 2 * u * t * 120 + t * t * 180, y = u * u * 34 + 2 * u * t * 62 + t * t * 30; line(o + x, y, o + x, y + 3, '#1A1A1E', 0.4); g.save(); glowOn('rgba(255,90,60,.9)', 4); fov(o + x, y + 6.4, 3.2, 3.8, lin(o + x - 3, 0, o + x + 3, 0, [[0, '#A8180E'], [0.5, '#F0402A'], [1, '#A8180E']])); g.restore(); frr(o + x - 1.6, y + 2.4, 3.2, 1, 0.3, '#E8B040'); frr(o + x - 1.6, y + 9.8, 3.2, 1, 0.3, '#E8B040'); line(o + x, y + 10.8, o + x, y + 13, '#E8B040', 0.4); }
     line(o + 160, 98, o + 160, 106, '#2A2A30', 1); frr(o + 145, 86, 31, 13, 1.2, '#1E4C9A'); srr(o + 146, 87, 29, 11, 1, '#FFFFFF', 0.6); txt('廟街', o + 160.5, 91, 5.4, '#FFFFFF', 'center', 900); txt('TEMPLE ST', o + 160.5, 95.8, 3.4, '#FFFFFF', 'center', 900);
   }
@@ -3295,7 +3569,8 @@ function drawTickets(now) {
     if (sel) srr(b.x - 0.6, y + 1.4, b.w + 1.2, b.h - 0.8, 1.5, '#D8322A', 1);
     txt(LANG === 'zh' ? `${tk.table + 1}号台` : `T${tk.table + 1}`, b.x + b.w / 2, y + 7.6, 5, '#9A2A1C', 'center', 900);
     fitTxt(dshort(tk.dish), b.x + b.w / 2, y + 15, LANG === 'zh' ? 6.5 : 5, 25, '#2A1C12', 'center', 900);
-    fitTxt(tk.boss ? T('bossTk') : tk.dish === 'congee' ? T('stJook') : stName(DISHES[tk.dish].st), b.x + b.w / 2, y + 22.5, 4.8, 25, tk.boss ? '#9A2A1C' : '#7A6656', 'center', tk.boss ? 900 : 700);
+    if (tk.live) fitTxt(tk.live.w != null ? jinNum(tk.live.w) : ZE('待捞·' + jinAsk(tk.live.w0), 'Net ' + jinAsk(tk.live.w0)), b.x + b.w / 2, y + 22.5, 4.6, 25, tk.live.w != null ? '#1E6A8A' : '#B8241C', 'center', 900);
+    else fitTxt(tk.boss ? T('bossTk') : tk.dish === 'congee' ? T('stJook') : stName(DISHES[tk.dish].st), b.x + b.w / 2, y + 22.5, 4.8, 25, tk.boss ? '#9A2A1C' : '#7A6656', 'center', tk.boss ? 900 : 700);
     if (tk.started) flameIcon(b.x + b.w - 4, y + 7.6, 2.4);
     if (c) patBar(b.x + 2, y + b.h - 4.2, b.w - 4, c.pat / c.patMax);
     g.restore();
@@ -3841,10 +4116,40 @@ function drawBack(now) {
   if (wet() && !hallOn()) drawRain(o, 16, H, now, S.event === 'typhoon');
   R(o, 16, W, H - 16, rad(o + 90, 210, 90, 230, [[0, 'rgba(8,6,18,0)'], [1, 'rgba(8,6,18,.5)']]));
   drawTab(L.tabB2, -1, now, S.customers.some(c => !L.tables[c.table].big && c.state === 'seated') || S.pass.length > 0);
+  if (hasTank()) vTab(L.tabD2, ZE('海鲜池 ▼', 'Tanks ▼'), tankPending().length > 0, now);
+}
+// the seafood restaurant's banquet hall: red walls, the dragon and phoenix, chandeliers and a carpet
+function bgBanquet(o) {
+  R(o, 0, W, 176, lin(0, 0, 0, 176, [[0, '#5A1410'], [0.4, '#8A2018'], [1, '#6A1812']]));
+  for (let x = 0; x < W; x += 12) line(o + x, 0, o + x, 140, 'rgba(255,200,120,.05)', 0.4);
+  R(o, 0, W, 6, '#3A0C08'); R(o, 5, W, 1.2, '#D8A840');
+  // chandeliers
+  for (const x of [30, 150]) { soft(o + x, 30, 30, 20, [255, 220, 150], 0.35); line(o + x, 6, o + x, 22, '#C8A040', 0.6);
+    fov(o + x, 26, 10, 4, lin(0, 22, 0, 30, [[0, '#FFF2C8'], [1, '#D8A840']])); for (let k = -2; k <= 2; k++) { fov(o + x + k * 4.4, 31 + Math.abs(k) * 0.6, 1.3, 2, '#FFF6D8'); } }
+  // dragon and phoenix board behind the stage
+  frr(o + 52, 44, 76, 50, 3, lin(0, 44, 0, 94, [[0, '#E8B840'], [1, '#B8861E']])); frr(o + 55, 47, 70, 44, 2, '#7A1410');
+  soft(o + 90, 69, 30, 20, [255, 200, 90], 0.25); otxt('囍', o + 90, 70, 30, '#F2CC62', '#5A1008', 1.4);
+  g.save(); g.strokeStyle = 'rgba(242,204,98,.8)'; g.lineWidth = 0.8; g.lineCap = 'round';
+  for (const [x, y, d] of [[62, 54, 1], [118, 54, -1], [62, 84, 1], [118, 84, -1]]) { g.beginPath(); g.arc(o + x, y, 3, 0, Math.PI * 1.5 * d, d < 0); g.stroke(); g.beginPath(); g.arc(o + x + 4 * d, y, 2, Math.PI, Math.PI * 2.4); g.stroke(); }
+  g.restore();
+  // sign under it
+  frr(o + 50, 98, 80, 15, 2, '#1E0A08'); srr(o + 51, 99, 78, 13, 1.6, '#E8B840', 0.6);
+  otxt(LANG === 'zh' ? '兴记海鲜酒家' : 'HING KEE SEAFOOD', o + 90, 105.5, LANG === 'zh' ? 6.6 : 5, '#FFE9A8', '#5A1008', 1);
+  // a wall tank on each side
+  for (const x of [8, 146]) { frr(o + x, 96, 26, 34, 1.5, lin(0, 96, 0, 130, [[0, '#7AC8E0'], [1, '#2A6E8A']])); srr(o + x, 96, 26, 34, 1.5, '#C8A040', 0.8);
+    fov(o + x + 9, 110, 3.6, 1.8, '#8A7A50'); fov(o + x + 17, 120, 3, 1.4, '#C8582A'); for (let k = 0; k < 3; k++) fov(o + x + 6 + k * 7, 103 + k * 6, 0.7, 0.7, 'rgba(230,250,255,.6)'); }
+  R(o, 140, W, 36, lin(0, 140, 0, 176, [[0, '#5A1410'], [1, '#3A0C08']])); R(o, 139, W, 2, '#D8A840');
+  // carpet
+  R(o, 176, W, 184, '#7A1C16');
+  for (let y = 182; y < H; y += 14) for (let x = (y / 14) % 2 ? 0 : 7; x < W; x += 14) { fov(o + x, y, 2.2, 1.2, 'rgba(232,184,64,.35)'); fov(o + x, y, 0.8, 0.5, 'rgba(255,220,140,.4)'); }
+  R(o, 176, W, 184, 'rgba(30,10,10,.25)');
+  L.tables.forEach(t => { if (t.big) soft(t.x, t.y + 8, 64, 28, [255, 220, 160], 0.2); });
+  BACK_LAYOUT.forEach(([x, y]) => { if (!L.tables.some(t => t.big && Math.abs(t.x - (o + x)) < 1 && t.y === y)) { oval(o + x, y + 6, 30, 9); g.setLineDash([2, 2]); g.strokeStyle = 'rgba(255,220,160,.3)'; g.lineWidth = 0.6; g.stroke(); g.setLineDash([]); } });
 }
 function bgHall() {   // the side street turned into an air-conditioned room
   const o = W * 2;
   R(o, 0, W, H, '#20242C');
+  if ((S.shop || 1) >= 4) return bgBanquet(o);
   R(o, 0, W, 50, lin(0, 0, 0, 50, [[0, '#CFCBBE'], [1, '#B8B2A2']]));
   for (let x = 0; x < W; x += 20) line(o + x, 0, o + x, 50, 'rgba(0,0,0,.08)', 0.4);
   for (const x of [26, 90, 154]) { soft(o + x, 30, 34, 18, [220, 245, 255], 0.35); frr(o + x - 17, 26, 34, 3.4, 1.7, '#F4FFFF'); R(o + x - 18, 25, 36, 1, '#9AA0A4'); }
@@ -3926,7 +4231,7 @@ function drawFront(now) {
     const r = Math.floor(i / per), x = o + 4 + (i % per) * step + (step - sw) / 2, y0 = 68 + r * (rh + 2);
     frr(x, y0, sw, rh, 0.8, lin(0, y0, 0, y0 + rh, [[0, '#FFF6DE'], [1, '#EFDDB0']]));
     const nm = DISHES[k].zh; const sz = Math.min(6.2, (rh - 6) / (nm.length + (rows > 1 ? 0.6 : 2)), sw * 0.86); vtxt(nm, x + sw / 2, y0 + (rows > 1 ? 3.6 : 5), sz, '#B8241C');
-    txt('$' + priceOf(k), x + sw / 2, y0 + rh - 3.6, Math.min(3.6, sw * 0.48), '#2A1C12', 'center', 900);
+    txt(isLive(k) ? ZE('时价', 'Mkt') : '$' + priceOf(k), x + sw / 2, y0 + rh - 3.6, Math.min(3.6, sw * 0.48), isLive(k) ? '#B8241C' : '#2A1C12', 'center', 900);
   });
   if (S.customers.some(c => (c.state === 'ordered' || c.state === 'eating') && c.drink && !c.drinkServed)) glow(o + 62, 112, 26, 60, now);
   drawProps(now);
@@ -3978,7 +4283,7 @@ function drawHUD(now) {
   fitTxt(money(S.cash), 110, 8.8, 6.6, 30, S.cash < 0 ? '#FF8A7A' : '#B8F5C6', 'center', 800);
   const hn = handsMax(), hr = hn > 2 ? 5.4 : 6.4; for (let i = 0; i < hn; i++) { const x = hn > 2 ? 135 + i * 11.2 : 140 + i * 13.5; fov(x, 8.5, hr, hr, 'rgba(255,255,255,.1)'); oval(x, 8.5, hr, hr); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 0.5; g.stroke(); const it = S.hands[i]; if (it) { const k = it.kind === 'dish' ? it.dish : it.kind === 'roast' ? it.k : it.drink; drawFood(k, x, it.kind !== 'drink' ? 9 : 11.5, it.kind !== 'drink' ? 0.58 : 0.7, it.id || 1); frr(x - 7.5, 16.6, 15, 6.4, 2, 'rgba(200,53,43,.95)'); fitTxt(dshort(k), x, 19.9, 4.6, 14, '#FFF6E4', 'center', 900); } }
   frr(164.5, 4, 2.8, 9, 1.4, '#FFF6E4'); frr(170, 4, 2.8, 9, 1.4, '#FFF6E4');
-  otxt(S.scene === 'roast' ? T('roastSc') : S.scene === 'sweetk' ? T('sweetk') : S.scene === 'kitchen2' ? T('kitchen2') : S.scene === 'kitchen' ? T('kitchen') : S.scene === 'back' ? (hallOn() ? ZE('冷气厅', 'A/C room') : T('back')) : T('front'), 90, 24.5, 5.4, '#FFF6E4', 'rgba(20,10,10,.6)', 1.4);
+  otxt(S.scene === 'roast' ? T('roastSc') : S.scene === 'sweetk' ? T('sweetk') : S.scene === 'kitchen2' ? T('kitchen2') : S.scene === 'kitchen' ? T('kitchen') : S.scene === 'back' ? backName() : S.scene === 'tank' ? ZE('海鲜池', 'Live tanks') : T('front'), 90, 24.5, 5.4, '#FFF6E4', 'rgba(20,10,10,.6)', 1.4);
   drawWeatherHUD(now);
 }
 function drawWeatherHUD(now) {
@@ -3997,6 +4302,7 @@ function currentHint() {
   // serve held things
   for (const h of S.hands) { const c = S.customers.find(c => (c.state === 'ordered' && ((h.kind === 'dish' && wants(c, h.dish)) || (h.kind === 'drink' && c.drink === h.drink && !c.drinkServed))) || (h.kind === 'roast' && roWants(c, h))); if (c) { const t = L.tables[c.table]; return F(t.x, t.y - 32, T('hServe')); } }
   const rh = roHint(); if (rh && S.scene === 'roast') return rh;
+  if (hasTank() && S.tank.net) return { scene: 'tank', x: TK_KEEP.x + 40, y: TK_KEEP.y, msg: ZE('够秤就按「就要佢」', 'Close enough? Tap Keep') };
   if (w.phase === 'done') return K(64, 238, T('hPlate'));
   if (w.dish && st && w.phase === 'cook' && (st.k === 'fry' || st.k === 'lid')) { if (S.fire < st.fire[0]) return K(18, 210, T('hFire', T('fireNames')[st.fire[0]])); return K(64, 190, st.k === 'fry' ? T('hFry') : T('hLid')); }
   if (w.dish && st && w.phase === 'cook') { if (st.k !== 'off' && (S.fire < st.fire[0] || S.fire > st.fire[1])) return K(18, 210, T('hFire', T('fireNames')[st.fire[1]])); return K(64, 240, T('hToss')); }
@@ -4013,7 +4319,8 @@ function currentHint() {
   const seated = S.customers.find(c => c.state === 'seated'); if (seated) { const t = L.tables[seated.table]; return F(t.x, t.y - 34, T('hTake')); }
   const dr = S.customers.find(c => (c.state === 'ordered' || c.state === 'eating') && c.drink && !c.drinkServed && !S.hands.some(h => h.for === c.id)); if (dr && !inK) return F(W + 75, 110, T('hCooler'));
   if (S.tickets.some(t => t.dish === 'choysum' && !t.started) && !S.pot.seasoned) return K(39, 80, T('hSeason'));
-  const un = S.tickets.find(t => !t.started); if (un) { const stn = DISHES[un.dish].st; const pos = un.dish === 'congee' ? [64, 126] : { wok: [64, 240], steam: [153, 92], clay: [L.clay(0).x + 12, 118], pot: [17, 106] }[stn]; return K(pos[0], pos[1], T('hStart')); }
+  { const lp = hasTank() && tankPending()[0], u0 = S.tickets.find(t => !t.started && liveOK(t)); if (lp && !(u0 && u0.id < lp.id)) { const b = TK_TANK(LIVE[lp.dish].tank); return { scene: 'tank', x: b.x + b.w / 2, y: b.y + 8, msg: ZE('捞' + jinAsk(lp.live.w0) + '左右', 'Net about ' + jinAsk(lp.live.w0)) }; } }
+  const un = S.tickets.find(t => !t.started && liveOK(t)); if (un) { const stn = DISHES[un.dish].st; const pos = un.dish === 'congee' ? [64, 126] : { wok: [64, 240], steam: [153, 92], clay: [L.clay(0).x + 12, 118], pot: [17, 106] }[stn]; return K(pos[0], pos[1], T('hStart')); }
   if (ci != null) { const t = L.tables[+ci]; return F(t.x, t.y - 10, T('hCoins')); }
   if (dr) return F(W + 75, 110, T('hCooler'));
   return null;
@@ -4035,18 +4342,18 @@ function drawHint(now) {
   const h = currentHint(); if (!h) return;
   const here = h.scene === S.scene;
   if (!here) { view(0); const dir = hintDir(S.scene, h.scene), bob = REDUCED ? 0 : Math.sin(now * 5) * 2;
-    if (dir === 'up') { bubble(90, 50 + bob, S.scene === 'roast' ? T('hGoUp') : T('hGoUpK'), 6, '#FFE27A'); return; }
-    if (dir === 'down') { bubble(90, 334 - bob, h.scene === 'roast' ? T('hGoDown') : T('hGoDownSK'), 6, '#FFE27A'); return; }
+    if (dir === 'up') { bubble(90, 50 + bob, S.scene === 'roast' ? T('hGoUp') : S.scene === 'tank' ? ZE('↑ 回' + backName(), '↑ ' + backName()) : T('hGoUpK'), 6, '#FFE27A'); return; }
+    if (dir === 'down') { bubble(90, 334 - bob, h.scene === 'roast' ? T('hGoDown') : h.scene === 'tank' ? ZE('↓ 去海鲜池', '↓ Live tanks') : T('hGoDownSK'), 6, '#FFE27A'); return; }
     const right = dir === 'right';
-    const msg = lowRow(S.scene) ? (right ? T('hGoRo') : T('hGoSK2')) : S.scene === 'kitchen2' ? T('hGoK1') : h.scene === 'back' && S.scene === 'front' ? T('hGoB') : right ? T('hGoF') : S.scene === 'back' ? T('hGoFront') : T('hGoK');
+    const msg = lowRow(S.scene) ? (right ? (h.scene === 'tank' && (S.scene === 'roast' || !hasRoast()) ? ZE('向左扫，去海鲜池', 'Swipe left to the tanks') : T('hGoRo')) : S.scene === 'tank' && h.scene === 'roast' ? ZE('向右扫，回斩料档', 'Swipe right to the roast stall') : T('hGoSK2')) : S.scene === 'kitchen2' ? T('hGoK1') : h.scene === 'back' && S.scene === 'front' ? ((S.shop || 1) >= 4 ? ZE('去' + backName() + ' →', backName() + ' →') : T('hGoB')) : right ? T('hGoF') : S.scene === 'back' ? T('hGoFront') : T('hGoK');
     const x = right ? 150 : 30; bubble(x + (right ? bob : -bob), S.scene === 'back' ? 346 : 190, msg, 6, '#FFE27A'); return; }
-  const low = lowRow(h.scene); CY = low ? (S.camY || 0) - H : 0; view(h.scene === 'roast' ? S.cam - W : S.cam); const bob = REDUCED ? 0 : Math.sin(now * 5) * 1.5;
+  const low = lowRow(h.scene); CY = low ? (S.camY || 0) - H : 0; view(h.scene === 'roast' ? S.cam - W : h.scene === 'tank' ? S.cam - W * 2 : S.cam); const bob = REDUCED ? 0 : Math.sin(now * 5) * 1.5;
   bubble(h.x, h.y - 4 + bob, h.msg, 5.8, '#FFE27A'); CY = 0; view(S.cam);
 }
 function drawToasts() {
   view(0);
   S.toasts.forEach((t, i) => { g.save(); g.globalAlpha = clamp(t.t / 0.4, 0, 1); bubble(90, 44 + (i + 1) * 11 + 120, t.msg, 5.8, t.kind === 'bad' ? '#FFD8D0' : '#FFF8EC'); g.restore(); });
-  S.fx.forEach(f => { CY = f.r || f.sk ? (S.camY || 0) - H : (S.camY || 0); view(f.r ? S.cam - W : S.cam); g.save(); g.globalAlpha = clamp(f.t, 0, 1); otxt(f.msg, f.x, f.y - (1.4 - f.t) * 14, 7, f.col, 'rgba(20,10,10,.7)', 1.6); g.restore(); });
+  S.fx.forEach(f => { CY = f.r || f.sk || f.tk ? (S.camY || 0) - H : (S.camY || 0); view(f.r ? S.cam - W : f.tk ? S.cam - W * 2 : S.cam); g.save(); g.globalAlpha = clamp(f.t, 0, 1); otxt(f.msg, f.x, f.y - (1.4 - f.t) * 14, 7, f.col, 'rgba(20,10,10,.7)', 1.6); g.restore(); });
   CY = 0; view(S.cam);
 }
 function draw(now) {
@@ -4061,7 +4368,8 @@ function draw(now) {
     if (S.cam > W + 0.5) { view(S.cam); drawBack(now); } }
   if (cy > 0.5) { CY = cy - H;
     if (hasSK() && S.cam < W - 0.5 && S.cam > -W + 0.5) { view(S.cam); drawSweetK(now); }
-    if (hasRoast() && S.cam > 0.5 && S.cam < W * 2 - 0.5) { view(S.cam - W); drawRoast(now); } }
+    if (hasRoast() && S.cam > 0.5 && S.cam < W * 2 - 0.5) { view(S.cam - W); drawRoast(now); }
+    if (hasTank() && S.cam > W + 0.5) { view(S.cam - W * 2); drawTank(now); } }
   CY = 0; view(S.cam);
   drawHUD(now); drawAlerts(now); drawHint(now); drawToasts();
   g.restore();
@@ -4089,7 +4397,7 @@ function learnState(k) {
   const d = itemDef(k), type = itemType(k), cost = d.learn || 0, rep = d.rep || 0;
   let why = '';
   if (S.learned.includes(k)) why = 'have';
-  else if (!S.types.includes(type)) why = type === 'sea' ? T('needShop') : T('needType', TYPES[type][LANG]);
+  else if (!S.types.includes(type)) why = type === 'sea' ? T('needShop') : type === 'live' ? ZE('要开海鲜酒家', 'Needs the seafood restaurant') : T('needType', TYPES[type][LANG]);
   else if (S.rep < rep - 1e-9) why = T('needRep', rep);
   else if ((S.skill || 0) < cost) why = T('needSkill');
   return { cost, rep, why, type };
@@ -4123,7 +4431,7 @@ const cardsH = items => items.length ? `<div class="cards">${items.sort((a, b) =
 function hubMenu() {
   const nl = unlearnedCount();
   return { dot: false, h: `<p class="sub">${T('menuSub', S.menu.length)} ${ZE('沿用昨晚的菜牌，想换才点。', 'Last night’s boards stay up; tap only to change.')}</p>
-    <div class="strips">${Object.keys(DISHES).filter(k => S.learned.includes(k)).map(k => `<button class="strip" data-act="toggleDish" data-k="${k}" aria-pressed="${S.menu.includes(k)}"><b>${dn(k)}</b><span class="p">$${priceOf(k)}</span><span class="st">${k === 'congee' ? T('jookSt') : stIcon(DISHES[k].st)} · ${LANG === 'zh' ? '成本' : 'cost'} $${DISHES[k].cost}${k === 'beefho' ? (LANG === 'zh' ? ' · 海叔' : ' · Uncle Hoi') : ''}</span></button>`).join('')}</div>
+    <div class="strips">${Object.keys(DISHES).filter(k => S.learned.includes(k)).map(k => `<button class="strip" data-act="toggleDish" data-k="${k}" aria-pressed="${S.menu.includes(k)}"><b>${dn(k)}</b><span class="p">${priceLbl(k)}</span><span class="st">${k === 'congee' ? T('jookSt') : stIcon(DISHES[k].st)} · ${LANG === 'zh' ? '成本' : 'cost'} $${DISHES[k].cost}${k === 'beefho' ? (LANG === 'zh' ? ' · 海叔' : ' · Uncle Hoi') : ''}</span></button>`).join('')}</div>
     ${S.types.includes('sweet') ? `<p class="sub">${T('stSweet')}${LANG === 'zh' ? '：' : ': '}${Object.keys(SWEETS).filter(k => S.learned.includes(k)).map(dn).join('、')}</p>` : ''}${hasRoast() ? `<p class="sub">${T('stRoast')}${LANG === 'zh' ? '：' : ': '}${roLearned().map(dn).join(LANG === 'zh' ? '、' : ', ')}</p>` : ''}${nl ? `<p class="sub">${T('menuLocked', nl)}</p>` : ''}` };
 }
 function hubShop() {
@@ -4140,7 +4448,7 @@ function hubShop() {
   PROP_ORDER.forEach(k => { const p = PROPS[k], w = propState(k); if (w === 'have' || w === 'later') return;
     if (!cashOnly(w)) { locks.push(`${p[LANG]}（${w}）`); return; }
     items.push({ w, h: cardH(p[LANG], [p.desc[i]], `${T('buyIt')} ${money(p.cost)}`, 'buyProp', k, w) }); });
-  const owned = S.types.filter(t => TYPES[t] && t !== 'sea').map(t => TYPES[t][LANG]).concat(propsOwned());
+  const owned = S.types.filter(t => TYPES[t] && t !== 'sea' && t !== 'live').map(t => TYPES[t][LANG]).concat(propsOwned());
   return { dot: items.some(x => x.w === ''), h: haveH([cur[LANG], T('rentIs', cur.rent), ZE(`${S.tables} 张台`, `${S.tables} tables`), ...owned]) + ((S.nightCount || 1) <= 3 ? `<p class="sub">${T('upWarn')}</p>` : '') + cardsH(items) + lockH(locks) + (items.length || locks.length ? '' : `<p class="lock">${ZE('台、炉具、店面都齐了。', 'Tables, stations and stall are all done.')}</p>`) };
 }
 function statRow(who, k) {
@@ -4184,12 +4492,12 @@ function hubLearn() {
     if (st.why && st.why !== T('needSkill')) { locks[st.why] = (locks[st.why] || 0) + 1; return; }
     const price = DISHES[k] ? priceOf(k) : ROASTS[k] ? roPrice(k, 'plate') : Math.round(DRINKS[k].price * SHOPS[S.shop].mult);
     const where = k === 'congee' ? T('jookSt') : DISHES[k] ? stIcon(DISHES[k].st) : ROASTS[k] ? T('stRoast') : T('stSweet');
-    items.push({ w: st.why, h: cardH(dn(k), [`$${price} · ${where}`], st.cost ? `${T('learn')} ${T('pts', st.cost)}` : T('learn'), 'learnDish', k, st.why) }); });
+    items.push({ w: st.why, h: cardH(dn(k), [`${DISHES[k] ? priceLbl(k) : '$' + price} · ${where}`], st.cost ? `${T('learn')} ${T('pts', st.cost)}` : T('learn'), 'learnDish', k, st.why) }); });
   const lv = [], off = Object.keys(DISHES).filter(k => S.learned.includes(k) && lvOf(k) < LV_MAX && !S.menu.includes(k)).length;
   let lvLater = 0;
   Object.keys(DISHES).filter(k => S.learned.includes(k) && lvOf(k) < LV_MAX && S.menu.includes(k)).forEach(k => { const l = lvOf(k), c = LV_COST[l + 1], w = lvState(k);
     if (w) { lvLater++; return; }
-    lv.push({ w, h: cardH(T('lvRow', dn(k), l), [`$${priceOf(k)} → $${Math.round(DISHES[k].price * SHOPS[S.shop].mult * (1 + 0.15 * l))}`], `${T('lvBtn')} ${T('pts', c)}`, 'lvDish', k, w) }); });
+    lv.push({ w, h: cardH(T('lvRow', dn(k), l), [`${isLive(k) ? ZE('每斤 ', 'per catty ') : ''}$${priceOf(k)} → $${Math.round(DISHES[k].price * SHOPS[S.shop].mult * (1 + 0.15 * l))}`], `${T('lvBtn')} ${T('pts', c)}`, 'lvDish', k, w) }); });
   const nLock = Object.values(locks).reduce((a, b) => a + b, 0), lockList = nLock ? [ZE(`${nLock} 道菜（要先开新炉具、换店或者口碑更高）`, `${nLock} dishes (need a new station, a bigger stall or a higher rating)`)] : [];
   return { dot: items.some(x => x.w === '') || lv.some(x => x.w === ''), h: haveH([ZE(`厨艺点 ${S.skill || 0}`, `Skill ${S.skill || 0}`), ZE(`会 ${S.learned.filter(k => DISHES[k]).length} 道菜`, `${S.learned.filter(k => DISHES[k]).length} dishes known`)])
     + (items.length ? `<h3>${T('secDish')}</h3>` + cardsH(items) : toLearn().length ? '' : `<p>${T('allDone')}</p>`) + lockH(lockList)
@@ -4472,7 +4780,7 @@ const actions = {
   upgrades() { S.upMsg = ''; showUpgrades(); },
   upDone() { S.upMsg = ''; HUB_TAB = 'menu'; panelHistory(); },
   tab(el) { const t = el.dataset.k; if (!HUB[t]) return; HUB_TAB = t; S.upMsg = ''; if (panelFn) panelFn(); const p = $('#panel'); if (p) p.scrollTop = 0; const b = $(`#panel [data-act="tab"][data-k="${t}"]`); if (b) b.focus({ preventScroll: true }); },
-  buyShop() { const nx = SHOPS[S.shop + 1]; if (!nx || S.cash < nx.cost || S.rep < nx.rep) return; S.cash -= nx.cost; S.shop++; if (S.shop >= 2 && !S.types.includes('sea')) { S.types.push('sea'); learnFree(TYPES.sea.first); } bgK = bgF = bgB = null; S.upMsg = T('gotShop', SHOPS[S.shop][LANG]); saveGame(); showUpgrades(); },
+  buyShop() { const nx = SHOPS[S.shop + 1]; if (!nx || S.cash < nx.cost || S.rep < nx.rep) return; S.cash -= nx.cost; S.shop++; if (S.shop >= 2 && !S.types.includes('sea')) { S.types.push('sea'); learnFree(TYPES.sea.first); } if (S.shop >= 4 && !S.types.includes('live')) { S.types.push('live'); learnFree(TYPES.live.first); if (!S.menu.includes('grouper') && S.menu.length < menuMax()) S.menu.push('grouper'); } bgK = bgF = bgB = null; S.upMsg = T('gotShop', SHOPS[S.shop][LANG]); saveGame(); showUpgrades(); },
   buyLang(el) { const k = el.dataset.k, u = LANG_UPS[k]; if (!u || langState(k) !== '') return; S.cash -= u.cost; S.ups = Object.assign({ picmenu: false, waiterEn: false, waiterPu: false }, S.ups, { [k]: true }); S.upMsg = T('gotLang', u[LANG]); saveGame(); showUpgrades(); },
   pickSig(el) { const k = el.dataset.k; if (!sigChoices().includes(k)) return; S.sig = k; if (panelFn) panelFn(); },
   buyProp(el) { const k = el.dataset.k, p = PROPS[k]; if (!p || propState(k) !== '') return; S.cash -= p.cost; const pr = Object.assign({ canopy: false, screen: 0, lantern: false, hall: false }, S.props); if (k.startsWith('screen')) pr.screen = +k.slice(6); else pr[k] = true; S.props = pr; bgF = bgB = null; S.upMsg = ZE(`买了${p.zh}`, `Bought: ${p.en}`); saveGame(); showUpgrades(); },
@@ -4508,7 +4816,7 @@ $('#panel').addEventListener('click', e => { audioResume(); const el = e.target.
    sw.js keeps a copy of the game and its sounds, so the home-screen app opens with no network.
    Online, every launch gets the newest game. While the game stays open, a new version is
    offered between nights only (title, before opening, ledger), never during a night. */
-const BUILD = '20261218043223';
+const BUILD = '20261218090155';
 const SITE = /(^|\.)github\.io$/.test(location.hostname);
 const STANDALONE = (() => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } })();
 let NEWBUILD = false;
@@ -4611,8 +4919,10 @@ function bigRoom(now, sc) {
   else if (sc === 'back') { view(W * 2); drawBack(now); }
   else if (sc === 'sweetk') { view(0); drawSweetK(now); }
   else if (sc === 'roast') { view(0); drawRoast(now); }
+  else if (sc === 'tank') { view(0); drawTank(now); }
 }
-const bigName = sc => T(sc === 'roast' ? 'roastSc' : sc);
+const bigName = sc => sc === 'tank' ? ZE('海鲜池', 'Live tanks') : sc === 'back' && hallOn() ? backName() : T(sc === 'roast' ? 'roastSc' : sc);
+const backName = () => (S.shop || 1) >= 4 ? ZE('酒家大厅', 'Banquet hall') : hallOn() ? ZE('冷气厅', 'A/C room') : T('back');
 function bigBar(sc) {
   view(0); R(0, 0, W, 17, lin(0, 0, 0, 17, [[0, 'rgba(8,10,20,.95)'], [1, 'rgba(8,10,20,.78)']]));
   otxt(bigName(sc), 90, 8.8, 6, '#FFF6E4', 'rgba(20,10,10,.6)', 1.4);
