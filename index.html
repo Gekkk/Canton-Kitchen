@@ -880,10 +880,13 @@ function personFat(x, ty, p, mood) {
   fov(x, ty - 15.4, 4.2, 1.4, shade(p.s, -0.05)); // double chin
   fov(x - 5.6, ty - 19.4, 1.9, 1.2, 'rgba(230,110,90,.38)'); fov(x + 5.6, ty - 19.4, 1.9, 1.2, 'rgba(230,110,90,.38)'); // rosy cheeks
 }
-function personHands(x, ty, p) {
-  const sl = p.st === 'hai' ? p.s : shade(p.t, -0.05);
-  frr(x - 9.2, ty - 4, 6, 2.6, 1.3, sl); frr(x + 3.2, ty - 4, 6, 2.6, 1.3, sl);
-  fov(x - 3.4, ty - 2.6, 1.5, 1.2, p.s); fov(x + 3.4, ty - 2.6, 1.5, 1.2, p.s);
+// forearms resting on the table: they start where the upper arm meets the table's back rim and reach inward
+function personHands(x, rim, p, sp = 7.1) {
+  const sl = p.st === 'hai' ? p.s : shade(p.t, -0.05), lw = sp > 9 ? 3.6 : 2.6;
+  g.lineCap = 'round'; g.lineWidth = lw; g.strokeStyle = sl;
+  [-1, 1].forEach(k => { g.beginPath(); g.moveTo(x + k * sp, rim - 0.6); g.lineTo(x + k * (sp - 3.2), rim + 2); g.stroke(); });
+  g.lineCap = 'butt';
+  fov(x - sp + 3.6, rim + 2.6, 1.5, 1.2, p.s); fov(x + sp - 3.6, rim + 2.6, 1.5, 1.2, p.s);
 }
 function personWalk(x, fy, p, ph, flip) {
   g.save(); g.translate(x, 0); if (flip) g.scale(-1, 1);
@@ -1206,6 +1209,7 @@ function sfx(kind) {
         for (let k = 0; k < 6; k++) hiss(t + 0.13 + R() * 0.2, 0.025, 0.05 + R() * 0.05, 'highpass', 3200 + R() * 2000, 1);
         hiss(t + 0.15, 0.45, 0.09, 'highpass', 3500, 0.6, 0, 0.02); break;
       case 'drop': hiss(t, 0.9, 0.2, 'highpass', 2600, 0.6, 5200, 0.01); hiss(t, 0.14, 0.12, 'bandpass', 1100, 1.2); break;
+      case 'warn': tone('triangle', 988, t, 0.09, 0.07); tone('triangle', 988, t + 0.14, 0.09, 0.07); break;
       case 'ding': ping(t, 2300, [1, 1.47, 2.93], 0.07, 0.25); tone('sine', 1568, t + 0.06, 0.45, 0.035); tone('sine', 2349, t + 0.06, 0.35, 0.02); break;
       case 'lid': tone('triangle', 240, t, 0.07, 0.16, sfxBus, 0.002, 170); hiss(t, 0.05, 0.08, 'bandpass', 900, 1.5); hiss(t + 0.04, 0.6, 0.09, 'highpass', 2200, 0.5, 4200, 0.05); break;
       case 'clay': ping(t, 820, [1, 2.2, 3.7], 0.09, 0.14); hiss(t + 0.03, 0.4, 0.05, 'bandpass', 1800, 0.8); break;
@@ -1621,7 +1625,7 @@ function qUpdate(dt) {
     const tx = Q_X(slot++);
     if (q.x > tx + 0.5) { q.x = Math.max(tx, q.x - 46 * dt); q.walkT += dt; }
     else { q.x = tx; if (!q.here) { q.here = true; q.patMax = q.pat = (q.big ? 30 : 24) * famePat(); } }
-    if (q.here) { q.pat -= dt; if (q.pat <= 0) { q.gone = true; q.sayMsg = say('qWalk', q); q.sayT = 2.2; S.stats.walked++; S.rep = clamp(S.rep - 0.1, 0, 5); S.stats.comments.push(say('qWalk', q)); sfx('bad'); } }
+    if (q.here) { q.pat -= dt; if (q.pat <= 0) { q.gone = true; q.sayMsg = say('qWalk', q); q.sayT = 2.2; S.stats.walked++; S.rep = clamp(S.rep - 0.1, 0, 5); S.stats.comments.push(say('qWalk', q)); sfx('bad'); if (S.scene !== 'front') toast(ZE('排队的客人等不及，走了', 'Someone in the queue gave up and left')); } }
   }
   S.queue = S.queue.filter(q => !q.gone || q.x < entryX() + 6);
 }
@@ -1644,7 +1648,8 @@ function custLeave(c, angry) {
   roDrop(c.id);
   if (c.ticket) removeTicket(c.ticket); if (c.tks) c.tks.forEach(removeTicket);
   c.state = 'leave';
-  if (angry) { c.sayMsg = say('walk', c); c.sayT = 2.2; S.stats.walked++; S.rep = clamp(S.rep - 0.3, 0, 5); S.stats.comments.push(say('walk', c)); sfx('bad'); }
+  if (angry) { c.sayMsg = say('walk', c); c.sayT = 2.2; S.stats.walked++; S.rep = clamp(S.rep - 0.3, 0, 5); S.stats.comments.push(say('walk', c)); sfx('bad');
+    if (L.tables[c.table] && tableScene(c.table) !== S.scene) toast(ZE(`${c.table + 1}号台的客人等太久，走了`, `Table ${c.table + 1} got tired of waiting and left`)); }
 }
 function nextTicketFor(st, slotFilter) {
   const cand = S.tickets.filter(t => !t.started && DISHES[t.dish].st === st && (!slotFilter || slotFilter(t)));
@@ -1859,9 +1864,59 @@ function serveDish(c, it) {
   c.sayMsg = line; c.sayT = 2.8; S.stats.comments.push((c.hai ? (LANG === 'zh' ? '海叔：' : 'Uncle Hoi: ') : '') + line); sfx('serve');
 }
 
+/* ============ customers about to leave somewhere you can't see ============ */
+// counts people whose patience is low in each scene other than the one on screen; a red tag under the top bar
+// points that way, and a tap on it jumps there
+const LOW_PAT = 0.35;
+let ALERT = [], ALERT_WAS = {}, ALERT_CD = {};
+function tableScene(i) { const t = L.tables[i]; return t && t.x >= W * 2 ? 'back' : 'front'; }
+function lowPatCount() {
+  const n = {};
+  const add = (sc, f) => { if (f < LOW_PAT) n[sc] = (n[sc] || 0) + 1; };
+  S.customers.forEach(c => { if (['seated', 'ordered', 'pick', 'vip'].includes(c.state) && c.patMax > 0 && L.tables[c.table]) add(tableScene(c.table), c.pat / c.patMax); });
+  S.queue.forEach(q => { if (q.here && !q.gone && q.patMax > 0) add('front', q.pat / q.patMax); });
+  if (S.ro && S.ro.q) S.ro.q.forEach(o => { if (!o.by && o.patMax > 0) add('roast', o.pat / o.patMax); });
+  return n;
+}
+function alertUpdate(dt) {
+  for (const k in ALERT_CD) ALERT_CD[k] -= dt;
+  if (S.phase !== 'play' || (typeof BIG !== 'undefined' && BIG.on)) { ALERT = []; ALERT_WAS = {}; return; }
+  const n = lowPatCount(), cur = GRID[S.scene] || [0, 0], sides = {};
+  for (const sc in n) {
+    if (sc === S.scene || !GRID[sc]) continue;
+    if (!ALERT_WAS[sc] && !(ALERT_CD[sc] > 0)) { sfx('warn'); ALERT_CD[sc] = 8; }
+    const dx = GRID[sc][0] - cur[0], dy = GRID[sc][1] - cur[1];
+    const side = dx > 0 ? 'r' : dx < 0 ? 'l' : dy > 0 ? 'd' : 'u';
+    const o = sides[side] || (sides[side] = { side, n: 0, sc, far: 99 });
+    o.n += n[sc]; const far = Math.abs(dx) + Math.abs(dy); if (far < o.far) { o.far = far; o.sc = sc; }
+  }
+  ALERT_WAS = {}; for (const sc in n) if (sc !== S.scene) ALERT_WAS[sc] = true;
+  // screen boxes: left tag at the left, right/down/up tags from the right edge inward
+  let rx = W - 2; ALERT = [];
+  ['r', 'd', 'u', 'l'].forEach(k => { const o = sides[k]; if (!o) return; const w = 27;
+    if (k === 'l') o.box = { x: 2, y: 19, w, h: 10 }; else { o.box = { x: rx - w, y: 19, w, h: 10 }; rx -= w + 3; }
+    ALERT.push(o); });
+}
+function alertTap(sp) {
+  for (const o of ALERT) { const b = o.box; if (inBox(sp, { x: b.x - 3, y: b.y - 2, w: b.w + 6, h: b.h + 6 })) { goScene(o.sc); return true; } }
+  return false;
+}
+function drawAlerts(now) {
+  ALERT.forEach(o => {
+    const b = o.box, a = REDUCED ? 1 : 0.72 + 0.28 * Math.sin(now * 7);
+    g.save(); g.globalAlpha = a; glowOn('rgba(255,70,50,.9)', 3); frr(b.x, b.y, b.w, b.h, 5, '#C8281E'); glowOff(); g.restore();
+    srr(b.x, b.y, b.w, b.h, 5, 'rgba(255,220,200,.7)', 0.5);
+    const ar = { r: '▶', l: '◀', d: '▼', u: '▲' }[o.side], lab = LANG === 'zh' ? `${o.n}人` : `${o.n}`;
+    const left = o.side === 'l';
+    txt(ar, left ? b.x + 5 : b.x + b.w - 5, b.y + 5.2, 4.6, '#FFF', 'center', 900);
+    txt(lab, left ? b.x + 16 : b.x + 11, b.y + 5.3, 5, '#FFF6E4', 'center', 900);
+  });
+}
+
 /* ================= update ================= */
 function update(dt) {
   S.real += dt;
+  alertUpdate(dt);
   for (const a of [S.toasts, S.fx]) for (const o of a) o.t -= dt;
   S.toasts = S.toasts.filter(o => o.t > 0); S.fx = S.fx.filter(o => o.t > 0);
   // camera
@@ -2499,6 +2554,7 @@ function onUp(e) {
 function setLever(y) { const b = L.lever; const f = clamp(Math.round((b.y + b.h - 8 - y) / ((b.h - 16) / 3)), 0, 3); if (f !== S.fire) { S.fire = f; sfx('knob'); } }
 function tap(wp, sp) {
   if (inBox(sp, L.pause)) return pauseGame();
+  if (S.phase === 'play' && alertTap(sp)) return;
   if (Math.abs(S.cam - S.camTo) > 4 || Math.abs((S.camY || 0) - (S.camYTo || 0)) > 4) return;
   if (S.scene === 'roast') return roTap(sp);
   if (S.scene === 'sweetk') {
@@ -3161,7 +3217,7 @@ function drawSeating(now, lo, hi) {
     if (c) { p = palOf(c); const mood = c.state === 'eating' ? 2 : (c.state === 'ordered' && c.pat / c.patMax < 0.25) ? -1 : 0; (c.fat ? personFat : personSeated)(t.x, t.y, p, mood); if (c.lang === 'en' && !c.reg) touristHat(t.x, t.y - (c.fat ? 22.5 : 19.5)); }
     tableTop(t, i);
     if (c) {
-      personHands(t.x, t.y, p);
+      personHands(t.x, t.y - 7.2, p, c.fat ? 12.4 : 7.1);
       if (c.multi) { const dd = c.dishes.filter((d, j) => c.done[j]); dd.forEach((d, j) => drawFood(d, t.x - 9 + (j % 3) * 8 + (j >= 3 ? 4 : 0), t.y + (j >= 3 ? 2.6 : -0.4), 0.62, c.id + j)); }
       else if (c.state === 'eating') drawFood(c.dish, t.x - 2, t.y + 1.2, 1, c.id);
       if (c.drink && c.drinkServed) drawFood(c.drink, t.x + 11, t.y + 1.5, 0.8);
@@ -3199,7 +3255,7 @@ function drawBigTable(t, i, c, over, now) {
   fov(t.x, t.y - 0.4, 13, 3.6, 'rgba(210,225,235,.55)'); oval(t.x, t.y - 0.4, 13, 3.6); g.strokeStyle = 'rgba(120,140,160,.45)'; g.lineWidth = 0.4; g.stroke();
   fov(t.x - 27, t.y + 1.6, 2.8, 1.7, 'rgba(196,40,30,.85)'); txt(String(i + 1), t.x - 27, t.y + 1.7, 3, '#FFF', 'center', 900);
   if (c) {
-    for (let j = 0; j < ppl; j++) personHands(t.x + offs[j], t.y - 2, PALS[c.pals ? c.pals[j] : c.pal]);
+    for (let j = 0; j < ppl; j++) personHands(t.x + offs[j], t.y - 9.6, PALS[c.pals ? c.pals[j] : c.pal]);
     if (c.big && c.done) c.dishes.forEach((d, j) => { if (c.done[j]) drawFood(d, t.x - 16 + (j % 2) * 32 + (j >= 2 ? 8 : 0) * (j % 2 ? -1 : 1), t.y + (j >= 2 ? 3 : -0.8), 0.8, c.id + j); });
     if (c.drinkServed) { drawFood(c.drink, t.x + 6, t.y - 1.6, 0.7); drawFood(c.drink, t.x - 6, t.y + 2.2, 0.7); }
   }
@@ -3411,7 +3467,7 @@ function draw(now) {
     if (hasSK() && S.cam < W - 0.5 && S.cam > -W + 0.5) { view(S.cam); drawSweetK(now); }
     if (hasRoast() && S.cam > 0.5 && S.cam < W * 2 - 0.5) { view(S.cam - W); drawRoast(now); } }
   CY = 0; view(S.cam);
-  drawHUD(now); drawHint(now); drawToasts();
+  drawHUD(now); drawAlerts(now); drawHint(now); drawToasts();
   g.restore();
 }
 
@@ -3820,7 +3876,7 @@ $('#panel').addEventListener('click', e => { audioResume(); const el = e.target.
    sw.js keeps a copy of the game and its sounds, so the home-screen app opens with no network.
    Online, every launch gets the newest game. While the game stays open, a new version is
    offered between nights only (title, before opening, ledger), never during a night. */
-const BUILD = '20261218000404';
+const BUILD = '20261218001453';
 const SITE = /(^|\.)github\.io$/.test(location.hostname);
 const STANDALONE = (() => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } })();
 let NEWBUILD = false;
