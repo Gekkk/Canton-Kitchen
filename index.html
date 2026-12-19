@@ -2189,7 +2189,7 @@ function serveDish(c, it) {
 // counts people whose patience is low in each scene other than the one on screen; a red tag under the top bar
 // points that way, and a tap on it jumps there
 const LOW_PAT = 0.35;
-let ALERT = [], ALERT_WAS = {}, ALERT_CD = {}, TOUR_SEEN = new Set();
+let ALERT = [], ALERT_WAS = {}, ALERT_CD = {}, TOUR_SEEN = new Set(), LIVE_SEEN = new Set();
 function tableScene(i) { const t = L.tables[i]; return t && t.x >= W * 2 ? 'back' : 'front'; }
 function lowPatCount() {
   const n = {};
@@ -2205,10 +2205,24 @@ function tourWaiting() {
     if (sc !== S.scene && !TOUR_SEEN.has(c.id)) { TOUR_SEEN.add(c.id); sfx('ding'); } } });
   return n;
 }
+// a new seafood order rings and says which tank to go to, wherever you are
+function liveNews() {
+  const n = {}; if (!hasTank() || S.phase !== 'play') return n;
+  const fresh = {};
+  tankPending().forEach(t => { if (!LIVE_SEEN.has(t.id)) { LIVE_SEEN.add(t.id); (fresh[t.table] = fresh[t.table] || []).push(t); } n.tank = (n.tank || 0) + 1; });
+  for (const tb in fresh) { const l = fresh[tb], no = +tb + 1; sfx('ding'); if (S.scene === 'tank') continue;
+    toast(l.length === 1 ? ZE(`${no}号台要${dshort(l[0].dish)}${jinAsk(l[0].live.w0)}，去海鲜池捞`, `Table ${no} wants ${jinAsk(l[0].live.w0)} of ${dshort(l[0].dish).toLowerCase()}: go to the tanks`)
+      : ZE(`${no}号台点了${l.length}样海鲜，去海鲜池捞`, `Table ${no} ordered ${l.length} seafood dishes: go to the tanks`)); }
+  return n;
+}
 function alertUpdate(dt) {
   for (const k in ALERT_CD) ALERT_CD[k] -= dt;
+  const sea = liveNews();
   if (S.phase !== 'play' || (typeof BIG !== 'undefined' && BIG.on)) { ALERT = []; ALERT_WAS = {}; return; }
   const n = lowPatCount(), tour = tourWaiting(), cur = GRID[S.scene] || [0, 0], sides = {};
+  for (const sc in sea) { if (sc === S.scene || !GRID[sc] || !SCENES().includes(sc)) continue; const dx = GRID[sc][0] - cur[0], dy = GRID[sc][1] - cur[1];
+    const side = dx > 0 ? 'r' : dx < 0 ? 'l' : dy > 0 ? 'd' : 'u'; const o = sides[side] || (sides[side] = { side, n: 0, tour: 0, sea: 0, sc, far: 99 });
+    o.sea = (o.sea || 0) + sea[sc]; o.sc = sc; o.far = Math.abs(dx) + Math.abs(dy); }
   for (const sc in tour) { if (sc === S.scene || !GRID[sc]) continue; const dx = GRID[sc][0] - cur[0], dy = GRID[sc][1] - cur[1];
     const side = dx > 0 ? 'r' : dx < 0 ? 'l' : dy > 0 ? 'd' : 'u'; const o = sides[side] || (sides[side] = { side, n: 0, tour: 0, sc, far: 99 });
     o.tour += tour[sc]; const far = Math.abs(dx) + Math.abs(dy); if (far < o.far) { o.far = far; o.sc = sc; } }
@@ -2237,7 +2251,7 @@ function drawAlerts(now) {
     const red = o.n > 0;
     g.save(); g.globalAlpha = red ? a : 1; glowOn(red ? 'rgba(255,70,50,.9)' : 'rgba(255,200,80,.8)', 3); frr(b.x, b.y, b.w, b.h, 5, red ? '#C8281E' : '#B8861E'); glowOff(); g.restore();
     srr(b.x, b.y, b.w, b.h, 5, 'rgba(255,220,200,.7)', 0.5);
-    const ar = { r: '▶', l: '◀', d: '▼', u: '▲' }[o.side], lab = red ? (LANG === 'zh' ? `${o.n}人` : `${o.n}`) : (LANG === 'zh' ? '游客' : 'Tourist');
+    const ar = { r: '▶', l: '◀', d: '▼', u: '▲' }[o.side], lab = red ? (LANG === 'zh' ? `${o.n}人` : `${o.n}`) : o.tour ? (LANG === 'zh' ? '游客' : 'Tourist') : (LANG === 'zh' ? `海鲜${o.sea}` : `Fish ${o.sea}`);
     const left = o.side === 'l', mid = red ? 11 : 13;
     txt(ar, left ? b.x + 5 : b.x + b.w - 5, b.y + 5.2, 4.6, '#FFF', 'center', 900);
     fitTxt(lab, left ? b.x + b.w - mid : b.x + mid, b.y + 5.3, 5, b.w - 11, '#FFF6E4', 'center', 900);
@@ -3366,10 +3380,20 @@ function bgKitchen() {
   R(0, 318, W, 42, lin(0, 318, 0, 360, [[0, '#DDE2E6'], [0.12, '#AEB6BD'], [1, '#5E676F']]));
   line(0, 318.4, W, 318.4, '#FFFFFF', 0.6); R(0, 355, W, 5, '#3A3F45');
   // awning + green frame
+  if ((S.shop || 1) >= 4) { // seafood restaurant: carved red lintel with gold trim and lanterns
+    R(0, 12, W, 22, lin(0, 12, 0, 34, [[0, '#5A0E08'], [0.4, '#A8221A'], [1, '#6A140E']]));
+    R(0, 12, W, 1.6, '#E8B840'); R(0, 31.5, W, 1.6, '#E8B840');
+    for (let x = 6; x < W; x += 12) { srr(x, 16, 8, 12, 1, 'rgba(232,184,64,.55)', 0.4); fov(x + 4, 22, 1.2, 1.2, 'rgba(232,184,64,.7)'); }
+    frr(W / 2 - 26, 14.5, 52, 15, 1.5, '#2A0A06'); srr(W / 2 - 26, 14.5, 52, 15, 1.5, '#E8B840', 0.6);
+    for (let x of [14, W - 14]) { line(x, 33, x, 38, '#E8B840', 0.5); soft(x, 43, 7, 7, [255, 90, 60], 0.4); frr(x - 3.4, 38, 6.8, 8.4, 3, '#D8322A'); R(x - 3.4, 38, 6.8, 1, '#E8B840'); R(x - 3.4, 45.4, 6.8, 1, '#E8B840'); line(x, 46.4, x, 50, '#E8B840', 0.5); }
+    R(0, 34, W, 12, lin(0, 34, 0, 46, [[0, 'rgba(30,10,5,.35)'], [1, 'rgba(30,10,5,0)']]));
+    for (const x of [0, W - 3]) { R(x, 18, 3, H - 18, lin(x, 0, x + 3, 0, [[0, '#5A0E08'], [0.4, '#B8281C'], [1, '#4A0A06']])); for (let yy = 40; yy < H; yy += 18) fov(x + 1.5, yy, 0.55, 0.55, '#E8B840'); }
+  } else {
   R(0, 12, W, 6, lin(0, 12, 0, 18, [[0, '#2F7A54'], [1, '#18442F']]));
   awning(0, W, 18, 33);
   R(0, 36, W, 12, lin(0, 36, 0, 48, [[0, 'rgba(30,20,10,.35)'], [1, 'rgba(30,20,10,0)']]));
   ironPost(0, 18, 3, H - 18); ironPost(W - 3, 18, 3, H - 18);
+  }
   // fluorescent tube under the awning
   soft(88, 96, 70, 16, [210, 235, 255], 0.35);
   frr(50, 90.4, 76, 3.4, 1, '#C8CED4'); g.save(); glowOn('rgba(200,230,255,.95)', 7); frr(52, 91, 72, 2.2, 1.1, '#F6FCFF'); g.restore();
@@ -3378,13 +3402,16 @@ function bgKitchen() {
 }
 // the seafood restaurant sits on a pier: the harbour, the far hills and the fishing boats behind the tables
 function harborView(o) {
+  R(o, 0, W, 112, lin(0, 0, 0, 112, [[0, '#1E2050'], [0.45, '#5A3A6A'], [0.8, '#D8705A'], [1, '#F2A866']]));
+  soft(o + 120, 104, 60, 16, [255, 190, 120], 0.45);
   // far hills with a few village lights
-  g.beginPath(); g.moveTo(o, 92); [[16, 78], [38, 70], [60, 82], [84, 66], [110, 74], [134, 62], [158, 76], [180, 70]].forEach(([x, y]) => g.lineTo(o + x, y)); g.lineTo(o + W, 112); g.lineTo(o, 112); g.closePath(); g.fillStyle = '#141A2E'; g.fill();
+  g.beginPath(); g.moveTo(o, 92); [[16, 78], [38, 70], [60, 82], [84, 66], [110, 74], [134, 62], [158, 76], [180, 70]].forEach(([x, y]) => g.lineTo(o + x, y)); g.lineTo(o + W, 112); g.lineTo(o, 112); g.closePath(); g.fillStyle = '#3A2A4A'; g.fill();
   for (let i = 0; i < 26; i++) { const x = hash(i * 19 + 4) * W, y = 84 + hash(i * 7 + 2) * 24; R(o + x, y, 1, 1, hash(i) > 0.4 ? 'rgba(255,210,140,.6)' : 'rgba(190,220,255,.45)'); }
   // the moon
   soft(o + 30, 42, 16, 16, [255, 240, 200], 0.2); fov(o + 30, 42, 5, 5, '#F8F0D8'); fov(o + 28.4, 41, 1.4, 1, 'rgba(200,190,160,.5)');
   // sea
-  R(o, 104, W, 54, lin(0, 104, 0, 158, [[0, '#18284A'], [1, '#0C1628']]));
+  R(o, 104, W, 54, lin(0, 104, 0, 158, [[0, '#8A5A6A'], [0.3, '#3A4A7A'], [1, '#14284A']]));
+  for (let i = 0; i < 14; i++) line(o + 96 + hash(i * 7) * 50, 108 + i * 3, o + 104 + hash(i * 7) * 50 + i, 108 + i * 3, 'rgba(255,200,130,.35)', 0.6);
   for (let i = 0; i < 40; i++) { const x = hash(i * 11) * W, y = 108 + hash(i * 23) * 48; line(o + x, y, o + x + 3 + hash(i * 3) * 6, y, `rgba(150,190,255,${0.08 + hash(i * 5) * 0.12})`, 0.5); }
   soft(o + 30, 122, 8, 30, [255, 230, 180], 0.12);
   // fishing boats with lamps
@@ -3398,8 +3425,8 @@ function harborView(o) {
   g.beginPath(); g.moveTo(o, 44); g.quadraticCurveTo(o + 90, 64, o + W, 44); g.strokeStyle = 'rgba(60,40,30,.8)'; g.lineWidth = 0.5; g.stroke();
   for (let i = 0; i < 9; i++) { const t = (i + 0.5) / 9, x = o + W * t, y = 44 + 40 * t * (1 - t) * 1; soft(x, y + 3, 6, 6, [255, 80, 60], 0.3); frr(x - 2, y, 4, 5.5, 2, '#D8322A'); R(x - 1, y - 0.6, 2, 0.8, '#E8C040'); }
   // a big neon sign on the roof edge
-  g.save(); frr(o + 70, 14, 104, 22, 3, '#140A10'); glowOn('rgba(255,80,60,.95)', 5); srr(o + 71.5, 15.5, 101, 19, 2.4, '#FF5A48', 0.9);
-  otxt(LANG === 'zh' ? '兴记海鲜酒家' : 'HING KEE SEAFOOD', o + 122, 25.4, LANG === 'zh' ? 9 : 7, '#FFE8E0', '#FF3A30', 1.1); g.restore();
+  g.save(); line(o + 96, 58, o + 96, 64, '#3A2A2A', 0.6); line(o + 166, 58, o + 166, 64, '#3A2A2A', 0.6); frr(o + 84, 62, 94, 20, 3, '#140A10'); glowOn('rgba(255,80,60,.95)', 5); srr(o + 85.5, 63.5, 91, 17, 2.4, '#FF5A48', 0.9);
+  otxt(LANG === 'zh' ? '兴记海鲜酒家' : 'HING KEE SEAFOOD', o + 131, 72.4, LANG === 'zh' ? 8.4 : 6.4, '#FFE8E0', '#FF3A30', 1.1); g.restore();
 }
 function bgFront() {
   const o = W;
@@ -3432,18 +3459,30 @@ function bgFront() {
   g.save(); frr(o + 90, 36, 30, 15, 2, '#0A1418'); glowOn('rgba(70,220,255,.95)', 5); srr(o + 91.2, 37.2, 27.6, 12.6, 1.6, '#5AE6FF', 0.8);
   otxt(LANG === 'zh' ? '酒家' : 'WINE', o + 105, 43.6, 7.2, '#E8FCFF', '#2ACCF0', 1); g.restore();
   }
-  // pavement + road
+  // pavement + road (a wooden boardwalk on the pier)
+  if ((S.shop || 1) >= 4) {
+    R(o, 158, W, 202, lin(0, 158, 0, 360, [[0, '#8A5A34'], [1, '#4A2E1A']]));
+    for (let y = 160, r = 0; y < H; y += 9 + r * 0.25, r++) { R(o, y, W, 0.8, 'rgba(30,16,8,.55)'); for (let x = (r % 2) * 22; x < W; x += 44) R(o + x, y, 0.8, 9, 'rgba(30,16,8,.4)'); }
+    for (let i = 0; i < 40; i++) line(o + hash(i * 3) * W, 162 + hash(i * 9) * 196, o + hash(i * 3) * W + 6, 162 + hash(i * 9) * 196, 'rgba(255,220,170,.08)', 0.4);
+    R(o, 158, W, 18, 'rgba(0,0,0,0)');
+  } else {
   R(o, 158, W, 18, lin(0, 158, 0, 176, [[0, '#55525C'], [1, '#3E3B45']])); for (let x = 0; x < W; x += 12) line(o + x, 158, o + x - 3, 176, 'rgba(0,0,0,.25)', 0.4);
   R(o, 175, W, 2.5, '#6A6872');
   R(o, 177, W, 183, lin(0, 177, 0, 360, [[0, '#2B2A33'], [1, '#1D1C22']]));
   for (let i = 0; i < 90; i++) { const x = hash(i * 13) * W, y = 180 + hash(i * 29) * 178; fov(o + x, y, 0.4 + hash(i) * 0.8, 0.3, 'rgba(255,255,255,.05)'); }
   // neon reflections in a puddle
   soft(o + 132, 205, 16, 3, [255, 70, 120], 0.22); soft(o + 106, 200, 12, 2.4, [70, 220, 255], 0.18);
-  // stall: green iron box
-  R(o, 30, 61, 147, lin(o, 0, o + 61, 0, [[0, '#1C5A3C'], [0.5, '#2C7A52'], [1, '#164A31']]));
+  }
+  const pier = (S.shop || 1) >= 4;
+  // stall: green iron box (red lacquer and gold at the seafood restaurant)
+  R(o, 30, 61, 147, pier ? lin(o, 0, o + 61, 0, [[0, '#7A1810'], [0.5, '#B8281C'], [1, '#6A140E']]) : lin(o, 0, o + 61, 0, [[0, '#1C5A3C'], [0.5, '#2C7A52'], [1, '#164A31']]));
   for (let yy = 66; yy < 176; yy += 22) line(o, yy, o + 61, yy, 'rgba(0,0,0,.18)', 0.4);
-  for (let yy = 40; yy < 176; yy += 10) { fov(o + 2, yy, 0.5, 0.5, '#6FB48E'); fov(o + 58.5, yy, 0.5, 0.5, '#6FB48E'); }
-  awning(o - 2, o + 66, 22, 33, 6.8);
+  for (let yy = 40; yy < 176; yy += 10) { fov(o + 2, yy, 0.5, 0.5, pier ? '#E8B840' : '#6FB48E'); fov(o + 58.5, yy, 0.5, 0.5, pier ? '#E8B840' : '#6FB48E'); }
+  if (pier) { // a tiled eave in place of the striped awning
+    g.beginPath(); g.moveTo(o - 4, 34); g.quadraticCurveTo(o + 30, 26, o + 66, 34); g.lineTo(o + 66, 22); g.quadraticCurveTo(o + 30, 16, o - 4, 22); g.closePath(); g.fillStyle = lin(0, 16, 0, 34, [[0, '#2E6A4A'], [1, '#174A32']]); g.fill();
+    for (let x = -2; x < 66; x += 4) line(o + x, 21 - Math.sin((x + 4) / 70 * Math.PI) * 4, o + x, 33 - Math.sin((x + 4) / 70 * Math.PI) * 4, 'rgba(0,0,0,.3)', 0.5);
+    R(o - 4, 33, 70, 2, '#E8B840'); for (let k = 0; k < 3; k++) { const x = o + 6 + k * 24; soft(x, 40, 5, 5, [255, 90, 60], 0.35); frr(x - 2.4, 36, 4.8, 6, 2.2, '#D8322A'); }
+  } else awning(o - 2, o + 66, 22, 33, 6.8);
   // sign board
   soft(o + 30, 52, 30, 14, [0, 0, 0], 0.25);
   frr(o + 4, 38, 52, 25, 2, lin(0, 38, 0, 63, [[0, '#FFF6D6'], [1, '#EEDBA8']])); srr(o + 5.2, 39.2, 49.6, 22.6, 1.5, '#B8241C', 0.8);
@@ -3454,14 +3493,14 @@ function bgFront() {
     if (LANG === 'zh') { txt('街头美食', o + 74, 69.6, 3.9, '#FFE7A0', 'center', 900); txt('推 介', o + 74, 75.4, 4.4, '#FFE7A0', 'center', 900); }
     else { txt('STREET FOOD', o + 74, 69.6, 2.9, '#FFE7A0', 'center', 900); txt('GUIDE', o + 74, 75.2, 4.2, '#FFE7A0', 'center', 900); } }
   // menu board backing
-  frr(o + 3, 66, 54, 68, 1.5, '#123A27');
+  frr(o + 3, 66, 54, 68, 1.5, pier ? '#3A0C08' : '#123A27');
   // counter + shelf
   R(o, 136, 62, 4, lin(0, 136, 0, 140, [[0, '#F2F5F7'], [1, '#8A949C']]));
   for (let k = 0; k < 4; k++) { fov(o + 10, 148 - k * 2.2, 5, 1.6, '#F6F4EE'); oval(o + 10, 148 - k * 2.2, 5, 1.6); g.strokeStyle = 'rgba(50,100,170,.6)'; g.lineWidth = 0.35; g.stroke(); }
   frr(o + 21, 141, 5, 12, 1, lin(o + 21, 0, o + 26, 0, [[0, '#8A949C'], [0.5, '#E8EEF2'], [1, '#7C868E']])); for (let k = 0; k < 6; k++) line(o + 22 + k * 0.6, 141, o + 21.5 + k * 0.7, 136, '#D8B878', 0.35);
   // kettle
   fov(o + 42, 150, 8, 6, lin(o + 34, 0, o + 50, 0, [[0, '#8A949C'], [0.4, '#F2F5F7'], [1, '#6E7880']])); frr(o + 39, 142.6, 6, 2, 1, '#2A2A2A'); g.beginPath(); g.moveTo(o + 49, 149); g.quadraticCurveTo(o + 54, 147, o + 55, 143); g.strokeStyle = '#9AA3AB'; g.lineWidth = 1.2; g.stroke();
-  R(o, 158, 62, 19, lin(0, 158, 0, 177, [[0, '#1A4F34'], [1, '#0F3322']]));
+  R(o, 158, 62, 19, pier ? lin(0, 158, 0, 177, [[0, '#6A140E'], [1, '#3A0A06']]) : lin(0, 158, 0, 177, [[0, '#1A4F34'], [1, '#0F3322']]));
   // cooler: red ice chest with drinks
   soft(o + 75, 173, 18, 3, [0, 0, 0], 0.45);
   g.save(); g.translate(o + 75, 126); g.rotate(-0.06); frr(-13, -3, 26, 9, 2, lin(0, -3, 0, 6, [[0, '#FFFFFF'], [1, '#C8D0D6']])); g.restore();
@@ -4816,7 +4855,7 @@ $('#panel').addEventListener('click', e => { audioResume(); const el = e.target.
    sw.js keeps a copy of the game and its sounds, so the home-screen app opens with no network.
    Online, every launch gets the newest game. While the game stays open, a new version is
    offered between nights only (title, before opening, ledger), never during a night. */
-const BUILD = '20261218090155';
+const BUILD = '20261219092148';
 const SITE = /(^|\.)github\.io$/.test(location.hostname);
 const STANDALONE = (() => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } })();
 let NEWBUILD = false;
